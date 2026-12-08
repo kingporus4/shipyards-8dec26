@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="dark"/>
+<link rel="icon" href="data:,"/>
+<title>ShipYards — The home for AI-assisted builders</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0E12; --bg2:#10141A; --panel:#141A21; --panel2:#181F29; --inset:#0E1319;
+  --ink:#EDF1F6; --ink2:#C7D0DC; --muted:#98A3B3; --faint:#6E7B8D;
+  --line:#262F3D; --line2:#334052; --line-bright:#46566E;
+  --blue:#0066FF; --blue-hi:#1E7FFF; --blue-dim:#0A1E3D; --blue-ink:#5CA8FF;
+  --orange:#FF5C00; --orange-hi:#FF741F; --orange-dim:#2A1608; --orange-ink:#FF9046;
+  --proof:#00E676; --proof-ink:#45FFA3;
+  --cond:"Barlow Condensed", "Arial Narrow", sans-serif;
+  --sans:"Barlow", system-ui, -apple-system, sans-serif;
+  --mono:"IBM Plex Mono", ui-monospace, monospace;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:var(--sans);background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+::selection{background:var(--blue);color:#fff}
+a{color:inherit}
+button{font-family:inherit;cursor:pointer}
+:focus{outline:none}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.mono{font-family:var(--mono)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 28px}
+/* blueprint grid utility */
+.bp{background-image:linear-gradient(rgba(0,102,255,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(0,102,255,.09) 1px,transparent 1px);background-size:36px 36px}
+.bp-fine{background-image:linear-gradient(rgba(0,102,255,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(0,102,255,.055) 1px,transparent 1px);background-size:18px 18px}
+
+/* ===== BUTTONS — stamped steel ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;height:50px;padding:0 24px;border-radius:3px;font-family:var(--cond);font-weight:600;font-size:17px;letter-spacing:.06em;text-transform:uppercase;line-height:1;text-decoration:none;border:1px solid transparent;white-space:nowrap;transition:background .15s,border-color .15s,color .15s,transform .1s}
+.btn:active{transform:translateY(1px)}
+.btn-orange{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn-orange:hover{background:var(--blue-hi);border-color:var(--blue-hi)}
+.btn-outline{background:transparent;border-color:var(--line2);color:var(--ink)}
+.btn-outline:hover{border-color:var(--ink);background:var(--panel)}
+.btn-steel{background:var(--ink);border-color:var(--ink);color:#0B0E12}
+.btn-steel:hover{background:#fff;border-color:#fff}
+.btn-sm{height:42px;padding:0 18px;font-size:15px}
+.btn-lg{height:56px;padding:0 30px;font-size:19px}
+.btn .arr{font-family:var(--sans);font-weight:400}
+
+/* ===== HEADER ===== */
+.utility{border-bottom:1px solid var(--line);background:#080A0E}
+.utility .wrap{display:flex;align-items:center;gap:28px;height:34px;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;overflow:hidden;white-space:nowrap}
+.utility .live{color:var(--ink2);display:flex;align-items:center;gap:8px;font-weight:600}
+.utility .dot{width:7px;height:7px;background:var(--proof);border-radius:50%;flex:none;box-shadow:0 0 0 3px rgba(0,230,118,.18)}
+.utility .spacer{flex:1}
+.utility .accent{color:var(--orange-ink)}
+.topbar{position:sticky;top:0;z-index:60;background:rgba(11,14,18,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--line2)}
+.topbar-in{display:flex;align-items:stretch;gap:0;min-height:68px}
+.logo{display:flex;align-items:center;gap:12px;text-decoration:none;padding-right:28px;border-right:1px solid var(--line)}
+.logo-plate{width:36px;height:36px;background:var(--blue);color:#fff;display:grid;place-items:center;font-family:var(--cond);font-weight:700;font-size:20px;line-height:1;border-radius:2px;flex:none}
+.logo-word{font-family:var(--cond);font-weight:700;font-size:28px;letter-spacing:.04em;line-height:1;text-transform:uppercase}
+.logo-word em{font-style:normal;color:var(--orange)}
+.logo-sub{font-family:var(--mono);font-size:9px;letter-spacing:.22em;color:var(--faint);text-transform:uppercase;margin-top:3px;line-height:1}
+.nav{display:flex;align-items:stretch;margin-left:8px}
+.nav button{border:0;border-bottom:3px solid transparent;background:transparent;padding:0 18px;font-family:var(--cond);font-weight:600;font-size:16.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);white-space:nowrap;transition:color .15s,border-color .15s}
+.nav button:hover{color:var(--ink)}
+.nav button.active{color:#fff;border-bottom-color:var(--blue)}
+.top-actions{margin-left:auto;display:flex;align-items:center;gap:10px;padding-left:16px}
+.view{display:none}.view.active{display:block}
+
+/* ===== TYPE ===== */
+.eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.18em;font-weight:600;text-transform:uppercase;color:var(--blue-ink);display:flex;align-items:center;gap:12px}
+.eyebrow::before{content:"";width:28px;height:1px;background:var(--blue);flex:none}
+.eyebrow.no-rule::before{display:none}
+h1{font-family:var(--cond);font-weight:700;text-transform:uppercase;line-height:.92;letter-spacing:.01em;margin:0}
+h2{font-family:var(--cond);font-weight:700;text-transform:uppercase;line-height:.98;letter-spacing:.01em;margin:0}
+.lede{color:var(--muted);line-height:1.65}
+.lede strong{color:var(--ink);font-weight:600}
+.sec-label{font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--faint);text-transform:uppercase}
+
+/* ===== HERO ===== */
+.hero{position:relative;border-bottom:1px solid var(--line2);overflow:hidden}
+.hero::after{content:"014";position:absolute;right:-10px;top:8px;font-family:var(--cond);font-weight:700;font-size:240px;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(92,168,255,.14);pointer-events:none;letter-spacing:-.02em}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:56px;padding:64px 0 56px;position:relative;z-index:1}
+.hero h1{font-size:clamp(64px,7.2vw,108px)}
+.hero h1 .thin{color:var(--muted);font-weight:500}
+.hero h1 .o{color:var(--orange)}
+.hero-rule{width:64px;height:5px;background:var(--blue);margin:26px 0 22px}
+.hero .lede{font-size:18.5px;max-width:34em;margin:0 0 30px}
+.hero-ctas{display:flex;gap:10px;flex-wrap:wrap}
+.hero-meta{display:flex;gap:0;margin-top:36px;border:1px solid var(--line);max-width:560px}
+.hero-meta div{flex:1;padding:12px 14px;border-left:1px solid var(--line)}
+.hero-meta div:first-child{border-left:0}
+.hero-meta b{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--faint);font-weight:500;text-transform:uppercase;margin-bottom:3px}
+.hero-meta span{font-size:13.5px;font-weight:600;color:var(--ink2);line-height:1.3;display:block}
+.pull{margin-top:28px;padding-left:16px;border-left:3px solid var(--line2);max-width:32em}
+.pull p{margin:0;font-size:16px;line-height:1.6;color:var(--ink2);font-weight:500}
+.pull cite{display:block;margin-top:8px;font-family:var(--mono);font-style:normal;font-size:10.5px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
+
+/* Berth manifest — steel plate */
+.berth{background:var(--panel);border:1px solid var(--line2);border-radius:4px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.berth-top{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--inset);border-bottom:1px solid var(--line2);padding:13px 18px}
+.berth-top .bt-l{font-family:var(--mono);font-size:11px;letter-spacing:.14em;font-weight:600;color:var(--ink)}
+.berth-top .bt-l span{color:var(--blue-ink)}
+.berth-status{font-family:var(--mono);font-size:10px;letter-spacing:.12em;font-weight:600;color:#0B0E12;background:var(--proof);padding:5px 9px;border-radius:2px;white-space:nowrap}
+.berth-body{padding:22px 20px 20px}
+.who{display:flex;gap:16px;align-items:flex-start;padding-bottom:18px;border-bottom:1px dashed var(--line2)}
+.avatar{width:56px;height:56px;flex:none;background:var(--blue);color:#fff;display:grid;place-items:center;font-family:var(--cond);font-weight:700;font-size:22px;border-radius:3px;letter-spacing:.02em}
+.who h3{margin:0;font-family:var(--cond);font-size:26px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1}
+.who p{margin:5px 0 0;color:var(--muted);font-size:14px;line-height:1.45}
+.who .rate-chip{margin-left:auto;text-align:right;flex:none}
+.who .rate-chip b{display:block;font-family:var(--cond);font-size:28px;font-weight:700;line-height:1;color:#fff}
+.who .rate-chip span{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase}
+.proof{margin-top:18px}
+.proof-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.proof-head span{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
+.proof-head b{font-family:var(--mono);font-size:10.5px;letter-spacing:.08em;color:var(--proof-ink)}
+.proof-row{display:grid;grid-template-columns:118px 1fr 36px;gap:14px;align-items:center;margin:11px 0}
+.proof-row label{font-family:var(--cond);font-size:16px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.proof-row b{font-family:var(--mono);font-size:14px;font-weight:600;text-align:right;color:#fff}
+.track{height:6px;background:#232C3A;position:relative}
+.track i{display:block;height:100%;background:var(--blue)}
+.track.hot i{background:var(--orange)}
+.track::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 24px,rgba(11,14,18,.55) 24px 25px)}
+.launch{margin-top:18px;border:1px solid var(--line2);background:var(--inset);padding:14px 15px;display:flex;gap:12px;align-items:flex-start}
+.launch-mark{font-family:var(--mono);font-size:11px;color:var(--blue-ink);border:1px solid var(--line2);padding:5px 7px;line-height:1;flex:none;margin-top:1px}
+.launch b{display:block;font-size:14.5px;font-weight:700;color:#fff;line-height:1.3}
+.launch code{font-family:var(--mono);font-size:11px;color:var(--proof-ink);line-height:1.5;word-break:break-all}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:16px}
+.tag{font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.02em;border:1px solid var(--line2);color:var(--ink2);padding:6px 9px;border-radius:2px;line-height:1;background:var(--panel2)}
+.tag.solid{background:var(--ink);border-color:var(--ink);color:#0B0E12;font-weight:600}
+.tag.avail{border-color:rgba(0,230,118,.5);color:var(--proof-ink)}
+
+/* Spec strip */
+.spec-strip{border-bottom:1px solid var(--line2);background:var(--bg2)}
+.spec-strip .wrap{display:grid;grid-template-columns:repeat(4,1fr);padding-top:0;padding-bottom:0}
+.spec{padding:24px 22px 22px;border-left:1px solid var(--line)}
+.spec:first-child{border-left:0;padding-left:0}
+.spec .num{font-family:var(--cond);font-size:42px;font-weight:700;line-height:1;letter-spacing:.01em;color:#fff}
+.spec .num em{font-style:normal;color:var(--blue-ink)}
+.spec p{margin:7px 0 0;font-size:13.5px;line-height:1.5;color:var(--muted);max-width:22em}
+.spec .k{font-family:var(--mono);font-size:10px;letter-spacing:.15em;color:var(--faint);text-transform:uppercase;display:block;margin-bottom:8px}
+
+/* ===== SECTIONS ===== */
+section{padding:76px 0}
+section.tight{padding-top:0}
+.sec-head{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:end;margin-bottom:36px}
+.sec-head h2{font-size:clamp(38px,4.4vw,56px);margin-top:14px}
+.sec-head h2 .o{color:var(--orange)}
+.sec-head p{margin:0;color:var(--muted);line-height:1.65;font-size:16px;max-width:34em;justify-self:end}
+.page{padding:56px 28px 84px}
+.page-head{border-bottom:1px solid var(--line2);padding-bottom:28px;margin-bottom:8px}
+.page-title{font-size:clamp(48px,6vw,76px);margin:16px 0 14px}
+.page-title .o{color:var(--orange)}
+.page-lede{color:var(--muted);max-width:40em;line-height:1.65;font-size:16.5px;margin:0}
+.page-lede strong{color:var(--ink)}
+
+/* Pillars — numbered bays */
+.bays{border-top:1px solid var(--line2)}
+.bay{display:grid;grid-template-columns:110px 1fr 1.2fr;gap:28px;padding:30px 0;border-bottom:1px solid var(--line);align-items:start}
+.bay-no{font-family:var(--cond);font-size:52px;font-weight:700;line-height:.9;color:transparent;-webkit-text-stroke:1.2px var(--line-bright)}
+.bay h3{margin:2px 0 0;font-family:var(--cond);font-size:30px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1}
+.bay h3 span{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--blue-ink);font-weight:600;margin-top:8px;text-transform:uppercase}
+.bay p{margin:0;color:var(--muted);line-height:1.68;font-size:15.5px}
+.bay p strong{color:var(--ink);font-weight:600}
+
+/* Story plate */
+.story{background:var(--panel);border:1px solid var(--line2);border-radius:4px;display:grid;grid-template-columns:1.05fr .95fr;overflow:hidden}
+.story-l{padding:40px;border-right:1px solid var(--line)}
+.story-l .sec-label{margin-bottom:18px;display:block}
+.story-l blockquote{margin:0;font-family:var(--cond);font-size:clamp(30px,3vw,42px);font-weight:600;text-transform:uppercase;line-height:1.08;letter-spacing:.015em;color:#fff}
+.story-l blockquote .o{color:var(--orange)}
+.story-r{padding:40px;background:var(--inset)}
+.story-r p{color:var(--muted);line-height:1.7;margin:0 0 16px;font-size:15.5px}
+.story-r p strong{color:#fff}
+.story-r .btn{margin-top:6px}
+
+/* ===== YARD CARDS ===== */
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 22px}
+.filters button{border:1px solid var(--line2);background:transparent;color:var(--muted);border-radius:2px;height:40px;padding:0 16px;font-family:var(--cond);font-weight:600;font-size:15.5px;letter-spacing:.06em;text-transform:uppercase;transition:all .15s}
+.filters button:hover{color:var(--ink);border-color:var(--line-bright)}
+.filters button.active{background:var(--ink);color:#0B0E12;border-color:var(--ink)}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.yard-card{background:var(--panel);border:1px solid var(--line);border-radius:4px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
+.yard-card:hover{border-color:var(--line-bright);transform:translateY(-2px)}
+.yard-top{padding:16px 18px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;background:var(--bg2)}
+.yard-top .berth-no{font-family:var(--cond);font-size:34px;font-weight:700;line-height:1;color:transparent;-webkit-text-stroke:1px var(--line-bright)}
+.yard-top .cat{font-family:var(--mono);font-size:10px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;text-align:right;line-height:1.7}
+.yard-top .cat b{color:var(--blue-ink);font-weight:600}
+.yard-body{padding:18px;display:flex;flex-direction:column;gap:12px;flex:1}
+.yard-body h3{margin:0;font-family:var(--cond);font-size:26px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1}
+.yard-body p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.6}
+.yard-body .tag{background:transparent}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:14px;border-top:1px dashed var(--line2);font-size:13px;color:var(--muted)}
+.meta .by{font-weight:600;color:var(--ink2)}
+.state{font-family:var(--mono);font-size:10px;letter-spacing:.1em;font-weight:600;text-transform:uppercase;padding:6px 8px;border-radius:2px;line-height:1;white-space:nowrap;background:rgba(0,230,118,.12);color:var(--proof-ink);border:1px solid rgba(0,230,118,.35)}
+.state.warn{background:rgba(255,92,0,.12);color:var(--orange-ink);border-color:rgba(255,92,0,.4)}
+
+/* ===== BUILDERS ===== */
+.searchbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:26px 0 22px}
+.searchbar input{flex:1;min-width:240px;height:52px;padding:0 16px;border-radius:3px;border:1px solid var(--line2);background:var(--panel);color:var(--ink);font:inherit;font-size:15.5px;font-weight:500}
+.searchbar input::placeholder{color:var(--faint)}
+.searchbar input:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px rgba(0,102,255,.25)}
+.count-chip{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink2);border:1px solid var(--line2);padding:9px 11px;border-radius:2px;background:var(--panel)}
+.builder-card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:20px;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
+.builder-card:hover{border-color:var(--line-bright);transform:translateY(-2px)}
+.bc-head{display:flex;gap:13px;align-items:flex-start}
+.bc-head .avatar{width:48px;height:48px;font-size:19px}
+.bc-head h3{margin:0;font-family:var(--cond);font-size:23px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;line-height:1}
+.bc-head .dom{color:var(--muted);font-size:13.5px;line-height:1.45;margin-top:4px}
+.bc-berth{margin-left:auto;font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--faint);text-align:right;line-height:1.6;flex:none}
+.bc-scores{margin-top:16px;border-top:1px dashed var(--line2);border-bottom:1px dashed var(--line2);padding:12px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;text-align:left}
+.bc-scores div b{display:block;font-family:var(--cond);font-size:26px;font-weight:700;line-height:1;color:#fff}
+.bc-scores div span{font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase;display:block;margin-top:4px}
+.bc-foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}
+.bc-foot .price{font-family:var(--cond);font-size:26px;font-weight:700;line-height:1;color:#fff}
+.bc-foot .price small{font-family:var(--mono);font-size:10px;letter-spacing:.1em;color:var(--faint);font-weight:500}
+.avail{font-family:var(--mono);font-size:10px;letter-spacing:.08em;font-weight:600;text-transform:uppercase;color:var(--proof-ink);border:1px solid rgba(0,230,118,.4);background:rgba(0,230,118,.09);padding:6px 8px;border-radius:2px;line-height:1.4;text-align:center}
+.avail.wait{color:var(--orange-ink);border-color:rgba(255,92,0,.4);background:rgba(255,92,0,.09)}
+
+/* ===== HOW ===== */
+.toggle{display:inline-flex;border:1px solid var(--line2);border-radius:3px;overflow:hidden;margin-top:6px}
+.toggle button{border:0;background:transparent;height:46px;padding:0 22px;font-family:var(--cond);font-weight:600;font-size:16.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.toggle button.active{background:var(--blue);color:#fff}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:22px;position:relative}
+.step .step-no{font-family:var(--cond);font-size:44px;font-weight:700;line-height:1;color:transparent;-webkit-text-stroke:1.2px var(--line-bright);margin-bottom:16px}
+.step h3{margin:0 0 8px;font-family:var(--cond);font-size:23px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.step p{margin:0;color:var(--muted);line-height:1.65;font-size:14.5px}
+.step p strong{color:var(--ink)}
+.how-split{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.panelbox{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:26px}
+.panelbox h3{margin:0;font-family:var(--cond);font-size:26px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+.panelbox>p{color:var(--muted);line-height:1.65;font-size:14.5px;margin:8px 0 0}
+.flowlist{margin:18px 0 20px;border-top:1px solid var(--line)}
+.flowlist div{display:flex;gap:14px;align-items:baseline;padding:11px 0;border-bottom:1px solid var(--line);font-size:14.5px;color:var(--muted)}
+.flowlist b{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--blue-ink);flex:none;width:74px}
+.flowlist strong{color:var(--ink);font-weight:600}
+.panelbox.dark{background:var(--inset);border-color:var(--line2)}
+.rule-quote{font-family:var(--cond);font-size:28px;font-weight:600;line-height:1.2;text-transform:uppercase;letter-spacing:.015em;color:#fff;margin-top:16px}
+.rule-quote .o{color:var(--orange)}
+.panelbox .sub{color:var(--muted);line-height:1.7;font-size:14.5px;margin:16px 0 0}
+#connectResult{display:none;margin-top:16px;border:1px solid rgba(0,230,118,.45);background:rgba(0,230,118,.08);color:var(--ink2);border-radius:3px;padding:15px 16px;font-size:14.5px;line-height:1.6}
+#connectResult strong{color:var(--proof-ink)}
+
+/* ===== FOUNDERS ===== */
+.compare-wrap{border:1px solid var(--line2);border-radius:4px;overflow-x:auto;margin-bottom:36px;background:var(--panel)}
+.compare{width:100%;border-collapse:collapse;font-size:15px;min-width:560px}
+.compare th,.compare td{padding:16px 20px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;line-height:1.55}
+.compare tr:last-child td{border-bottom:0}
+.compare th{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);background:var(--inset)}
+.compare th.hl{color:var(--blue-ink)}
+.compare td{color:var(--muted)}
+.compare td:first-child{font-family:var(--cond);font-size:17px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:#fff;white-space:nowrap}
+.compare td strong{color:#fff}
+.compare td.hl-cell{background:rgba(0,102,255,.09)}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}
+label{display:block;font-family:var(--cond);font-weight:600;font-size:16px;letter-spacing:.06em;text-transform:uppercase;margin:0 0 18px;color:var(--ink2)}
+label input,label select,label textarea{width:100%;margin-top:8px;padding:0 14px;height:50px;border:1px solid var(--line2);border-radius:3px;background:var(--panel);color:var(--ink);font-family:var(--sans);font-size:15.5px;font-weight:500;text-transform:none;letter-spacing:0}
+label textarea{height:auto;min-height:108px;padding:12px 14px;resize:vertical;line-height:1.55}
+label input:focus,label select:focus,label textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(0,102,255,.25);outline:none}
+.brief-label{font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--faint);text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between}
+.brief-label span:last-child{color:var(--proof-ink)}
+.brief{background:var(--inset);border:1px solid var(--line2);border-radius:4px;color:var(--ink2);padding:20px;line-height:1.8;white-space:pre-wrap;font-family:var(--mono);font-size:12.5px;min-height:220px}
+#copyMsg{font-size:13.5px;color:var(--proof-ink);font-weight:600;min-height:20px;margin:10px 0 0}
+
+/* ===== CTA + FOOTER ===== */
+.cta-band{background:var(--blue);border-radius:4px;padding:42px 44px;display:flex;justify-content:space-between;gap:28px;align-items:center;flex-wrap:wrap}
+.cta-band h2{color:#fff;font-size:clamp(36px,4vw,52px)}
+.cta-band p{color:rgba(255,255,255,.94);margin:8px 0 0;font-size:15.5px;max-width:30em;line-height:1.55}
+.btn-white{background:#0B0E12;border-color:#0B0E12;color:#fff}
+.btn-white:hover{background:#1A212C;border-color:#1A212C}
+footer{border-top:1px solid var(--line2);background:#080A0E;padding:40px 0 48px}
+.foot{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;align-items:flex-start}
+.foot .fbrand{font-family:var(--cond);font-weight:700;font-size:22px;letter-spacing:.04em;text-transform:uppercase;color:#fff}
+.foot .fbrand em{font-style:normal;color:var(--orange)}
+.foot p{color:var(--faint);font-size:14px;margin:6px 0 0;max-width:26em;line-height:1.55}
+.foot nav{display:flex;gap:22px;flex-wrap:wrap}
+.foot nav a{text-decoration:none;font-family:var(--cond);font-weight:600;font-size:16px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.foot nav a:hover{color:#fff}
+.foot .fine{font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:var(--faint);text-transform:uppercase;line-height:1.8;text-align:right}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1020px){
+  .hero-grid{grid-template-columns:1fr;gap:40px}
+  .hero::after{font-size:160px}
+  .sec-head{grid-template-columns:1fr}
+  .sec-head p{justify-self:start}
+  .grid3,.steps{grid-template-columns:1fr 1fr}
+  .spec-strip .wrap{grid-template-columns:1fr 1fr}
+  .spec{border-top:1px solid var(--line)}
+  .spec:nth-child(-n+2){border-top:0}
+  .spec:nth-child(odd){border-left:0;padding-left:0}
+  .story{grid-template-columns:1fr}
+  .story-l{border-right:0;border-bottom:1px solid var(--line)}
+  .bay{grid-template-columns:72px 1fr}
+  .bay p{grid-column:2}
+}
+@media(max-width:820px){
+  .topbar-in{flex-wrap:wrap;padding:12px 0}
+  .logo{border-right:0;padding-right:0}
+  .nav{order:3;width:100%;margin-left:-14px;overflow-x:auto;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav button{padding:10px 14px;border-bottom:0;border-top:3px solid transparent}
+  .nav button.active{border-top-color:var(--blue)}
+  .top-actions{margin-left:auto}
+  .utility .hide-m{display:none}
+  .how-split,.formgrid{grid-template-columns:1fr}
+}
+@media(max-width:580px){
+  .wrap{padding:0 18px}.page{padding:40px 18px 64px}
+  .grid3,.steps{grid-template-columns:1fr}
+  .hero-grid{padding:44px 0 40px}
+  .hero h1{font-size:62px}
+  .hero-meta{flex-direction:column}
+  .hero-meta div{border-left:0;border-top:1px solid var(--line)}
+  .hero-meta div:first-child{border-top:0}
+  .hero-ctas .btn{flex:1}
+  .story-l,.story-r{padding:26px}
+  .cta-band{padding:28px 24px}
+  .spec-strip .wrap{grid-template-columns:1fr}
+  .spec{border-left:0;padding-left:0;border-top:1px solid var(--line)}
+  .spec:first-child{border-top:0}
+  .proof-row{grid-template-columns:96px 1fr 32px;gap:10px}
+  .who .rate-chip{display:none}
+  .bay{grid-template-columns:52px 1fr;gap:16px}
+  .bay-no{font-size:38px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<div class="utility"><div class="wrap">
+  <span class="live"><i class="dot"></i> YARD OPEN — BERTHS LIVE</span>
+  <span class="hide-m">Berths are profiles, not résumés</span>
+  <span class="spacer"></span>
+  <span class="hide-m">EST. FOR THE AI-ASSISTED ERA</span>
+  <span class="accent">LINKED · NOT COPIED</span>
+</div></div>
+
+<header class="topbar"><div class="wrap topbar-in">
+  <a class="logo" href="#" data-nav="home" aria-label="ShipYards home">
+    <span class="logo-plate">S</span>
+    <span><span class="logo-word">SHIP<em>YARDS</em></span><span class="logo-sub" style="display:block">Build · Verify · Launch</span></span>
+  </a>
+  <nav class="nav" aria-label="Platform">
+    <button class="active" data-nav="home">Overview</button>
+    <button data-nav="yard">The Yard</button>
+    <button data-nav="builders">Builders</button>
+    <button data-nav="how">How It Works</button>
+    <button data-nav="hire">For Founders</button>
+  </nav>
+  <div class="top-actions">
+    <a class="btn btn-outline btn-sm" href="#" data-nav="how">Connect GitHub</a>
+    <a class="btn btn-orange btn-sm" href="#" data-nav="hire">Hire a Builder</a>
+  </div>
+</div></header>
+
+<!-- ================= OVERVIEW ================= -->
+<main class="view active" id="view-home">
+  <div class="hero bp">
+    <div class="wrap hero-grid">
+      <div>
+        <div class="eyebrow">The home for AI-assisted builders</div>
+        <h1 style="margin-top:20px">AI doesn’t<br>build products.<br><span class="thin">Builders</span> <span class="o">do.</span></h1>
+        <div class="hero-rule"></div>
+        <p class="lede">ShipYards is where vibe coders prove what they can actually ship. <strong>Link your GitHub, claim a berth, and get judged on real work</strong> — the domain you understand, how you direct AI, and whether you can tell good output from bad.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-orange btn-lg" href="#" data-nav="how">Claim Your Berth <span class="arr">→</span></a>
+          <a class="btn btn-outline btn-lg" href="#" data-nav="yard">Browse The Yard</a>
+        </div>
+        <div class="hero-meta">
+          <div><b>Code storage</b><span>0 lines — linked only</span></div>
+          <div><b>Repos</b><span>Stay on GitHub</span></div>
+          <div><b>Control</b><span>Disconnect anytime</span></div>
+        </div>
+        <div class="pull">
+          <p>“Say ‘build me a website’ to AI and you get a demo. Give it to a builder who knows the domain, and you get a product.”</p>
+          <cite>The idea ShipYards is built on</cite>
+        </div>
+      </div>
+
+      <div class="berth" aria-label="Example builder berth">
+        <div class="berth-top"><span class="bt-l">BERTH <span>#014</span> — MANIFEST / EXAMPLE PROFILE</span><span class="berth-status">● LIVE</span></div>
+        <div class="berth-body bp-fine">
+          <div class="who">
+            <div class="avatar">AM</div>
+            <div><h3>Aarav Mehta</h3><p>Fintech domain · Payments &amp; ledgers<br>Pune, IN · TypeScript / Next.js</p></div>
+            <div class="rate-chip"><b>$28</b><span>per hour</span></div>
+          </div>
+          <div class="proof">
+            <div class="proof-head"><span>Proof Score — from linked work</span><b>NOT SELF-CLAIMED</b></div>
+            <div class="proof-row"><label>Domain</label><div class="track hot"><i style="width:92%"></i></div><b>92</b></div>
+            <div class="proof-row"><label>Direction</label><div class="track"><i style="width:88%"></i></div><b>88</b></div>
+            <div class="proof-row"><label>Verification</label><div class="track"><i style="width:95%"></i></div><b>95</b></div>
+          </div>
+          <div class="launch"><span class="launch-mark">↗ GH</span><div><b>Latest launch — LedgerLite</b><code>github.com/aaravm/ledgerlite · linked 2d ago · 41 commits verified</code></div></div>
+          <div class="tags"><span class="tag">Claude + Cursor</span><span class="tag">Postgres</span><span class="tag solid">$28 / HR</span><span class="tag avail">Available this week</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="spec-strip"><div class="wrap">
+    <div class="spec"><span class="k">Traditional route</span><div class="num">$300–400<em>k</em></div><p>What a traditional senior team can cost a founder before anything ships.</p></div>
+    <div class="spec"><span class="k">ShipYards route</span><div class="num">~$25<em>/hr</em></div><p>Where a great AI-assisted builder can start — scoped to a real launch.</p></div>
+    <div class="spec"><span class="k">What decides output</span><div class="num">3 <em>skills</em></div><p>Domain, direction, verification. The three things AI cannot supply itself.</p></div>
+    <div class="spec"><span class="k">Your code, stored here</span><div class="num">0 <em>lines</em></div><p>ShipYards links to GitHub. It never copies your codebase into its database.</p></div>
+  </div></div>
+
+  <section><div class="wrap">
+    <div class="sec-head">
+      <div><div class="eyebrow">Why ShipYards exists</div><h2>Prompting is cheap.<br>Judgment is <span class="o">the job.</span></h2></div>
+      <p>Anyone can ask AI for code. Almost no one can ship what comes back. ShipYards is built around the three things that separate a builder from a prompter.</p>
+    </div>
+    <div class="bays">
+      <div class="bay"><div class="bay-no">01</div><h3>Domain<span>Know what to build</span></h3><p>A builder who has run a clinic, a kirana store, or a payments desk <strong>knows what to build</strong> before a line is generated. On ShipYards, domain is a first-class signal — listed, evidenced, and searchable — not a line buried in a bio.</p></div>
+      <div class="bay"><div class="bay-no">02</div><h3>Direction<span>Not just prompts</span></h3><p>Good builders break a product into pieces AI can actually execute, in the right order, with the right constraints. Berths show <strong>how a builder directs</strong> — plans, iterations, and decisions visible in linked work.</p></div>
+      <div class="bay"><div class="bay-no">03</div><h3>Verification<span>Proof it runs</span></h3><p>The output is guilty until proven working. ShipYards surfaces <strong>tests, live demos, and shipped launches</strong> — so a founder hires on evidence that it runs, not on a screenshot that it might.</p></div>
+    </div>
+  </div></section>
+
+  <section class="tight"><div class="wrap">
+    <div class="story">
+      <div class="story-l bp-fine"><span class="sec-label">Bay 00 — The founder problem</span><blockquote>“I couldn’t afford a $300k team. I didn’t need one. I needed <span class="o">one builder who understood the problem.</span>”</blockquote></div>
+      <div class="story-r">
+        <p><strong>Building another startup, the choice looked binary:</strong> pay professional rates you can’t afford, or ask AI yourself and get something that demos well and breaks in production.</p>
+        <p>There was a third option all along — skilled AI-assisted builders — but <strong>nowhere to find them, and no way to tell the good ones apart.</strong> No platform was built for them. So we’re building it.</p>
+        <a class="btn btn-orange" href="#" data-nav="hire">For Founders <span class="arr">→</span></a>
+      </div>
+    </div>
+  </div></section>
+
+  <section class="tight"><div class="wrap">
+    <div class="sec-head">
+      <div><div class="eyebrow">Fresh off the slipway</div><h2>Latest launches</h2></div>
+      <p style="justify-self:end"><a class="btn btn-outline btn-sm" href="#" data-nav="yard">See All Projects <span class="arr">→</span></a></p>
+    </div>
+    <div class="grid3" id="homeYard"></div>
+  </div></section>
+
+  <section class="tight"><div class="wrap">
+    <div class="cta-band"><div><h2>Your work already exists.<br>Give it a berth.</h2><p>Two minutes to connect. Your code never leaves GitHub.</p></div><a class="btn btn-white btn-lg" href="#" data-nav="how">Connect GitHub <span class="arr">→</span></a></div>
+  </div></section>
+</main>
+
+<!-- ================= THE YARD ================= -->
+<main class="view" id="view-yard"><div class="wrap page">
+  <div class="page-head">
+    <div class="eyebrow">The Yard — shipped work, linked live</div>
+    <h2 class="page-title">Projects are<br>the <span class="o">portfolio.</span></h2>
+    <p class="page-lede">Every listing below is an <strong>illustrative example</strong> of a Yard project — linked to GitHub, with a live state: <strong>in dry dock</strong> (building), <strong>launched</strong> (live), or <strong>refitting</strong> (iterating). Filter by what you need built.</p>
+  </div>
+  <div class="filters" id="yardFilters">
+    <button class="active" data-f="all">All Launches</button><button data-f="saas">SaaS</button><button data-f="ai">AI Tools</button><button data-f="fintech">Fintech</button><button data-f="health">Health</button><button data-f="commerce">Commerce</button>
+  </div>
+  <div class="grid3" id="yardGrid"></div>
+  <p class="sec-label" style="margin-top:28px">All projects shown are illustrative examples · Live product links each berth to its real GitHub repo</p>
+</div></main>
+
+<!-- ================= BUILDERS ================= -->
+<main class="view" id="view-builders"><div class="wrap page">
+  <div class="page-head">
+    <div class="eyebrow">Builder directory — berths, not résumés</div>
+    <h2 class="page-title">Hire the judgment,<br>not the <span class="o">job title.</span></h2>
+    <p class="page-lede">Example berths showing how builders will appear: <strong>domain first, Proof Scores from linked work, and a real rate up front.</strong> Search by domain, stack, or tool.</p>
+  </div>
+  <div class="searchbar"><input id="builderSearch" type="search" placeholder="Try ‘fintech’, ‘health’, ‘Cursor’, ‘Next.js’…" aria-label="Search builders"><span class="count-chip" id="builderCount"></span></div>
+  <div class="grid3" id="builderGrid"></div>
+  <p class="sec-label" style="margin-top:28px">All builder profiles shown are illustrative examples</p>
+</div></main>
+
+<!-- ================= HOW IT WORKS ================= -->
+<main class="view" id="view-how"><div class="wrap page">
+  <div class="page-head">
+    <div class="eyebrow">How ShipYards works</div>
+    <h2 class="page-title">One platform.<br>Two sides of <span class="o">the dock.</span></h2>
+    <div class="toggle" role="tablist" style="margin-top:10px"><button class="active" id="tgBuilders">I’m a Builder</button><button id="tgFounders">I’m a Founder</button></div>
+  </div>
+
+  <div id="howBuilders" style="margin-top:24px"><div class="steps">
+    <div class="step"><div class="step-no">01</div><h3>Connect GitHub</h3><p>Authorise ShipYards to read your public profile and repos. That’s it — no upload, no migration, no re-creating your portfolio from scratch.</p></div>
+    <div class="step"><div class="step-no">02</div><h3>We link. We don’t copy.</h3><p>Your code stays on GitHub. ShipYards stores <strong>links and signals</strong> — commits, stacks, launches — never a copy of your codebase in our database.</p></div>
+    <div class="step"><div class="step-no">03</div><h3>Claim your berth</h3><p>Your berth assembles itself from real work: domain, Proof Scores, launches, rate, availability. Founders find you by what you’ve shipped.</p></div>
+  </div></div>
+  <div id="howFounders" style="margin-top:24px;display:none"><div class="steps">
+    <div class="step"><div class="step-no">01</div><h3>Post the outcome</h3><p>Describe the product and the domain — not a 40-line job spec. “A booking system for dental clinics” beats a keyword list every time.</p></div>
+    <div class="step"><div class="step-no">02</div><h3>Shortlist by proof</h3><p>Filter builders by domain and Proof Score. Open their launches. Run the demos. Read the linked commits <strong>before</strong> you ever get on a call.</p></div>
+    <div class="step"><div class="step-no">03</div><h3>Start small, ship fast</h3><p>Begin with a paid, scoped first launch. If it ships — and you’ll know, because it’s live — expand the engagement.</p></div>
+  </div></div>
+
+  <div class="how-split">
+    <div class="panelbox">
+      <span class="sec-label">Live preview — no account touched</span>
+      <h3 style="margin-top:10px">Try the connection flow</h3>
+      <p>This is a working preview of the import. No real GitHub account is touched.</p>
+      <div class="flowlist">
+        <div><b>STEP 01</b><span><strong>Authorise</strong> — read-only, public repos only</span></div>
+        <div><b>STEP 02</b><span><strong>Link</strong> — repos referenced, never mirrored</span></div>
+        <div><b>STEP 03</b><span><strong>Berth created</strong> — profile built from your work</span></div>
+      </div>
+      <button class="btn btn-orange" id="connectBtn">Connect with GitHub</button>
+      <div id="connectResult"><strong>✓ Berth reserved.</strong> In the live product this is where your linked repos, Proof Scores and first launch would appear — built from your GitHub, with your code left exactly where it is.</div>
+    </div>
+    <div class="panelbox dark bp-fine">
+      <span class="sec-label">The ShipYards rule</span>
+      <div class="rule-quote">If it can’t be <span class="o">clicked,</span> it doesn’t count.</div>
+      <p class="sub">The referee of AI work can’t be AI output itself. It has to be a shipped thing, running, that a stranger can click. That’s why every claim on a berth points at something live: a repo, a demo, a launch.</p>
+      <div class="tags" style="margin-top:20px"><span class="tag">Repo</span><span class="tag">Live demo</span><span class="tag">Launch</span><span class="tag">Commits</span></div>
+    </div>
+  </div>
+</div></main>
+
+<!-- ================= FOR FOUNDERS ================= -->
+<main class="view" id="view-hire"><div class="wrap page">
+  <div class="page-head">
+    <div class="eyebrow">For founders — the honest maths</div>
+    <h2 class="page-title">You don’t need a $300k team.<br>You need <span class="o">one good builder.</span></h2>
+    <p class="page-lede">Compare honestly, then draft a brief. The brief builder below works entirely on this page — copy it or download it when it reads right.</p>
+  </div>
+
+  <div class="sec-label" style="margin:26px 0 12px">Spec sheet — side by side</div>
+  <div class="compare-wrap"><table class="compare">
+    <tr><th></th><th>Traditional Hire</th><th class="hl">ShipYards Builder</th></tr>
+    <tr><td>Cost shape</td><td>$300–400k / yr for a senior team, before you ship</td><td class="hl-cell"><strong>From ~$25 / hr</strong>, scoped to a launch</td></tr>
+    <tr><td>Proof before hiring</td><td>Résumé, interviews, take-home tests</td><td class="hl-cell">Live launches you can click and run today</td></tr>
+    <tr><td>Domain fit</td><td>Generic “full-stack” label</td><td class="hl-cell">Domain listed first — clinics, payments, retail…</td></tr>
+    <tr><td>Time to first ship</td><td>Weeks of hiring, then weeks of onboarding</td><td class="hl-cell">Start with one scoped, paid launch</td></tr>
+    <tr><td>What you judge</td><td>Claims in an interview</td><td class="hl-cell"><strong>Domain · Direction · Verification</strong> — from linked work</td></tr>
+  </table></div>
+
+  <div class="sec-label" style="margin-bottom:14px">Draft your brief — updates as you type</div>
+  <div class="formgrid">
+    <form id="briefForm">
+      <label>What are you building?<input name="what" value="Booking + intake system for dental clinics" required></label>
+      <label>Your domain<select name="domain"><option>Healthcare</option><option>Fintech</option><option>Commerce</option><option>Education</option><option>Logistics</option><option>Other</option></select></label>
+      <label>Budget shape<select name="budget"><option>Hourly — around $25–40 / hr</option><option>Fixed price for first launch</option><option>Weekly retainer</option><option>Not sure yet</option></select></label>
+      <label>What does ‘done’ look like?<textarea name="done">Patients can book, get reminders, and the clinic sees one clean daily schedule. Live and usable by a real clinic.</textarea></label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn btn-outline btn-sm" id="copyBrief">Copy Brief</button><button type="button" class="btn btn-orange btn-sm" id="dlBrief">Download .txt</button></div>
+      <p id="copyMsg" role="status"></p>
+    </form>
+    <div><div class="brief-label"><span>Your brief — live output</span><span>Ready to send</span></div><div class="brief" id="briefOut"></div></div>
+  </div>
+</div></main>
+
+<footer><div class="wrap foot">
+  <div><span class="fbrand">SHIP<em>YARDS</em></span><p>The home for AI-assisted builders. Link your work. Ship real things.</p></div>
+  <nav aria-label="Footer"><a href="#" data-nav="yard">The Yard</a><a href="#" data-nav="builders">Builders</a><a href="#" data-nav="how">How It Works</a><a href="#" data-nav="hire">For Founders</a></nav>
+  <div class="fine">Concept platform<br>Example profiles are illustrative<br>Linked · Not copied</div>
+</div></footer>
+
+<script>
+var projects=[
+ {n:"07",t:"LedgerLite",cat:"fintech",desc:"Double-entry bookkeeping for freelancers. Imports bank CSVs, reconciles in one click, exports clean reports.",by:"Aarav Mehta",stack:"Next.js · Postgres",state:"Launched",warn:false},
+ {n:"12",t:"ClinicQueue",cat:"health",desc:"Walk-in queue + WhatsApp reminders for small clinics. Built by a builder who worked a clinic front desk for 3 years.",by:"Sara Iqbal",stack:"React · Supabase",state:"Launched",warn:false},
+ {n:"03",t:"PromptDeck",cat:"ai",desc:"Turns a product brief into a staged build plan for AI coding tools — tasks, order, and checks for each step.",by:"Diego Ramos",stack:"TypeScript · OpenAI",state:"Refitting",warn:true},
+ {n:"19",t:"ShelfStock",cat:"commerce",desc:"Inventory for neighbourhood stores: photo a shelf, get a stock list. Offline-first, works on cheap Android phones.",by:"Priya Nair",stack:"PWA · SQLite",state:"Launched",warn:false},
+ {n:"05",t:"PaperTrail AI",cat:"ai",desc:"Reads contracts and flags the clauses a solo founder should actually worry about. Every flag links to the source line.",by:"Jonas Weber",stack:"Python · Docling",state:"In Dry Dock",warn:true},
+ {n:"09",t:"FareSplit",cat:"fintech",desc:"Group-trip expense splitting with UPI deep links. No accounts, no ads — a link is the whole product.",by:"Aarav Mehta",stack:"Svelte · UPI",state:"Launched",warn:false},
+ {n:"22",t:"LearnLoop",cat:"saas",desc:"Spaced-repetition study plans generated from a syllabus PDF, with a teacher dashboard schools actually open.",by:"Maya Chen",stack:"Next.js · Postgres",state:"Launched",warn:false},
+ {n:"16",t:"FleetBoard",cat:"saas",desc:"One board for small logistics fleets: jobs, drivers, and proof-of-delivery photos. Built for dispatchers, not dashboards.",by:"Diego Ramos",stack:"React · Maps API",state:"Refitting",warn:true}
+];
+var builders=[
+ {n:"Aarav Mehta",ini:"AM",berth:"014",dom:"Fintech · Payments & ledgers",tools:"Next.js · TypeScript · Cursor",rate:28,avail:"Available this week",wait:false,scores:[92,88,95]},
+ {n:"Sara Iqbal",ini:"SI",berth:"021",dom:"Health · Clinics & patient flow",tools:"React · Supabase · Claude",rate:25,avail:"Available this week",wait:false,scores:[95,90,91]},
+ {n:"Diego Ramos",ini:"DR",berth:"008",dom:"AI tools · Dev workflows",tools:"TypeScript · Python · Copilot",rate:32,avail:"From next Monday",wait:false,scores:[84,94,89]},
+ {n:"Priya Nair",ini:"PN",berth:"017",dom:"Commerce · Retail & inventory",tools:"PWA · React · v0 + Cursor",rate:26,avail:"Available this week",wait:false,scores:[91,87,93]},
+ {n:"Jonas Weber",ini:"JW",berth:"004",dom:"Legal-tech · Documents",tools:"Python · Next.js · Claude",rate:35,avail:"Waitlist — 2 ahead",wait:true,scores:[93,85,96]},
+ {n:"Maya Chen",ini:"MC",berth:"011",dom:"Education · Learning products",tools:"Next.js · Postgres · Cursor",rate:30,avail:"Available this week",wait:false,scores:[89,92,90]}
+];
+function yardCard(p){return '<article class="yard-card"><div class="yard-top"><span class="berth-no">'+p.n+'</span><span class="cat">BERTH '+p.n+'<br><b>'+p.cat.toUpperCase()+'</b> · GITHUB LINKED</span></div><div class="yard-body"><h3>'+p.t+'</h3><p>'+p.desc+'</p><div style="display:flex;gap:6px;flex-wrap:wrap"><span class="tag">'+p.stack+'</span></div><div class="meta"><span class="by">by '+p.by+'</span><span class="state'+(p.warn?' warn':'')+'">'+p.state+'</span></div></div></article>'}
+function renderYard(f){var list=projects.filter(function(p){return f==='all'||p.cat===f});document.getElementById('yardGrid').innerHTML=list.map(yardCard).join('')||'<p style="color:var(--muted)">Nothing in this berth yet.</p>'}
+document.getElementById('homeYard').innerHTML=projects.slice(0,3).map(yardCard).join('');
+renderYard('all');
+document.getElementById('yardFilters').addEventListener('click',function(e){if(e.target.tagName!=='BUTTON')return;var bs=this.querySelectorAll('button');for(var i=0;i<bs.length;i++)bs[i].classList.remove('active');e.target.classList.add('active');renderYard(e.target.getAttribute('data-f'))});
+function builderCard(b){return '<article class="builder-card"><div class="bc-head"><div class="avatar">'+b.ini+'</div><div><h3>'+b.n+'</h3><div class="dom">'+b.dom+'</div></div><div class="bc-berth">BERTH<br>#'+b.berth+'</div></div><div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap"><span class="tag">'+b.tools+'</span></div><div class="bc-scores"><div><b>'+b.scores[0]+'</b><span>Domain</span></div><div><b>'+b.scores[1]+'</b><span>Direction</span></div><div><b>'+b.scores[2]+'</b><span>Verification</span></div></div><div class="bc-foot"><div class="price">$'+b.rate+' <small>/ HR</small></div><span class="avail'+(b.wait?' wait':'')+'">'+b.avail+'</span></div></article>'}
+function renderBuilders(q){var list=builders.filter(function(b){return (b.n+' '+b.dom+' '+b.tools).toLowerCase().indexOf(q.toLowerCase())>-1});document.getElementById('builderGrid').innerHTML=list.map(builderCard).join('')||'<p style="color:var(--muted)">No berth matches that yet — try a domain like ‘fintech’.</p>';document.getElementById('builderCount').textContent=list.length+' berths shown'}
+renderBuilders('');
+document.getElementById('builderSearch').addEventListener('input',function(){renderBuilders(this.value)});
+function go(v){var vs=document.querySelectorAll('.view');for(var i=0;i<vs.length;i++)vs[i].classList.remove('active');document.getElementById('view-'+v).classList.add('active');var nb=document.querySelectorAll('.nav button');for(var j=0;j<nb.length;j++)nb[j].classList.toggle('active',nb[j].getAttribute('data-nav')===v);window.scrollTo({top:0,behavior:'smooth'})}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-nav]');if(t){e.preventDefault();go(t.getAttribute('data-nav'))}});
+var tb=document.getElementById('tgBuilders'),tf=document.getElementById('tgFounders');
+tb.addEventListener('click',function(){tb.classList.add('active');tf.classList.remove('active');document.getElementById('howBuilders').style.display='block';document.getElementById('howFounders').style.display='none'});
+tf.addEventListener('click',function(){tf.classList.add('active');tb.classList.remove('active');document.getElementById('howFounders').style.display='block';document.getElementById('howBuilders').style.display='none'});
+document.getElementById('connectBtn').addEventListener('click',function(){this.textContent='Linking…';var b=this;setTimeout(function(){b.textContent='✓ GitHub Linked (Preview)';document.getElementById('connectResult').style.display='block'},700)});
+function briefText(){var f=document.getElementById('briefForm');return 'SHIPYARDS — FOUNDER BRIEF\n------------------------\nBuilding: '+f.what.value+'\nDomain: '+f.domain.value+'\nBudget: '+f.budget.value+'\nDone looks like: '+f.done.value+'\n\nLooking for: a builder whose berth shows this domain, with live launches I can verify.'}
+function upd(){document.getElementById('briefOut').textContent=briefText()}
+document.getElementById('briefForm').addEventListener('input',upd);upd();
+document.getElementById('copyBrief').addEventListener('click',function(){if(navigator.clipboard)navigator.clipboard.writeText(briefText());document.getElementById('copyMsg').textContent='Brief copied — paste it anywhere.'});
+document.getElementById('dlBrief').addEventListener('click',function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([briefText()],{type:'text/plain'}));a.download='shipyards-brief.txt';a.click()});
+</script>
+</body>
+</html>

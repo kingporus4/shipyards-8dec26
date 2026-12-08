@@ -1,0 +1,6 @@
+{
+  "name": "ShipYards",
+  "description": "The home for AI-assisted builders. Link your GitHub, claim a berth, and get judged on real shipped work — domain, direction, and verification.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
