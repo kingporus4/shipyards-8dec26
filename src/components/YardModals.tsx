@@ -32,6 +32,8 @@ const DOMAIN_SUGGESTIONS = [
 ];
 
 const AI_TOOL_OPTIONS = [
+  'Gemini 4 Hydrogen + Cursor',
+  'Gemini 3.1 Flash-Lite + Cursor',
   'Claude + Cursor',
   'Claude Code + Cursor',
   'Copilot + Cursor',

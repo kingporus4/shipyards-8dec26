@@ -29,11 +29,10 @@ const LANDING_SECTIONS: Array<{
 ];
 
 const PLATFORM_VIEWS: Array<{ id: ViewId; label: string }> = [
-  { id: 'yard', label: 'The Yard' },
+  { id: 'yard', label: 'Projects' },
   { id: 'builders', label: 'Builders' },
   { id: 'how', label: 'GitHub Connect' },
-  { id: 'hire', label: 'For Founders' },
-  { id: 'home', label: 'Overview' },
+  { id: 'hire', label: 'Start Project' },
 ];
 
 export function Navbar({
@@ -70,9 +69,9 @@ export function Navbar({
   }
 
   return (
-    <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#09090B]/90 backdrop-blur-xl">
+    <header className="sticky top-0 z-50 border-b border-white/[0.08] bg-[#09090B]/95 backdrop-blur-xl">
       <div
-        className={`mx-auto flex h-16 items-center justify-between gap-8 px-5 sm:px-8 ${
+        className={`mx-auto flex h-14 items-center justify-between gap-4 px-5 sm:px-6 lg:gap-8 lg:px-8 ${
           isAuthenticated ? 'max-w-[1360px]' : 'max-w-[1200px]'
         }`}
       >
@@ -83,7 +82,7 @@ export function Navbar({
             e.preventDefault();
             handleBrandClick();
           }}
-          className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-[17px] font-semibold tracking-[-0.02em] text-[#FAFAFA] no-underline transition-opacity duration-150 hover:opacity-85"
+          className="flex shrink-0 items-center gap-2.5 whitespace-nowrap text-[16px] font-semibold tracking-[-0.02em] text-[#FAFAFA] no-underline transition-opacity duration-150 hover:opacity-85"
         >
           <svg
             aria-hidden="true"
@@ -116,7 +115,7 @@ export function Navbar({
                   type="button"
                   onClick={() => handlePlatformClick(item.id)}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative inline-flex h-9 shrink-0 items-center whitespace-nowrap px-3 text-[13.5px] font-medium transition-colors duration-150 ${
+                  className={`relative inline-flex h-8 shrink-0 items-center whitespace-nowrap px-2 text-[13px] font-medium transition-colors duration-150 lg:px-3 lg:text-[13.5px] ${
                     isActive
                       ? 'text-[#FAFAFA]'
                       : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
@@ -127,12 +126,12 @@ export function Navbar({
                       layoutId="navbar-active-pill"
                       transition={{ type: 'spring', stiffness: 480, damping: 38 }}
                       data-testid="navbar-route-indicator"
-                      className="pointer-events-none absolute inset-x-2 bottom-0.5 flex items-center"
+                      className="pointer-events-none absolute inset-x-2.5 bottom-0.5 flex items-center"
                       aria-hidden="true"
                     >
-                      <span className="h-[5px] w-[5px] shrink-0 border border-white/80 bg-[#09090B]" />
+                      <span className="h-[4px] w-[4px] shrink-0 border border-white/80 bg-[#09090B]" />
                       <span className="h-[1px] flex-1 bg-white/80" />
-                      <span className="h-[5px] w-[5px] shrink-0 border border-white/80 bg-[#09090B]" />
+                      <span className="h-[4px] w-[4px] shrink-0 border border-white/80 bg-[#09090B]" />
                     </motion.span>
                   )}
                   <span className="relative z-10">{item.label}</span>
@@ -183,17 +182,14 @@ export function Navbar({
         <div className="flex shrink-0 items-center gap-2.5">
           {isAuthenticated ? (
             <>
-              <span className="font-mono-tabular hidden border border-white/[0.08] bg-[#0D0D10] px-2.5 py-1 text-[11px] font-medium text-[#34D399] lg:inline-flex">
-                {session.persona === 'founder' ? 'Founder' : 'Builder'}
-              </span>
-
               <button
                 type="button"
                 onClick={onOpenCommandPalette}
                 aria-label="Open command palette (Command + K)"
-                className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap border border-white/[0.12] bg-[#0D0D10] px-2.5 text-[12.5px] text-[#A1A1AA] transition-colors duration-150 hover:border-white/[0.26] hover:bg-[#111114] hover:text-[#FAFAFA]"
+                className="inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap border border-white/[0.12] bg-[#0D0D10] px-2.5 text-[12px] text-[#A1A1AA] transition-colors duration-150 hover:border-white/[0.26] hover:bg-[#111114] hover:text-[#FAFAFA]"
               >
                 <Search className="h-3.5 w-3.5" aria-hidden="true" />
+                <span className="hidden text-[#71717A] lg:inline">Search</span>
                 <kbd className="font-mono-tabular hidden text-[11px] text-[#8B8B94] sm:inline">
                   ⌘K
                 </kbd>
@@ -202,9 +198,9 @@ export function Navbar({
               <button
                 type="button"
                 onClick={onSignOut}
-                className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap border border-white/[0.16] bg-[#0D0D10] px-3.5 text-[13px] font-medium text-[#FAFAFA] transition-colors duration-150 hover:border-white/[0.3] hover:bg-[#141418]"
+                className="inline-flex h-8 shrink-0 items-center gap-2 whitespace-nowrap border border-white/[0.14] bg-[#0D0D10] px-2.5 text-[12.5px] font-medium text-[#FAFAFA] transition-colors duration-150 hover:border-white/[0.28] hover:bg-[#141418] lg:px-3"
               >
-                <span className="hidden sm:inline">
+                <span className="hidden lg:inline">
                   {session.name.split(' ')[0]} ·
                 </span>
                 <span>Sign out</span>

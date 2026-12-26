@@ -14,6 +14,7 @@ import {
 } from '../utils/founderOnboardingLogic';
 import { MagneticButton } from './MagneticButton';
 import { PageRouteSpine } from './PageRouteSpine';
+import { CaliperFrame } from './PrecisionPrimitives';
 import {
   BuildersSectionPreview,
   ForFoundersSectionPreview,
@@ -163,15 +164,19 @@ export function OverviewPage({
             </p>
 
             <h1
-              className="mt-4 text-[40px] leading-[1.08] font-bold tracking-[-0.035em] text-[#FAFAFA] sm:text-[52px] lg:text-[58px]"
+              className="mt-4 text-[40px] leading-[1.06] font-bold tracking-[-0.035em] text-[#FAFAFA] sm:text-[52px] lg:text-[60px]"
               style={{ textWrap: 'balance' }}
             >
               AI doesn’t build products.{' '}
               <span
                 data-route-anchor="hero-word"
-                className="mt-1 inline-block rounded-[4px] bg-[hsl(var(--emerald-400))] px-2.5 py-0.5 text-[#09090B]"
+                className="relative mt-1 inline-block text-[#34D399]"
               >
                 Builders do.
+                <span
+                  aria-hidden="true"
+                  className="absolute right-0 bottom-0.5 left-0 h-[2px] bg-[#34D399]/70"
+                />
               </span>
             </h1>
 
@@ -189,7 +194,7 @@ export function OverviewPage({
               <MagneticButton
                 type="button"
                 onClick={() => onEnterPlatform('yard')}
-                className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-md bg-[#FAFAFA] px-5 text-[14px] font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7]"
+                className="inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap border border-[#FAFAFA] bg-[#FAFAFA] px-5 text-[14px] font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7]"
               >
                 <span>{isAuthenticated ? 'Enter The Yard' : 'Sign in to workspace'}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -197,7 +202,7 @@ export function OverviewPage({
               <button
                 type="button"
                 onClick={() => onScrollToSection('section-yard')}
-                className="inline-flex h-11 items-center justify-center whitespace-nowrap rounded-md border border-white/[0.12] bg-white/[0.02] px-5 text-[14px] font-medium text-[#E4E4E7] transition-colors hover:border-white/[0.22] hover:bg-white/[0.06]"
+                className="inline-flex h-11 items-center justify-center whitespace-nowrap border border-white/[0.14] bg-[#0D0D10] px-5 text-[14px] font-medium text-[#E4E4E7] transition-colors hover:border-white/[0.28] hover:bg-[#141418]"
               >
                 Explore platform preview
               </button>
@@ -217,8 +222,9 @@ export function OverviewPage({
           <div className="relative min-w-0">
             <div
               data-route-anchor="hero-card"
-              className="surface-card relative overflow-hidden rounded-xl"
+              className="surface-card relative border border-white/[0.1] bg-[#0B0B0E]"
             >
+              <CaliperFrame />
               {/* Header with Profile Switcher */}
               <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/[0.08] bg-[#111114] px-3.5 py-3 sm:gap-3 sm:px-5">
                 <div className="font-mono-tabular flex min-w-0 items-center gap-2 text-[12px] text-[#A1A1AA]">
@@ -278,7 +284,7 @@ export function OverviewPage({
                     <div className="flex min-w-0 items-start gap-3 sm:gap-3.5">
                       <div
                         aria-hidden="true"
-                        className="grid h-10 w-10 shrink-0 place-items-center rounded-md border border-white/[0.12] bg-[#141418] text-[13px] font-semibold text-[#FAFAFA] sm:h-11 sm:w-11 sm:text-[14px]"
+                        className="grid h-10 w-10 shrink-0 place-items-center border border-white/[0.12] bg-[#141418] text-[13px] font-semibold text-[#FAFAFA] sm:h-11 sm:w-11 sm:text-[14px]"
                       >
                         {activeBuilder.initials}
                       </div>
@@ -287,7 +293,7 @@ export function OverviewPage({
                           <h2 className="text-[17px] font-semibold tracking-[-0.02em] text-[#FAFAFA] sm:text-[18px]">
                             {activeBuilder.name}
                           </h2>
-                          <span className="font-mono-tabular max-w-full truncate text-[11.5px] text-[#34D399]">
+                          <span className="font-mono-tabular max-w-full truncate text-[11.5px] text-[#71717A]">
                             {activeTelemetry.identityStamp.verifiedEmail}
                           </span>
                         </div>
@@ -370,22 +376,21 @@ export function OverviewPage({
                   </div>
 
                   {/* Action Footer */}
-                  <div className="flex flex-wrap items-center justify-between gap-3 px-3.5 py-3.5 sm:px-5">
-                    <div className="flex min-w-0 flex-wrap items-center gap-x-2.5 gap-y-1 text-[12px] text-[#A1A1AA]">
-                      <span className="font-mono-tabular text-[#D4D4D8]">
+                  <div className="flex items-center justify-between gap-4 px-3.5 py-3.5 sm:px-5">
+                    <div className="min-w-0 space-y-0.5 text-[12px] text-[#A1A1AA]">
+                      <div className="font-mono-tabular truncate text-[#D4D4D8]">
                         {activeBuilder.stackSummary}
-                      </span>
-                      <span aria-hidden="true" className="text-[#52525B]">·</span>
-                      <span className="inline-flex items-center gap-1.5 font-medium text-[#34D399]">
+                      </div>
+                      <div className="inline-flex items-center gap-1.5 font-medium text-[#34D399]">
                         <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                        {activeBuilder.availability}
-                      </span>
+                        <span className="truncate">{activeBuilder.availability}</span>
+                      </div>
                     </div>
 
                     <button
                       type="button"
                       onClick={() => onInspectBuilder(activeBuilder)}
-                      className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-md border border-white/[0.14] bg-white/[0.04] px-3 text-[12.5px] font-medium text-[#FAFAFA] transition-colors hover:border-white/[0.26] hover:bg-white/[0.09]"
+                      className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap border border-white/[0.14] bg-white/[0.04] px-3 text-[12.5px] font-medium text-[#FAFAFA] transition-colors hover:border-white/[0.28] hover:bg-white/[0.09]"
                     >
                       <span>{isAuthenticated ? 'View full profile' : 'Sign in for dossier'}</span>
                       <ArrowUpRight className="h-3.5 w-3.5 text-[#A1A1AA]" aria-hidden="true" />
@@ -418,9 +423,9 @@ export function OverviewPage({
               <span className="block text-[12px] font-medium text-[#71717A]">
                 {stat.kicker}
               </span>
-              <div className="tabular-nums mt-2 text-[32px] leading-none font-bold tracking-[-0.03em] text-[#FAFAFA]">
-                {stat.value}
-                <span className="ml-1.5 text-[16px] font-medium text-[#A1A1AA]">
+              <div className="tabular-nums mt-2 flex items-baseline gap-2 text-[32px] leading-none font-bold tracking-[-0.03em] text-[#FAFAFA]">
+                <span>{stat.value}</span>
+                <span className="text-[15px] font-medium tracking-normal text-[#8B8B94]">
                   {stat.unit}
                 </span>
               </div>

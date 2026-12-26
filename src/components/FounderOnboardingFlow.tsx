@@ -11,7 +11,6 @@ import {
   RotateCcw,
   ShieldAlert,
   ShieldCheck,
-  Terminal,
 } from 'lucide-react';
 import {
   SANDBOX_TEMPLATES,
@@ -32,6 +31,7 @@ import {
 } from '../utils/founderOnboardingLogic';
 import { type FounderBriefInput } from '../utils/shipyardsLogic';
 import { MagneticButton } from './MagneticButton';
+import { CaliperFrame } from './PrecisionPrimitives';
 import { WorkflowTimeline } from './WorkflowTimeline';
 
 interface FounderOnboardingFlowProps {
@@ -230,7 +230,8 @@ export function FounderOnboardingFlow({
       className="mt-8 space-y-6"
     >
       {/* Flow Header Strip */}
-      <div className="surface-card overflow-hidden rounded-xl">
+      <div className="surface-card relative border border-white/[0.1] bg-[#0B0B0E]">
+        <CaliperFrame />
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/[0.08] bg-[#0D0D10] px-6 py-4">
           <div>
             <div className="font-mono-tabular text-[11.5px] font-medium text-[#A1A1AA]">
@@ -241,18 +242,12 @@ export function FounderOnboardingFlow({
             </h2>
           </div>
 
-          <div className="font-mono-tabular flex flex-wrap items-center gap-2 text-[11.5px] text-[#A1A1AA]">
-            <span className="rounded border border-white/[0.1] bg-[#09090B] px-2.5 py-1 text-[#FAFAFA]">
-              01. Scope Spec
-            </span>
+          <div className="font-mono-tabular flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[11.5px] text-[#71717A]">
+            <span className="font-medium text-[#FAFAFA]">01. Scope Spec</span>
             <span aria-hidden="true">→</span>
-            <span className="rounded border border-white/[0.1] bg-[#09090B] px-2.5 py-1 text-[#D4D4D8]">
-              02. Select Stack &amp; Engineer
-            </span>
+            <span className="text-[#D4D4D8]">02. Select Stack &amp; Engineer</span>
             <span aria-hidden="true">→</span>
-            <span className="rounded border border-white/[0.1] bg-[#09090B] px-2.5 py-1 text-[#34D399]">
-              03. Provision Staging &amp; Escrow
-            </span>
+            <span className="text-[#34D399]">03. Provision Staging &amp; Escrow</span>
           </div>
         </div>
 
@@ -283,7 +278,7 @@ export function FounderOnboardingFlow({
                     setSelectedTemplateId('');
                   }}
                   placeholder="e.g. build me a SaaS for commercial property rent-roll cap calculations"
-                  className="mt-2 w-full rounded-md border border-white/[0.1] bg-[#09090B] px-3.5 py-2.5 text-[14px] text-[#FAFAFA] placeholder-[#71717A] focus:border-white/[0.35] focus:outline-none"
+                  className="mt-2 w-full border border-white/[0.12] bg-[#09090B] px-3.5 py-2.5 text-[14px] text-[#FAFAFA] placeholder-[#71717A] transition-colors focus:border-white/[0.35] focus:outline-none"
                 />
 
                 <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
@@ -296,7 +291,7 @@ export function FounderOnboardingFlow({
                         setRawIdea(preset.idea);
                         setSelectedTemplateId('');
                       }}
-                      className="rounded border border-white/[0.08] bg-white/[0.03] px-2 py-0.5 text-[11px] text-[#D4D4D8] transition-colors hover:border-white/[0.2] hover:text-[#FAFAFA]"
+                      className="border border-white/[0.08] bg-white/[0.02] px-2 py-0.5 text-[11px] text-[#D4D4D8] transition-colors hover:border-white/[0.22] hover:bg-white/[0.05] hover:text-[#FAFAFA]"
                     >
                       {preset.label}
                     </button>
@@ -307,12 +302,12 @@ export function FounderOnboardingFlow({
               {/* Structured Validator Readout */}
               <div
                 data-testid="project-validator-output"
-                className="rounded-xl border border-white/[0.08] bg-[#09090B] p-4"
+                className="border border-white/[0.08] bg-[#09090B] p-4"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
                   <div>
                     <div className="text-[11px] font-medium text-[#71717A]">
-                      Concrete domain & deliverable
+                      Concrete domain &amp; deliverable
                     </div>
                     <div className="mt-0.5 text-[15px] font-semibold text-[#FAFAFA]">
                       {validatedSpec.concreteDomain}
@@ -322,7 +317,7 @@ export function FounderOnboardingFlow({
                   <button
                     type="button"
                     onClick={handleSyncBriefToForm}
-                    className="inline-flex h-7 items-center rounded border border-white/[0.12] px-2.5 text-[11.5px] font-medium text-[#D4D4D8] hover:border-white/[0.25] hover:text-[#FAFAFA]"
+                    className="inline-flex h-7 items-center border border-white/[0.14] px-2.5 text-[11.5px] font-medium text-[#D4D4D8] transition-colors hover:border-white/[0.28] hover:text-[#FAFAFA]"
                   >
                     Sync to brief below
                   </button>
@@ -372,12 +367,9 @@ export function FounderOnboardingFlow({
                   <div className="mb-2 text-[11.5px] font-medium text-[#A1A1AA]">
                     3-Phase Deal Milestone Escrow (Dispute-Protected)
                   </div>
-                  <div className="grid gap-2 sm:grid-cols-3">
+                  <div className="grid divide-y divide-white/[0.06] border border-white/[0.07] bg-[#0D0D10] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
                     {validatedSpec.milestoneSplit.map((m) => (
-                      <div
-                        key={m.phase}
-                        className="rounded border border-white/[0.07] bg-[#111114] p-2.5"
-                      >
+                      <div key={m.phase} className="p-2.5">
                         <div className="font-mono-tabular flex items-center justify-between text-[11px]">
                           <span className="text-[#71717A]">Phase {m.phase}</span>
                           <span className="font-semibold text-[#FAFAFA]">
@@ -415,7 +407,7 @@ export function FounderOnboardingFlow({
                       setSelectedBuilderId(nextTpl.suggestedBuilderId);
                     }
                   }}
-                  className="mt-2 h-10 w-full rounded-md border border-white/[0.1] bg-[#09090B] px-3 text-[13.5px] text-[#FAFAFA] focus:border-white/[0.35] focus:outline-none"
+                  className="mt-2 h-10 w-full border border-white/[0.12] bg-[#09090B] px-3 text-[13.5px] text-[#FAFAFA] transition-colors focus:border-white/[0.35] focus:outline-none"
                 >
                   {SANDBOX_TEMPLATES.map((tpl) => (
                     <option key={tpl.id} value={tpl.id}>
@@ -443,7 +435,7 @@ export function FounderOnboardingFlow({
                   </button>
                 </div>
 
-                <div className="mt-2 space-y-2">
+                <div className="mt-2 divide-y divide-white/[0.06] border border-white/[0.08]">
                   {candidateBuilders.slice(0, 3).map(({ builder, telemetry, tier }) => {
                     const isSelected = builder.id === activeBuilderEntry.builder.id;
                     return (
@@ -451,25 +443,29 @@ export function FounderOnboardingFlow({
                         key={builder.id}
                         type="button"
                         onClick={() => setSelectedBuilderId(builder.id)}
-                        className={`flex w-full items-start justify-between gap-3 rounded-lg border p-3 text-left transition-colors ${
+                        className={`flex w-full items-start justify-between gap-3 p-3 text-left transition-colors ${
                           isSelected
-                            ? 'border-white/[0.32] bg-[#141418]'
-                            : 'border-white/[0.08] bg-[#09090B] hover:border-white/[0.16]'
+                            ? 'bg-[#141418]'
+                            : 'bg-[#09090B] hover:bg-[#101014]'
                         }`}
                       >
                         <div className="min-w-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-[13.5px] font-semibold text-[#FAFAFA]">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                            <span
+                              className={`text-[13.5px] font-semibold ${
+                                isSelected ? 'text-[#FAFAFA]' : 'text-[#D4D4D8]'
+                              }`}
+                            >
                               {builder.name}
                             </span>
-                            <span className="font-mono-tabular rounded border border-white/[0.12] bg-white/[0.04] px-1.5 py-0.5 text-[10.5px] font-medium text-[#D4D4D8]">
-                              {tier.shortTag}
+                            <span className="font-mono-tabular text-[11px] text-[#71717A]">
+                              · {tier.shortTag}
                             </span>
                             <span className="font-mono-tabular text-[11px] text-[#34D399]">
-                              {telemetry.reliabilityPct}% on-time
+                              · {telemetry.reliabilityPct}% on-time
                             </span>
                           </div>
-                          <div className="font-mono-tabular mt-1 text-[11px] text-[#A1A1AA]">
+                          <div className="font-mono-tabular mt-1 text-[11px] text-[#8B8B94]">
                             {telemetry.rawMetrics.completedSandboxes} launches ·{' '}
                             {telemetry.rawMetrics.ciPassRatePct}% CI ·{' '}
                             {telemetry.customerSatisfaction.rating.toFixed(1)}★ ({telemetry.customerSatisfaction.reviewCount}) ·{' '}
@@ -482,7 +478,7 @@ export function FounderOnboardingFlow({
                             ${builder.rate}/hr
                           </div>
                           <div className="text-[10.5px] text-[#71717A]">
-                            Profile #{builder.berth}
+                            {isSelected ? 'Selected' : `Profile #${builder.berth}`}
                           </div>
                         </div>
                       </button>
@@ -496,7 +492,7 @@ export function FounderOnboardingFlow({
                   htmlFor="founder-sandbox-email"
                   className="block text-[12.5px] font-medium text-[#D4D4D8]"
                 >
-                  Founder sign-up email (for sandbox URL & escrow receipt)
+                  Founder sign-up email (for sandbox URL &amp; escrow receipt)
                 </label>
                 <div className="mt-1.5 flex flex-wrap gap-2.5">
                   <input
@@ -508,11 +504,11 @@ export function FounderOnboardingFlow({
                       if (formError) setFormError(null);
                     }}
                     placeholder="you@company.com"
-                    className="h-10 min-w-[200px] flex-1 rounded-md border border-white/[0.1] bg-[#09090B] px-3 text-[13.5px] text-[#FAFAFA] placeholder-[#71717A] focus:border-white/[0.35] focus:outline-none"
+                    className="h-10 min-w-[200px] flex-1 border border-white/[0.12] bg-[#09090B] px-3 text-[13.5px] text-[#FAFAFA] placeholder-[#71717A] transition-colors focus:border-white/[0.35] focus:outline-none"
                   />
                   <MagneticButton
                     type="submit"
-                    className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-[#FAFAFA] px-4 text-[13.5px] font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7]"
+                    className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap border border-[#FAFAFA] bg-[#FAFAFA] px-4 text-[13.5px] font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7]"
                   >
                     Provision Staging Workspace
                     <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -560,7 +556,7 @@ export function FounderOnboardingFlow({
                   <button
                     type="button"
                     onClick={handleSimulateBuilderCiAndDemo}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md bg-[#FAFAFA] px-3.5 text-[12.5px] font-semibold text-[#09090B] hover:bg-[#E4E4E7]"
+                    className="inline-flex h-9 items-center gap-1.5 bg-[#FAFAFA] px-3.5 text-[12.5px] font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7]"
                   >
                     <Play className="h-3.5 w-3.5" aria-hidden="true" />
                     Run CI &amp; Verify Preview
@@ -570,7 +566,7 @@ export function FounderOnboardingFlow({
                   <button
                     type="button"
                     onClick={() => onPromoteSandboxToYard(activeDeal)}
-                    className="inline-flex h-9 items-center gap-1.5 rounded-md border border-[#10B981]/40 bg-[#10B981]/10 px-3.5 text-[12.5px] font-semibold text-[#34D399] hover:bg-[#10B981]/20"
+                    className="inline-flex h-9 items-center gap-1.5 border border-[#10B981]/40 bg-[#10B981]/10 px-3.5 text-[12.5px] font-semibold text-[#34D399] transition-colors hover:bg-[#10B981]/20"
                   >
                     Open in The Yard
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -583,7 +579,7 @@ export function FounderOnboardingFlow({
                     setActionNotice(null);
                     setShowDisputeForm(false);
                   }}
-                  className="inline-flex h-9 items-center gap-1.5 rounded-md border border-white/[0.12] px-3 text-[12.5px] font-medium text-[#A1A1AA] hover:border-white/[0.22] hover:text-[#FAFAFA]"
+                  className="inline-flex h-9 items-center gap-1.5 border border-white/[0.12] px-3 text-[12.5px] font-medium text-[#A1A1AA] transition-colors hover:border-white/[0.22] hover:text-[#FAFAFA]"
                 >
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                   Scope Another Project
@@ -613,7 +609,7 @@ export function FounderOnboardingFlow({
                 />
 
                 {/* Sandbox Demo Screenshot & Live URL Card */}
-                <div className="rounded-xl border border-white/[0.08] bg-[#09090B] p-4">
+                <div className="border border-white/[0.08] bg-[#09090B] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2 text-[13px] font-medium text-[#FAFAFA]">
                       <Camera className="h-4 w-4 text-[#A1A1AA]" aria-hidden="true" />
@@ -632,7 +628,7 @@ export function FounderOnboardingFlow({
                     </span>
                   </div>
 
-                  <div className="mt-3 rounded-lg border border-white/[0.06] bg-[#111114] p-3.5">
+                  <div className="mt-3 border border-white/[0.06] bg-[#111114] p-3.5">
                     <div className="font-mono-tabular flex flex-wrap items-center justify-between gap-2 text-[11.5px]">
                       <span className="inline-flex items-center gap-1.5 text-[#D4D4D8]">
                         <ExternalLink className="h-3 w-3 text-[#34D399]" aria-hidden="true" />
@@ -642,20 +638,20 @@ export function FounderOnboardingFlow({
                         {activeDeal.templateName}
                       </span>
                     </div>
-                    <div className="mt-2.5 grid grid-cols-3 gap-2 text-[11px] text-[#A1A1AA]">
-                      <div className="rounded border border-white/[0.06] bg-[#09090B] p-2">
+                    <div className="mt-3 grid grid-cols-3 gap-px border border-white/[0.06] bg-white/[0.06] text-[11px] text-[#A1A1AA]">
+                      <div className="bg-[#09090B] p-2.5">
                         <div className="text-[#71717A]">CLI Concurrency</div>
                         <div className="font-mono-tabular mt-0.5 text-[#FAFAFA]">
                           {activeBuilderEntry.telemetry.cliTracker.activeConcurrency} live sandboxes
                         </div>
                       </div>
-                      <div className="rounded border border-white/[0.06] bg-[#09090B] p-2">
+                      <div className="bg-[#09090B] p-2.5">
                         <div className="text-[#71717A]">Code Velocity</div>
                         <div className="font-mono-tabular mt-0.5 text-[#FAFAFA]">
                           {activeBuilderEntry.telemetry.cliTracker.commitsPerHour} commits/hr
                         </div>
                       </div>
-                      <div className="rounded border border-white/[0.06] bg-[#09090B] p-2">
+                      <div className="bg-[#09090B] p-2.5">
                         <div className="text-[#71717A]">Recovery Mode</div>
                         <div className="font-mono-tabular mt-0.5 text-[#FAFAFA]">
                           {activeBuilderEntry.telemetry.cliTracker.errorHandling.primaryMode}
@@ -668,7 +664,7 @@ export function FounderOnboardingFlow({
 
               {/* Right: 3-Phase Deal Milestone Escrow & Dispute Resolution */}
               <div className="space-y-4">
-                <div className="rounded-xl border border-white/[0.08] bg-[#09090B] p-5">
+                <div className="border border-white/[0.08] bg-[#09090B] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
                   <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.06] pb-3">
                     <div>
                       <h4 className="text-[14.5px] font-semibold text-[#FAFAFA]">
@@ -690,7 +686,7 @@ export function FounderOnboardingFlow({
                     </span>
                   </div>
 
-                  <div className="mt-3.5 space-y-2.5">
+                  <div className="mt-3.5 divide-y divide-white/[0.06] border border-white/[0.08]">
                     {activeDeal.milestones.map((m) => {
                       const isReleased = m.state === 'Released';
                       const isFrozen = m.state === 'Frozen · Dispute Hold';
@@ -698,12 +694,12 @@ export function FounderOnboardingFlow({
                         <div
                           key={m.phase}
                           data-testid={`deal-milestone-${m.phase}`}
-                          className={`rounded-lg border p-3.5 ${
+                          className={`p-3.5 ${
                             isReleased
-                              ? 'border-[#10B981]/30 bg-[#10B981]/[0.05]'
+                              ? 'bg-[#10B981]/[0.04]'
                               : isFrozen
-                              ? 'border-[#F59E0B]/35 bg-[#F59E0B]/[0.05]'
-                              : 'border-white/[0.08] bg-[#111114]'
+                              ? 'bg-[#F59E0B]/[0.04]'
+                              : 'bg-[#111114]'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3">
@@ -736,7 +732,7 @@ export function FounderOnboardingFlow({
                               <button
                                 type="button"
                                 onClick={() => handleApprovePhase(m.phase)}
-                                className="inline-flex h-8 shrink-0 items-center rounded-md border border-white/[0.14] bg-white/[0.05] px-2.5 text-[11.5px] font-medium text-[#FAFAFA] hover:border-white/[0.28] hover:bg-white/[0.1]"
+                                className="inline-flex h-8 shrink-0 items-center border border-white/[0.14] bg-white/[0.05] px-2.5 text-[11.5px] font-medium text-[#FAFAFA] transition-colors hover:border-white/[0.28] hover:bg-white/[0.1]"
                               >
                                 Approve & release
                               </button>
@@ -749,7 +745,7 @@ export function FounderOnboardingFlow({
                 </div>
 
                 {/* Dispute Resolution & Verification Hold Box */}
-                <div className="rounded-xl border border-white/[0.08] bg-[#09090B] p-5">
+                <div className="border border-white/[0.08] bg-[#09090B] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
                   <div className="flex items-start justify-between gap-3">
                     <div className="flex items-start gap-2.5">
                       {activeDeal.escrowState === 'Dispute Hold · Funds Protected' ? (
@@ -781,7 +777,7 @@ export function FounderOnboardingFlow({
                       <button
                         type="button"
                         onClick={() => setShowDisputeForm((p) => !p)}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-md border border-[#F59E0B]/35 bg-[#F59E0B]/[0.08] px-3 text-[12px] font-medium text-[#F59E0B] hover:bg-[#F59E0B]/15"
+                        className="inline-flex h-8 items-center gap-1.5 border border-[#F59E0B]/35 bg-[#F59E0B]/[0.08] px-3 text-[12px] font-medium text-[#F59E0B] transition-colors hover:bg-[#F59E0B]/15"
                       >
                         <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
                         Raise Dispute Hold
@@ -790,7 +786,7 @@ export function FounderOnboardingFlow({
                       <button
                         type="button"
                         onClick={handleResolveDispute}
-                        className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#FAFAFA] px-3 text-[12px] font-semibold text-[#09090B] hover:bg-[#E4E4E7]"
+                        className="inline-flex h-8 items-center gap-1.5 bg-[#FAFAFA] px-3 text-[12px] font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7]"
                       >
                         <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                         Verify Gate & Clear Hold
@@ -809,19 +805,19 @@ export function FounderOnboardingFlow({
                         value={disputeInput}
                         onChange={(e) => setDisputeInput(e.target.value)}
                         placeholder="e.g. Export CSV dropped lease escalation cap column"
-                        className="h-9 w-full rounded-md border border-white/[0.1] bg-[#111114] px-3 text-[12.5px] text-[#FAFAFA] placeholder-[#71717A] focus:border-white/[0.35] focus:outline-none"
+                        className="h-9 w-full border border-white/[0.1] bg-[#111114] px-3 text-[12.5px] text-[#FAFAFA] placeholder-[#71717A] focus:border-white/[0.35] focus:outline-none"
                       />
                       <div className="flex justify-end gap-2">
                         <button
                           type="button"
                           onClick={() => setShowDisputeForm(false)}
-                          className="h-8 rounded border border-white/[0.1] px-2.5 text-[11.5px] text-[#A1A1AA] hover:text-[#FAFAFA]"
+                          className="h-8 border border-white/[0.1] px-2.5 text-[11.5px] text-[#A1A1AA] transition-colors hover:text-[#FAFAFA]"
                         >
                           Cancel
                         </button>
                         <button
                           type="submit"
-                          className="h-8 rounded bg-[#F59E0B] px-3 text-[11.5px] font-semibold text-[#09090B] hover:bg-[#FBBF24]"
+                          className="h-8 bg-[#F59E0B] px-3 text-[11.5px] font-semibold text-[#09090B] transition-colors hover:bg-[#FBBF24]"
                         >
                           Freeze Escrow Funds
                         </button>
@@ -831,14 +827,14 @@ export function FounderOnboardingFlow({
                 </div>
 
                 {/* Deal Audit Trail */}
-                <div className="rounded-xl border border-white/[0.08] bg-[#09090B] p-4">
+                <div className="border border-white/[0.08] bg-[#09090B] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]">
                   <div className="mb-2 flex items-center gap-1.5 text-[12px] font-medium text-[#A1A1AA]">
-                    <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                     Verification & Escrow Ledger
                   </div>
-                  <div className="space-y-1.5 text-[11.5px]">
+                  <div className="divide-y divide-white/[0.04] text-[11.5px]">
                     {activeDeal.auditTrail.slice(0, 4).map((ev) => (
-                      <div key={ev.id} className="flex items-start justify-between gap-2 text-[#D4D4D8]">
+                      <div key={ev.id} className="flex items-start justify-between gap-2 py-1.5 text-[#D4D4D8]">
                         <span>{ev.summary}</span>
                         <span className="font-mono-tabular shrink-0 text-[#71717A]">
                           <Clock className="mr-1 inline h-2.5 w-2.5" aria-hidden="true" />

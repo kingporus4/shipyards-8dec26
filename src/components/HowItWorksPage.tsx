@@ -282,7 +282,7 @@ export function HowItWorksPage({
         <div className="relative mt-8 grid gap-6 lg:grid-cols-2">
           <div
             ref={leftPanelRef}
-            className="relative overflow-hidden border border-white/[0.08] bg-[#0D0D10] p-6 sm:p-7"
+            className="relative flex flex-col justify-between overflow-hidden border border-white/[0.08] bg-[#0D0D10] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] sm:p-7"
           >
           {scanState === 'scanning' && (
             <motion.div
@@ -339,11 +339,11 @@ export function HowItWorksPage({
             </div>
           </div>
 
-          <form onSubmit={handleConnectSubmit} className="space-y-3">
+          <form onSubmit={handleConnectSubmit} className="space-y-3 border-t border-white/[0.06] pt-5">
             <div>
               <label
                 htmlFor="github-handle-input"
-                className="block text-[13px] font-medium text-[#D4D4D8]"
+                className="block text-[12.5px] font-medium text-[#D4D4D8]"
               >
                 GitHub handle or profile URL
               </label>
@@ -357,12 +357,12 @@ export function HowItWorksPage({
                     if (errorMsg) setErrorMsg(null);
                   }}
                   placeholder="e.g. aaravm"
-                  className="h-10 min-w-[200px] flex-1 rounded-md border border-white/[0.1] bg-[#09090B] px-3.5 text-[14px] text-[#FAFAFA] placeholder-[#71717A] focus:border-white/[0.35] focus:outline-none"
+                  className="h-10 min-w-[200px] flex-1 border border-white/[0.12] bg-[#09090B] px-3.5 text-[14px] text-[#FAFAFA] placeholder-[#71717A] transition-colors focus:border-white/[0.35] focus:outline-none"
                 />
                 <MagneticButton
                   type="submit"
                   disabled={scanState === 'scanning'}
-                  className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap rounded-md bg-[#FAFAFA] px-4 text-[13.5px] font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7] disabled:opacity-60"
+                  className="inline-flex h-10 shrink-0 items-center gap-2 whitespace-nowrap border border-[#FAFAFA] bg-[#FAFAFA] px-4 text-[13.5px] font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7] disabled:opacity-60"
                 >
                   {scanState === 'scanning' ? (
                     <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
@@ -484,7 +484,7 @@ export function HowItWorksPage({
 
         <div
           ref={rightPanelRef}
-          className="flex flex-col justify-between border border-white/[0.08] bg-[#0D0D10] p-6 sm:p-7"
+          className="flex flex-col justify-between border border-white/[0.08] bg-[#0D0D10] p-6 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] sm:p-7"
         >
           <div>
             <span className="text-[12px] font-medium text-[#71717A]">
@@ -509,7 +509,7 @@ export function HowItWorksPage({
             <button
               type="button"
               onClick={() => onNavigate('builders')}
-              className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-md border border-white/[0.12] bg-white/[0.03] px-4 text-[13.5px] font-medium text-[#FAFAFA] transition-colors hover:border-white/[0.2] hover:bg-white/[0.07]"
+              className="inline-flex h-10 items-center gap-2 whitespace-nowrap border border-white/[0.14] bg-white/[0.03] px-4 text-[13.5px] font-medium text-[#FAFAFA] transition-colors hover:border-white/[0.26] hover:bg-white/[0.08]"
             >
               Explore verified profiles
               <ArrowRight className="h-4 w-4" aria-hidden="true" />

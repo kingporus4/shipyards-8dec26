@@ -108,6 +108,57 @@
   transform: translateY(-1px);
 }
 
+/* Precision studio blueprint grid — ultra restrained */
+.studio-grid-bg {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 18%, transparent 88%);
+  -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 18%, transparent 88%);
+}
+
+/* Marching directional flow for active/verified flowchart SVG paths */
+@keyframes signal-flow-march {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.signal-edge-flow {
+  stroke-dasharray: 6 18;
+  animation: signal-flow-march 1.8s linear infinite;
+}
+
+.signal-edge-flow-active {
+  stroke-dasharray: 5 15;
+  animation: signal-flow-march 2.2s linear infinite;
+}
+
+/* Subtle metallic sheen sweep on 100% verified progress bars */
+@keyframes signal-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(220%);
+  }
+}
+
+.signal-shimmer {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    transparent 100%
+  );
+  width: 45%;
+  animation: signal-sweep 3.4s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -116,5 +167,11 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .signal-edge-flow,
+  .signal-edge-flow-active,
+  .signal-shimmer {
+    animation: none !important;
   }
 }

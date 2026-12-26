@@ -2,9 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
   SHOWCASE_TOUR_STEPS,
+  computeAdaptiveRunwayGeometry,
+  computeClickLockDurationMs,
+  computeContinuousStepFill,
+  computeKeyboardTabIndex,
   computeScrollYForShowcaseTab,
+  computeShowcaseDirection,
   computeShowcaseProgressFromGeometry,
   computeShowcaseStepFromProgress,
+  computeShowcaseStepWithHysteresis,
 } from './showcaseTourLogic';
 
 test('maps scroll progress forward 1->4 and back 4->1 symmetrically', () => {
@@ -98,4 +104,132 @@ test('computeScrollYForShowcaseTab targets exact scroll position whose geometry 
     const resolved = computeShowcaseStepFromProgress(progress);
     assert.equal(resolved.activeTab, tabId);
   }
+});
+
+test('releaseHoldPx keeps Stage 04 pinned at progress 1 before runway release while staying in lockstep with tab clicks', () => {
+  const runwayDocumentTop = 1200;
+  const geometry = {
+    runwayHeight: 1766, // 486 card + 1120 active travel + 160 release hold
+    cardHeight: 486,
+    viewportHeight: 900,
+    stickyTopPx: 140,
+    releaseHoldPx: 160,
+  };
+
+  // At active travel completion (runwayTop = 140 - 1120 = -980), progress hits 1
+  assert.equal(
+    computeShowcaseProgressFromGeometry({ ...geometry, runwayTop: -980 }),
+    1
+  );
+  // Throughout the 160px hold buffer, progress remains locked at 1
+  assert.equal(
+    computeShowcaseProgressFromGeometry({ ...geometry, runwayTop: -1100 }),
+    1
+  );
+
+  // Tab click targets still map back to exact intended tab centers
+  for (const tabId of SHOWCASE_TOUR_STEPS) {
+    const scrollY = computeScrollYForShowcaseTab({
+      runwayDocumentTop,
+      ...geometry,
+      tabId,
+    });
+    const progress = computeShowcaseProgressFromGeometry({
+      ...geometry,
+      runwayTop: runwayDocumentTop - scrollY,
+    });
+    assert.equal(computeShowcaseStepFromProgress(progress).activeTab, tabId);
+  }
+});
+
+test('computeContinuousStepFill keeps passed tabs at 1, active proportional, and future at 0', () => {
+  const atMidPipeline = 0.375;
+  assert.equal(computeContinuousStepFill(atMidPipeline, 0), 1);
+  assert.equal(computeContinuousStepFill(atMidPipeline, 1), 0.5);
+  assert.equal(computeContinuousStepFill(atMidPipeline, 2), 0);
+  assert.equal(computeContinuousStepFill(atMidPipeline, 3), 0);
+
+  assert.equal(computeContinuousStepFill(1, 3), 1);
+  assert.equal(computeContinuousStepFill(0, 0), 0);
+  assert.equal(computeContinuousStepFill(-0.2, 0), 0);
+  assert.equal(computeContinuousStepFill(1.4, 3), 1);
+});
+
+test('computeShowcaseDirection reports forward vs backward step changes cleanly', () => {
+  assert.equal(computeShowcaseDirection(0, 1), 1);
+  assert.equal(computeShowcaseDirection(1, 3), 1);
+  assert.equal(computeShowcaseDirection(3, 1), -1);
+  assert.equal(computeShowcaseDirection(2, 0), -1);
+  assert.equal(computeShowcaseDirection(1, 1), 1);
+});
+
+test('computeShowcaseStepWithHysteresis prevents boundary jitter while allowing immediate multi-stage flicks', () => {
+  // Tiny wobble across 0.25 stays on stage 0 until past deadband (0.275)
+  assert.equal(computeShowcaseStepWithHysteresis(0.255, 0), 0);
+  assert.equal(computeShowcaseStepWithHysteresis(0.28, 0), 1);
+
+  // Reverse wobble just below 0.25 stays on stage 1 until below 0.225
+  assert.equal(computeShowcaseStepWithHysteresis(0.242, 1), 1);
+  assert.equal(computeShowcaseStepWithHysteresis(0.22, 1), 0);
+
+  // Fast multi-stage flick jumps immediately without being blocked
+  assert.equal(computeShowcaseStepWithHysteresis(0.88, 0), 3);
+  assert.equal(computeShowcaseStepWithHysteresis(0.1, 3), 0);
+});
+
+test('computeAdaptiveRunwayGeometry centers below header with releaseHoldPx and disables sticky safely on narrow or short viewports', () => {
+  const desktop = computeAdaptiveRunwayGeometry({
+    cardHeight: 486,
+    viewportWidth: 1440,
+    viewportHeight: 900,
+    headerClearancePx: 76,
+    stageScrollPx: 280,
+    releaseHoldPx: 160,
+  });
+  assert.equal(desktop.stickyEnabled, true);
+  assert.equal(desktop.stickyTopPx, 172);
+  assert.equal(desktop.travelPx, 1120);
+  assert.equal(desktop.releaseHoldPx, 160);
+  assert.equal(desktop.runwayMinHeightPx, 1766);
+
+  const shortLaptop = computeAdaptiveRunwayGeometry({
+    cardHeight: 486,
+    viewportWidth: 1280,
+    viewportHeight: 680,
+    headerClearancePx: 76,
+  });
+  assert.equal(shortLaptop.stickyEnabled, true);
+  assert.equal(shortLaptop.stickyTopPx, 135);
+
+  const tooShort = computeAdaptiveRunwayGeometry({
+    cardHeight: 486,
+    viewportWidth: 1280,
+    viewportHeight: 540,
+  });
+  assert.equal(tooShort.stickyEnabled, false);
+  assert.equal(tooShort.releaseHoldPx, 0);
+
+  const tablet = computeAdaptiveRunwayGeometry({
+    cardHeight: 486,
+    viewportWidth: 900,
+    viewportHeight: 900,
+  });
+  assert.equal(tablet.stickyEnabled, false);
+});
+
+test('computeClickLockDurationMs scales with distance and respects reduced motion', () => {
+  assert.equal(computeClickLockDurationMs(1200, true), 120);
+  assert.equal(computeClickLockDurationMs(0, false), 650);
+  assert.equal(computeClickLockDurationMs(1000, false), 1000);
+  assert.equal(computeClickLockDurationMs(5000, false), 1800);
+});
+
+test('computeKeyboardTabIndex supports ArrowLeft, ArrowRight, Home, and End with wrap-around', () => {
+  assert.equal(computeKeyboardTabIndex('ArrowRight', 0), 1);
+  assert.equal(computeKeyboardTabIndex('ArrowRight', 3), 0);
+  assert.equal(computeKeyboardTabIndex('ArrowLeft', 0), 3);
+  assert.equal(computeKeyboardTabIndex('ArrowLeft', 2), 1);
+  assert.equal(computeKeyboardTabIndex('Home', 3), 0);
+  assert.equal(computeKeyboardTabIndex('End', 0), 3);
+  assert.equal(computeKeyboardTabIndex('Enter', 1), null);
 });

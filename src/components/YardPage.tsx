@@ -66,108 +66,48 @@ export function YardPage({
   );
 
   return (
-    <div className="mx-auto max-w-[1360px] overflow-x-hidden px-5 py-7 sm:px-8 lg:py-9">
-      <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-5 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0 flex-1">
-          <h1
-            className="text-[26px] leading-[1.1] font-bold tracking-[-0.025em] text-[#FAFAFA] sm:text-[32px]"
-            style={{ textWrap: 'balance' }}
-          >
-            {mode === 'workspace' ? 'The Yard' : 'Shipped Showcase'}
-          </h1>
-          <p className="mt-1.5 max-w-[52em] text-[14px] leading-relaxed text-[#A1A1AA]">
-            {mode === 'workspace' ? (
-              <>
-                Scope deliverables, verify CI checks, and sign off on working
-                releases with{' '}
-                <strong className="font-medium text-[#FAFAFA]">
-                  3-phase custody
-                </strong>
-                .
-              </>
-            ) : (
-              <>
-                Verified launches synced directly from connected repositories —{' '}
-                <strong className="font-medium text-[#FAFAFA]">
-                  active build
-                </strong>
-                ,{' '}
-                <strong className="font-medium text-[#FAFAFA]">
-                  live in production
-                </strong>
-                , or{' '}
-                <strong className="font-medium text-[#FAFAFA]">
-                  iterating
-                </strong>
-                .
-              </>
-            )}
-          </p>
-        </div>
-
-        <div
-          role="tablist"
-          aria-label="Yard view mode"
-          className="inline-flex shrink-0 border border-white/[0.08] bg-[#111114] p-0.5"
-        >
-          {(
-            [
-              { id: 'workspace', label: 'Workspaces' },
-              {
-                id: 'showcase',
-                label: `Shipped Showcase (${allShowcaseProjects.length})`,
-              },
-            ] as const
-          ).map((item) => {
-            const isSelected = mode === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => setMode(item.id)}
-                className={`relative inline-flex h-8 shrink-0 items-center whitespace-nowrap px-3.5 text-[13px] font-medium transition-colors ${
-                  isSelected
-                    ? 'text-[#FAFAFA]'
-                    : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
-                }`}
-              >
-                {isSelected && (
-                  <motion.span
-                    layoutId="yard-mode-pill"
-                    transition={{ type: 'spring', stiffness: 480, damping: 38 }}
-                    className="absolute inset-0 bg-[#27272A]"
-                    aria-hidden="true"
-                  />
-                )}
-                <span className="relative z-10">{item.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
+    <div className="mx-auto max-w-[1360px] overflow-x-hidden px-5 py-6 sm:px-8">
       {mode === 'workspace' ? (
-        <div className="pt-6">
-          <YardWorkspace
-            session={session}
-            yards={yards}
-            onYardsChange={onYardsChange}
-            activeYardId={activeYardId}
-            onSelectYardId={onSelectYardId}
-            graduatedProjects={graduatedProjects}
-            builders={builders}
-            customTelemetry={customTelemetry}
-            externalCommand={externalCommand}
-            onGraduateProject={onGraduateProject}
-            onInspectBuilder={onInspectBuilder}
-            onResetWorkspaceDemo={onResetWorkspaceDemo}
-          />
-        </div>
+        <YardWorkspace
+          session={session}
+          yards={yards}
+          onYardsChange={onYardsChange}
+          activeYardId={activeYardId}
+          onSelectYardId={onSelectYardId}
+          graduatedProjects={graduatedProjects}
+          builders={builders}
+          customTelemetry={customTelemetry}
+          externalCommand={externalCommand}
+          showcaseCount={allShowcaseProjects.length}
+          onOpenShowcase={() => setMode('showcase')}
+          onGraduateProject={onGraduateProject}
+          onInspectBuilder={onInspectBuilder}
+          onResetWorkspaceDemo={onResetWorkspaceDemo}
+        />
       ) : (
         <>
-          <div className="my-7 flex flex-wrap items-center justify-between gap-4">
+          <div className="flex flex-col gap-4 border-b border-white/[0.08] pb-5 sm:flex-row sm:items-end sm:justify-between">
+            <div className="min-w-0 flex-1">
+              <button
+                type="button"
+                onClick={() => setMode('workspace')}
+                className="mb-2 inline-flex items-center gap-1.5 text-[12.5px] font-medium text-[#A1A1AA] hover:text-[#FAFAFA]"
+              >
+                ← Back to Projects
+              </button>
+              <h1
+                className="text-[24px] leading-[1.15] font-semibold tracking-[-0.02em] text-[#FAFAFA] sm:text-[28px]"
+                style={{ textWrap: 'balance' }}
+              >
+                Shipped Showcase ({allShowcaseProjects.length})
+              </h1>
+              <p className="mt-1 max-w-[52em] text-[13.5px] leading-relaxed text-[#A1A1AA]">
+                Verified launches synced directly from connected repositories and CI runs.
+              </p>
+            </div>
+          </div>
+
+          <div className="my-6 flex flex-wrap items-center justify-between gap-4">
             <div
               role="group"
               aria-label="Filter projects by category"
@@ -246,11 +186,6 @@ export function YardPage({
               </button>
             </div>
           )}
-
-          <p className="mt-8 text-[12.5px] text-[#71717A]">
-            All listed launches sync directly from connected GitHub repositories
-            and CI verification runs.
-          </p>
         </>
       )}
     </div>

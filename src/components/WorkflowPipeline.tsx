@@ -22,6 +22,10 @@ import {
   isStageAiAssisted,
   type PipelinePhaseId,
 } from '../utils/yardPipelineLogic';
+import {
+  PRECISION_EASE,
+  SpotlightSurface,
+} from './PrecisionPrimitives';
 
 interface WorkflowPipelineProps {
   workflows: WorkflowDeliverable[];
@@ -271,7 +275,7 @@ export function WorkflowPipeline({
                         layout
                         initial={{ opacity: 0, y: 6 }}
                         animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.16, ease: EASE_OUT }}
+                        transition={{ duration: 0.2, ease: PRECISION_EASE }}
                         draggable={wf.status !== 'Verified'}
                         onDragStart={() => setDraggedWorkflowId(wf.id)}
                         onDragEnd={() => {
@@ -279,8 +283,9 @@ export function WorkflowPipeline({
                           setDragOverPhase(null);
                         }}
                         data-testid={`pipeline-card-${wf.id}`}
-                        className="border border-white/[0.08] bg-[#111114] p-3.5 transition-colors hover:border-white/[0.16]"
+                        className="border border-white/[0.08] bg-[#111114] transition-colors hover:border-white/[0.2]"
                       >
+                        <SpotlightSurface className="p-3.5" intensity={0.05}>
                         {/* Kicker Metadata (Zero-Pill) */}
                         <div className="flex items-center justify-between gap-2 text-[11px]">
                           <span className="truncate text-[#A1A1AA]">
@@ -321,8 +326,10 @@ export function WorkflowPipeline({
                                     : 'border-white/[0.05] bg-[#0B0B0E] hover:border-white/[0.12]'
                                 }`}
                               >
-                                <span
-                                  className={`mt-0.5 grid h-3.5 w-3.5 shrink-0 place-items-center border ${
+                                <motion.span
+                                  animate={{ scale: stage.completed ? [1, 1.2, 1] : 1 }}
+                                  transition={{ duration: 0.26, ease: PRECISION_EASE }}
+                                  className={`mt-0.5 grid h-3.5 w-3.5 shrink-0 place-items-center border transition-colors ${
                                     stage.completed
                                       ? 'border-[#10B981] bg-[#10B981]/20 text-[#34D399]'
                                       : emphasizeAi
@@ -336,7 +343,7 @@ export function WorkflowPipeline({
                                       aria-hidden="true"
                                     />
                                   )}
-                                </span>
+                                </motion.span>
 
                                 <div className="min-w-0 flex-1">
                                   <div
@@ -402,7 +409,7 @@ export function WorkflowPipeline({
                                 onClick={() =>
                                   onAdvancePhase(wf.id, 'ai-execution')
                                 }
-                                className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded border border-white/[0.16] bg-white/[0.06] px-2 text-[11px] font-medium text-[#FAFAFA] hover:border-white/[0.28] hover:bg-white/[0.1]"
+                                className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap border border-white/[0.16] bg-white/[0.06] px-2 text-[11px] font-medium text-[#FAFAFA] hover:border-white/[0.28] hover:bg-white/[0.1]"
                               >
                                 Start AI step
                                 <ArrowRight
@@ -417,7 +424,7 @@ export function WorkflowPipeline({
                                 type="button"
                                 disabled={isCiRunning}
                                 onClick={() => onRunCiChecks(wf.id)}
-                                className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded border border-white/[0.14] bg-white/[0.04] px-2 text-[11px] font-medium text-[#FAFAFA] hover:border-white/[0.24] hover:bg-white/[0.08] disabled:opacity-50"
+                                className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap border border-white/[0.14] bg-white/[0.04] px-2 text-[11px] font-medium text-[#FAFAFA] hover:border-white/[0.24] hover:bg-white/[0.08] disabled:opacity-50"
                               >
                                 {isCiRunning ? (
                                   <Loader2
@@ -440,7 +447,7 @@ export function WorkflowPipeline({
                                 onClick={() =>
                                   onAdvancePhase(wf.id, 'verification')
                                 }
-                                className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded bg-[#FAFAFA] px-2 text-[11px] font-semibold text-[#09090B] hover:bg-[#E4E4E7]"
+                                className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap bg-[#FAFAFA] px-2 text-[11px] font-semibold text-[#09090B] hover:bg-[#E4E4E7]"
                               >
                                 <ShieldCheck
                                   className="h-3 w-3"
@@ -464,13 +471,14 @@ export function WorkflowPipeline({
                               type="button"
                               onClick={() => onInspectWorkflow(wf.id)}
                               aria-label={`Inspect ${wf.title}`}
-                              className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap rounded border border-white/[0.1] px-2 text-[11px] font-medium text-[#A1A1AA] hover:border-white/[0.2] hover:text-[#FAFAFA]"
+                              className="inline-flex h-7 shrink-0 items-center gap-1 whitespace-nowrap border border-white/[0.1] px-2 text-[11px] font-medium text-[#A1A1AA] hover:border-white/[0.2] hover:text-[#FAFAFA]"
                             >
                               <Eye className="h-3 w-3" aria-hidden="true" />
                               Inspect
                             </button>
                           </div>
                         </div>
+                        </SpotlightSurface>
                       </motion.article>
                     );
                   })}

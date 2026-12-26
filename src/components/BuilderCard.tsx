@@ -1,4 +1,4 @@
-import { ArrowUpRight, Check, MailCheck, Plus, Terminal } from 'lucide-react';
+import { ArrowUpRight, Check, MailCheck, Plus } from 'lucide-react';
 import type { BuilderTrustTelemetry } from '../data/founderOnboardingData';
 import type { BuilderProfile } from '../data/shipyardsData';
 import {
@@ -29,10 +29,10 @@ export function BuilderCard({
   return (
     <article
       data-testid={`builder-card-${builder.id}`}
-      className={`flex flex-col border bg-[#0D0D10] p-5 transition-colors hover:bg-[#111114] ${
+      className={`flex flex-col border bg-[#0D0D10] p-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-colors duration-150 hover:bg-[#111114] ${
         isCompared
-          ? 'border-white/[0.28]'
-          : 'border-white/[0.08] hover:border-white/[0.16]'
+          ? 'border-white/[0.3]'
+          : 'border-white/[0.08] hover:border-white/[0.18]'
       }`}
     >
       <div className="flex items-start gap-3.5">
@@ -84,9 +84,8 @@ export function BuilderCard({
           </span>
         </div>
 
-        <div className="flex items-center justify-between gap-2 text-[#A1A1AA]">
-          <span className="inline-flex items-center gap-1 truncate">
-            <Terminal className="h-3 w-3 shrink-0 text-[#71717A]" aria-hidden="true" />
+        <div className="flex items-center justify-between gap-2 text-[#8B8B94]">
+          <span className="truncate">
             {telemetry.cliTracker.activeConcurrency}/
             {telemetry.cliTracker.maxSafeConcurrency} live URLs ·{' '}
             {telemetry.cliTracker.commitsPerHour}/hr
@@ -102,7 +101,13 @@ export function BuilderCard({
           <div className="font-mono-tabular text-[19px] leading-none font-semibold text-[#FAFAFA]">
             {builder.scores.domain}
           </div>
-          <div className="mt-1.5 text-[11.5px] font-medium text-[#71717A]">
+          <div className="mt-2 h-[2px] w-full bg-white/[0.06]">
+            <div
+              className="h-full bg-[#FAFAFA]"
+              style={{ width: `${builder.scores.domain}%` }}
+            />
+          </div>
+          <div className="mt-1.5 text-[11px] font-medium text-[#71717A]">
             Domain
           </div>
         </div>
@@ -110,15 +115,27 @@ export function BuilderCard({
           <div className="font-mono-tabular text-[19px] leading-none font-semibold text-[#FAFAFA]">
             {builder.scores.direction}
           </div>
-          <div className="mt-1.5 text-[11.5px] font-medium text-[#71717A]">
+          <div className="mt-2 h-[2px] w-full bg-white/[0.06]">
+            <div
+              className="h-full bg-[#A1A1AA]"
+              style={{ width: `${builder.scores.direction}%` }}
+            />
+          </div>
+          <div className="mt-1.5 text-[11px] font-medium text-[#71717A]">
             Direction
           </div>
         </div>
         <div>
-          <div className="font-mono-tabular text-[19px] leading-none font-semibold text-[#FAFAFA]">
+          <div className="font-mono-tabular text-[19px] leading-none font-semibold text-[#34D399]">
             {builder.scores.verification}
           </div>
-          <div className="mt-1.5 text-[11.5px] font-medium text-[#71717A]">
+          <div className="mt-2 h-[2px] w-full bg-white/[0.06]">
+            <div
+              className="h-full bg-[#34D399]"
+              style={{ width: `${builder.scores.verification}%` }}
+            />
+          </div>
+          <div className="mt-1.5 text-[11px] font-medium text-[#71717A]">
             Verification
           </div>
         </div>

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Check,
   CheckCircle2,
@@ -17,6 +18,11 @@ import type {
 } from '../data/yardPipelineData';
 import { buildDeliverableTimelineEvents } from '../utils/founderOnboardingLogic';
 import { PIPELINE_PHASES, mapStatusToPhase, type PipelinePhaseId } from '../utils/yardPipelineLogic';
+import {
+  CaliperFrame,
+  PRECISION_EASE,
+  PRECISION_SPRING,
+} from './PrecisionPrimitives';
 import { VerificationStatus } from './VerificationStatus';
 
 interface WorkflowTimelineProps {
@@ -47,7 +53,7 @@ export function WorkflowTimeline({
 
   if (!activeWorkflow) {
     return (
-      <div className="rounded-xl border border-white/[0.08] bg-[#09090B] p-8 text-center text-[13.5px] text-[#A1A1AA]">
+      <div className="border border-white/[0.08] bg-[#09090B] p-8 text-center text-[13.5px] text-[#A1A1AA]">
         No workflow deliverables scoped yet. Assign work to generate a live founder timeline.
       </div>
     );
@@ -66,7 +72,7 @@ export function WorkflowTimeline({
         <div
           role="tablist"
           aria-label="Select deliverable timeline"
-          className="flex flex-wrap gap-1.5 rounded-lg border border-white/[0.08] bg-[#09090B] p-1.5"
+          className="flex flex-wrap gap-1 border border-white/[0.08] bg-[#09090B] p-1"
         >
           {workflows.map((wf) => {
             const isSelected = wf.id === activeWorkflow.id;
@@ -77,15 +83,23 @@ export function WorkflowTimeline({
                 role="tab"
                 aria-selected={isSelected}
                 onClick={() => setSelectedId(wf.id)}
-                className={`inline-flex h-8 items-center gap-2 rounded-md px-3 text-[12px] font-medium transition-colors ${
+                className={`relative inline-flex h-8 items-center gap-2 px-3 text-[12px] font-medium transition-colors ${
                   isSelected
-                    ? 'bg-[#27272A] text-[#FAFAFA]'
+                    ? 'text-[#FAFAFA]'
                     : 'text-[#A1A1AA] hover:text-[#FAFAFA]'
                 }`}
               >
-                <span className="truncate max-w-[220px]">{wf.title}</span>
+                {isSelected && (
+                  <motion.span
+                    layoutId="timeline-selector-pill"
+                    transition={PRECISION_SPRING}
+                    aria-hidden="true"
+                    className="absolute inset-0 border border-white/[0.14] bg-[#16161B]"
+                  />
+                )}
+                <span className="relative z-10 max-w-[220px] truncate">{wf.title}</span>
                 <span
-                  className={`font-mono-tabular text-[11px] ${
+                  className={`font-mono-tabular relative z-10 text-[11px] ${
                     wf.status === 'Verified'
                       ? 'text-[#34D399]'
                       : wf.ciStatus === 'Passed'
@@ -115,7 +129,10 @@ export function WorkflowTimeline({
       )}
 
       {/* Main Founder-Readable Timeline Card */}
-      <div className="overflow-hidden rounded-xl border border-white/[0.08] bg-[#09090B]">
+      <div className="relative overflow-hidden border border-white/[0.08] bg-[#09090B]">
+        <CaliperFrame
+          tone={activeWorkflow.status === 'Verified' ? 'emerald' : 'neutral'}
+        />
         {/* Header & 4-Phase Macro Track */}
         <div className="border-b border-white/[0.08] bg-[#0D0D10] p-5">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -150,7 +167,7 @@ export function WorkflowTimeline({
               return (
                 <div
                   key={phase.id}
-                  className={`rounded-md border px-3 py-2 ${
+                  className={`border px-3 py-2 ${
                     isPast
                       ? 'border-[#10B981]/30 bg-[#10B981]/[0.06]'
                       : isCurrent
@@ -192,7 +209,7 @@ export function WorkflowTimeline({
               className="absolute top-2 bottom-2 left-[7px] w-[1px] bg-white/[0.12]"
             />
 
-            {timelineEntries.map((entry) => {
+            {timelineEntries.map((entry, idx) => {
               const nodeBorder =
                 entry.tone === 'emerald'
                   ? 'border-[#34D399] bg-[#09090B] text-[#34D399]'
@@ -201,7 +218,17 @@ export function WorkflowTimeline({
                   : 'border-white/[0.24] bg-[#09090B] text-[#71717A]';
 
               return (
-                <div key={entry.id} className="relative flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                <motion.div
+                  key={`${activeWorkflow.id}-${entry.id}`}
+                  initial={{ opacity: 0, x: -6 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{
+                    duration: 0.22,
+                    delay: Math.min(idx * 0.04, 0.24),
+                    ease: PRECISION_EASE,
+                  }}
+                  className="relative flex flex-col gap-1.5 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
+                >
                   {/* Square Architectural Junction Node */}
                   <span
                     aria-hidden="true"
@@ -257,7 +284,7 @@ export function WorkflowTimeline({
                       {entry.timestampLabel}
                     </span>
                     {entry.artifactBadge && (
-                      <code className="font-mono-tabular inline-flex items-center gap-1 rounded border border-white/[0.08] bg-[#111114] px-2 py-0.5 text-[11px] text-[#D4D4D8]">
+                      <code className="font-mono-tabular inline-flex items-center gap-1 border border-white/[0.08] bg-[#111114] px-2 py-0.5 text-[11px] text-[#D4D4D8]">
                         {entry.artifactBadge.startsWith('git ') ? (
                           <GitBranch className="h-2.5 w-2.5 text-[#A1A1AA]" aria-hidden="true" />
                         ) : (
@@ -267,7 +294,7 @@ export function WorkflowTimeline({
                       </code>
                     )}
                   </div>
-                </div>
+                </motion.div>
               );
             })}
           </div>
@@ -287,7 +314,7 @@ export function WorkflowTimeline({
                 <button
                   type="button"
                   onClick={() => onAdvancePhase(activeWorkflow.id, 'ai-execution')}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/[0.16] bg-white/[0.06] px-3 text-[12px] font-medium text-[#FAFAFA] hover:border-white/[0.28] hover:bg-white/[0.1]"
+                  className="inline-flex h-8 items-center gap-1.5 border border-white/[0.16] bg-white/[0.06] px-3 text-[12px] font-medium text-[#FAFAFA] hover:border-white/[0.28] hover:bg-white/[0.1]"
                 >
                   Start AI execution
                 </button>
@@ -298,7 +325,7 @@ export function WorkflowTimeline({
                   type="button"
                   disabled={isCiRunning}
                   onClick={() => onRunCiChecks(activeWorkflow.id)}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md border border-white/[0.16] bg-white/[0.06] px-3 text-[12px] font-medium text-[#FAFAFA] hover:border-white/[0.28] hover:bg-white/[0.1] disabled:opacity-50"
+                  className="inline-flex h-8 items-center gap-1.5 border border-white/[0.16] bg-white/[0.06] px-3 text-[12px] font-medium text-[#FAFAFA] hover:border-white/[0.28] hover:bg-white/[0.1] disabled:opacity-50"
                 >
                   {isCiRunning ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
@@ -313,7 +340,7 @@ export function WorkflowTimeline({
                 <button
                   type="button"
                   onClick={() => onAdvancePhase(activeWorkflow.id, 'verification')}
-                  className="inline-flex h-8 items-center gap-1.5 rounded-md bg-[#FAFAFA] px-3 text-[12px] font-semibold text-[#09090B] hover:bg-[#E4E4E7]"
+                  className="inline-flex h-8 items-center gap-1.5 bg-[#FAFAFA] px-3 text-[12px] font-semibold text-[#09090B] hover:bg-[#E4E4E7]"
                 >
                   <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                   Verify & ship
@@ -331,7 +358,7 @@ export function WorkflowTimeline({
                 <button
                   type="button"
                   onClick={() => onInspectWorkflow(activeWorkflow.id)}
-                  className="inline-flex h-8 items-center rounded-md border border-white/[0.1] px-2.5 text-[12px] font-medium text-[#A1A1AA] hover:border-white/[0.2] hover:text-[#FAFAFA]"
+                  className="inline-flex h-8 items-center border border-white/[0.1] px-2.5 text-[12px] font-medium text-[#A1A1AA] hover:border-white/[0.2] hover:text-[#FAFAFA]"
                 >
                   Open full inspector
                 </button>

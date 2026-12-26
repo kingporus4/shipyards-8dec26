@@ -1,10 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  AnimatePresence,
-  LayoutGroup,
-  motion,
-  useReducedMotion,
-} from 'motion/react';
+import { LayoutGroup, motion, useReducedMotion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -13,30 +8,51 @@ import {
   GitBranch,
   Lock,
   Plus,
-  ShieldCheck,
   Terminal,
-  Users,
 } from 'lucide-react';
 import type {
   BuilderProfile,
   ViewId,
   YardProject,
 } from '../data/shipyardsData';
-import {
-  PEOPLE_DIRECTORY,
-  type YardWorkspace,
-} from '../data/yardPipelineData';
+import type { YardWorkspace } from '../data/yardPipelineData';
 import {
   SHOWCASE_TOUR_STEPS,
+  computeAdaptiveRunwayGeometry,
+  computeClickLockDurationMs,
+  computeKeyboardTabIndex,
   computeScrollYForShowcaseTab,
   computeShowcaseProgressFromGeometry,
   computeShowcaseStepFromProgress,
+  computeShowcaseStepWithHysteresis,
   type ShowcaseTabId,
 } from '../utils/showcaseTourLogic';
 import { SignalRadar } from './SignalRadar';
 import { MagneticButton } from './MagneticButton';
 
-const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+const REVEAL_EASE = [0.22, 1, 0.36, 1] as const;
+
+function SectionReveal({
+  children,
+  className = '',
+  delay = 0,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.12 }}
+      transition={{ duration: 0.48, delay, ease: REVEAL_EASE }}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 export const STARTER_PROJECT_IDEAS = [
   {
@@ -117,29 +133,6 @@ const COMPARISON_ROWS = [
   },
 ];
 
-const YARD_ROLE_CARDS = [
-  {
-    role: 'Founder / Owner',
-    summary: 'Sets product goals, reviews finished steps, and approves payouts.',
-  },
-  {
-    role: 'Product Architect',
-    summary: 'Plans clean structure and makes sure AI-generated code stays maintainable.',
-  },
-  {
-    role: 'Frontend Builder',
-    summary: 'Crafts clear interfaces that work cleanly on desktop and mobile.',
-  },
-  {
-    role: 'Backend Builder',
-    summary: 'Handles databases, logins, payments, and external API connections.',
-  },
-  {
-    role: 'Designer',
-    summary: 'Shapes layouts, spacing, and user flows before features are built.',
-  },
-];
-
 const LANDING_HOW_STEPS = {
   founder: [
     {
@@ -207,6 +200,7 @@ const SHOWCASE_TABS: Array<{
   headline: string;
   bodyPrimary: string;
   bodySecondary: string;
+  proofLine: string;
   auditLabel: string;
   syncLabel: string;
   rowsByYard: Record<
@@ -223,23 +217,24 @@ const SHOWCASE_TABS: Array<{
       'Founders, architects, frontend, backend, and design work off one single board—keeping domain goals locked while tasks move toward release.',
     bodySecondary:
       'Switch workspaces in one click and track milestone completion without scattered threads or hidden status.',
+    proofLine: '5 roles · 1 shared board',
     auditLabel: 'Workspace · live sync',
     syncLabel: 'GitHub linked',
     rowsByYard: {
       'proppulse-ai': [
-        { title: 'Gate 1 · Concept & domain spec lock (20%)', meta: 'Signed by Maya Chen · $480 released', badge: 'Released', tone: 'emerald' },
-        { title: 'Lease escalation schedule extractor', meta: 'Aarav Mehta · Backend · feat/lease-cpi', badge: 'Ready for review', tone: 'emerald' },
-        { title: 'Interactive property cap-rate grid', meta: 'Sara Iqbal · Frontend · feat/cap-rate', badge: 'Live 200 OK', tone: 'emerald' },
+        { title: 'Gate 1 · Concept & domain spec (20%)', meta: 'Maya Chen · $480 released', badge: 'Released', tone: 'emerald' },
+        { title: 'Lease escalation schedule extractor', meta: 'Aarav Mehta · feat/lease-cpi', badge: 'In review', tone: 'emerald' },
+        { title: 'Interactive property cap-rate grid', meta: 'Sara Iqbal · feat/cap-rate', badge: '200 OK', tone: 'emerald' },
       ],
       ledgerlite: [
-        { title: 'CSV idempotency parser contract', meta: 'Aarav Mehta · Backend · fix/dup-rows', badge: 'Verified', tone: 'emerald' },
-        { title: 'Balanced debit/credit invariant guard', meta: 'Diego Ramos · Architect · spec/ledger', badge: 'Verified', tone: 'emerald' },
-        { title: 'Quarterly GST summary PDF export', meta: 'Priya Nair · Frontend · feat/tax-export', badge: '200 OK', tone: 'emerald' },
+        { title: 'CSV idempotency parser contract', meta: 'Aarav Mehta · fix/dup-rows', badge: 'Verified', tone: 'emerald' },
+        { title: 'Balanced debit/credit guard', meta: 'Diego Ramos · spec/ledger', badge: 'Verified', tone: 'emerald' },
+        { title: 'Quarterly GST PDF export', meta: 'Priya Nair · feat/tax-export', badge: '200 OK', tone: 'emerald' },
       ],
       clinicqueue: [
-        { title: 'Walk-in buffer slot scheduler', meta: 'Sara Iqbal · Fullstack · feat/wait-slots', badge: 'Live in 3 clinics', tone: 'emerald' },
-        { title: 'WhatsApp & SMS fallback queue', meta: 'Aarav Mehta · Backend · feat/sms-retry', badge: 'Verified', tone: 'emerald' },
-        { title: 'Reception tablet check-in screen', meta: 'Priya Nair · Design · ui/portrait-mode', badge: 'Verified', tone: 'emerald' },
+        { title: 'Walk-in buffer slot scheduler', meta: 'Sara Iqbal · feat/wait-slots', badge: 'Live', tone: 'emerald' },
+        { title: 'WhatsApp & SMS fallback queue', meta: 'Aarav Mehta · feat/sms-retry', badge: 'Verified', tone: 'emerald' },
+        { title: 'Reception tablet check-in screen', meta: 'Priya Nair · ui/portrait-mode', badge: 'Verified', tone: 'emerald' },
       ],
     },
   },
@@ -252,23 +247,24 @@ const SHOWCASE_TABS: Array<{
       'Instead of letting AI assistants rewrite half a codebase blindly, tasks move through constrained architectural stages locked by the project lead.',
     bodySecondary:
       'Code-review redlines, branch targets, and schema invariants stay attached to every single deliverable card.',
+    proofLine: '0 blind code rewrites',
     auditLabel: 'Pipeline · stage guard',
     syncLabel: 'GitHub linked',
     rowsByYard: {
       'proppulse-ai': [
-        { title: '01 · Domain Architecture Lock', meta: 'Multi-tenant broker boundary enforced · 4 checks', badge: 'Verified', tone: 'emerald' },
-        { title: '02 · Lease CPI Schedule Parser', meta: 'Cursor + Claude Code · 14 commits · 0 regressions', badge: 'Checks Passing', tone: 'emerald' },
-        { title: '03 · Tearsheet PDF Export', meta: 'Waiting on Gate 2 NOI rounding sign-off', badge: 'Executing', tone: 'neutral' },
+        { title: '01 · Domain architecture lock', meta: 'Multi-tenant boundary · 4 checks', badge: 'Verified', tone: 'emerald' },
+        { title: '02 · Lease CPI schedule parser', meta: '14 commits · 0 regressions', badge: 'Passing', tone: 'emerald' },
+        { title: '03 · Tearsheet PDF export', meta: 'Awaiting Gate 2 rounding sign-off', badge: 'Executing', tone: 'neutral' },
       ],
       ledgerlite: [
-        { title: '01 · Immutable Ledger Schema', meta: 'Double-entry constraints locked before UI', badge: 'Verified', tone: 'emerald' },
-        { title: '02 · Bank CSV Normalization', meta: '40 edge-case fixtures green · SHA 9c4e12a', badge: 'Verified', tone: 'emerald' },
-        { title: '03 · Audit Trail Exporter', meta: 'Round-off delta check active', badge: 'Checks Passing', tone: 'emerald' },
+        { title: '01 · Immutable ledger schema', meta: 'Double-entry locked before UI', badge: 'Verified', tone: 'emerald' },
+        { title: '02 · Bank CSV normalization', meta: '40 fixtures green · SHA 9c4e12a', badge: 'Verified', tone: 'emerald' },
+        { title: '03 · Audit trail exporter', meta: 'Round-off delta check active', badge: 'Passing', tone: 'emerald' },
       ],
       clinicqueue: [
-        { title: '01 · Triage State Machine', meta: 'Pure TS model tested before screen generation', badge: 'Verified', tone: 'emerald' },
-        { title: '02 · Doctor Delay Cascade', meta: 'Handles 15-min shifts across walk-ins cleanly', badge: 'Verified', tone: 'emerald' },
-        { title: '03 · Bilingual Reminder Worker', meta: 'Hindi/English SMS template suite passing', badge: 'Checks Passing', tone: 'emerald' },
+        { title: '01 · Triage state machine', meta: 'Pure TS model tested pre-UI', badge: 'Verified', tone: 'emerald' },
+        { title: '02 · Doctor delay cascade', meta: '15-min shifts across walk-ins', badge: 'Verified', tone: 'emerald' },
+        { title: '03 · Bilingual reminder worker', meta: 'Hindi & English suite green', badge: 'Passing', tone: 'emerald' },
       ],
     },
   },
@@ -281,23 +277,24 @@ const SHOWCASE_TABS: Array<{
       'Deliverables cannot ship until automated tests and build checks pass. Every verification event updates builder expertise.',
     bodySecondary:
       'Founders sign off on working previews backed by real commit SHAs and passing regression fixtures.',
+    proofLine: '24/24 assertions passing',
     auditLabel: 'CI Gate · audit checks',
     syncLabel: 'GitHub linked',
     rowsByYard: {
       'proppulse-ai': [
-        { title: 'unit-lease-cpi-escalation.test.ts', meta: 'SHA 8f31c09 · 24/24 assertions passed in 1.2s', badge: 'Passed', tone: 'emerald' },
-        { title: 'tsc --noEmit & vite production bundle', meta: '0 type errors · 0 console errors on preview', badge: 'Passed', tone: 'emerald' },
-        { title: 'Staging HTTP probe · proppulse-staging.shipyards.app', meta: '200 OK · 84ms latency · Screenshot attached', badge: '200 OK', tone: 'emerald' },
+        { title: 'unit-lease-cpi.test.ts', meta: 'SHA 8f31c09 · 24/24 passed in 1.2s', badge: 'Passed', tone: 'emerald' },
+        { title: 'tsc --noEmit & vite bundle', meta: '0 type errors · 0 console errors', badge: 'Passed', tone: 'emerald' },
+        { title: 'proppulse-staging.shipyards.app', meta: '84ms latency · Preview attached', badge: '200 OK', tone: 'emerald' },
       ],
       ledgerlite: [
-        { title: 'double-entry-invariant.test.ts', meta: 'SHA 9c4e12a · 18/18 balance checks passed', badge: 'Passed', tone: 'emerald' },
-        { title: 'duplicate-csv-idempotency.test.ts', meta: 'SHA 3b80f7d · 0 duplicate postings detected', badge: 'Passed', tone: 'emerald' },
-        { title: 'Production preview health probe', meta: '200 OK · 62ms latency · Sign-off unlocked', badge: '200 OK', tone: 'emerald' },
+        { title: 'double-entry-invariant.test.ts', meta: 'SHA 9c4e12a · 18/18 balance checks', badge: 'Passed', tone: 'emerald' },
+        { title: 'duplicate-csv.test.ts', meta: 'SHA 3b80f7d · 0 duplicate postings', badge: 'Passed', tone: 'emerald' },
+        { title: 'ledgerlite-staging.shipyards.app', meta: '62ms latency · Sign-off unlocked', badge: '200 OK', tone: 'emerald' },
       ],
       clinicqueue: [
-        { title: 'triage-slot-cascade.test.ts', meta: 'SHA 5f18d40 · 22/22 walk-in delay tests green', badge: 'Passed', tone: 'emerald' },
-        { title: 'whatsapp-sms-fallback.test.ts', meta: 'SHA a2c901b · Fallback timeout verified', badge: 'Passed', tone: 'emerald' },
-        { title: 'Clinic reception live endpoint', meta: '200 OK · 99.98% uptime across 3 clinics', badge: '200 OK', tone: 'emerald' },
+        { title: 'triage-slot-cascade.test.ts', meta: 'SHA 5f18d40 · 22/22 delay tests', badge: 'Passed', tone: 'emerald' },
+        { title: 'sms-fallback.test.ts', meta: 'SHA a2c901b · Timeout verified', badge: 'Passed', tone: 'emerald' },
+        { title: 'clinicqueue live endpoint', meta: '99.98% uptime across 3 clinics', badge: '200 OK', tone: 'emerald' },
       ],
     },
   },
@@ -310,283 +307,399 @@ const SHOWCASE_TABS: Array<{
       'ShipYards reads signed commit SHAs, CI test outcomes, and staging telemetry over a read-only GitHub webhook—never copying your source files.',
     bodySecondary:
       'Builders earn verified tier ratings directly from shipped launches while founders retain 100% repository ownership.',
+    proofLine: '0 source lines stored',
     auditLabel: 'GitHub Hook · read-only',
     syncLabel: 'GitHub linked',
     rowsByYard: {
       'proppulse-ai': [
-        { title: 'Webhook: commits:read & checks:read', meta: 'github.com/mayachen/proppulse-ai · 0 source lines stored', badge: 'Connected', tone: 'emerald' },
-        { title: 'IDE cadence · Cursor + Claude Code', meta: '4.2 commits/hr · 2/3 safe build slots active', badge: 'Synced', tone: 'emerald' },
-        { title: 'Proof ledger sync -> Profiles #014 & #021', meta: 'CI recovery & verification telemetry updated', badge: 'Verified', tone: 'emerald' },
+        { title: 'Webhook: commits & checks read', meta: 'mayachen/proppulse-ai · read-only', badge: 'Connected', tone: 'emerald' },
+        { title: 'IDE cadence · Cursor + Claude', meta: '4.2 commits/hr · 2/3 slots active', badge: 'Synced', tone: 'emerald' },
+        { title: 'Proof sync · Profiles #014, #021', meta: 'CI recovery telemetry updated', badge: 'Verified', tone: 'emerald' },
       ],
       ledgerlite: [
-        { title: 'Webhook: read-only repository hook', meta: 'github.com/aaravm/ledgerlite · 41 verified commits', badge: 'Connected', tone: 'emerald' },
-        { title: 'IDE cadence · Claude Code + Cursor', meta: '3.9 commits/hr · Zero raw source persisted', badge: 'Synced', tone: 'emerald' },
-        { title: 'Profile #014 score recalculation', meta: '98% CI pass rate · Tier 4 status confirmed', badge: 'Verified', tone: 'emerald' },
+        { title: 'Webhook: read-only hook', meta: 'aaravm/ledgerlite · 41 commits', badge: 'Connected', tone: 'emerald' },
+        { title: 'IDE cadence · Claude + Cursor', meta: '3.9 commits/hr · 0 lines stored', badge: 'Synced', tone: 'emerald' },
+        { title: 'Profile #014 recalculation', meta: '98% CI pass · Tier 4 confirmed', badge: 'Verified', tone: 'emerald' },
       ],
       clinicqueue: [
-        { title: 'Webhook: read-only repository hook', meta: 'github.com/saraiqbal/clinicqueue · 64 verified commits', badge: 'Connected', tone: 'emerald' },
-        { title: 'IDE cadence · Claude + React', meta: 'Live clinic telemetry · 0 lines retained', badge: 'Synced', tone: 'emerald' },
-        { title: 'Profile #021 score recalculation', meta: '95 Domain · 91 Verification confirmed', badge: 'Verified', tone: 'emerald' },
+        { title: 'Webhook: read-only hook', meta: 'saraiqbal/clinicqueue · 64 commits', badge: 'Connected', tone: 'emerald' },
+        { title: 'IDE cadence · Claude + React', meta: 'Live telemetry · 0 lines retained', badge: 'Synced', tone: 'emerald' },
+        { title: 'Profile #021 recalculation', meta: '95 Domain · 91 Verification', badge: 'Verified', tone: 'emerald' },
       ],
     },
   },
 ];
-
-const STICKY_TOP_PX = 80;
 
 export function PlatformWindowShowcase({
   onNavigate,
 }: {
   onNavigate: (view: ViewId) => void;
 }) {
-  const prefersReducedMotion = useReducedMotion() ?? false;
   const runwayRef = useRef<HTMLDivElement | null>(null);
   const stickyRef = useRef<HTMLDivElement | null>(null);
-  const activeBarRef = useRef<HTMLSpanElement | null>(null);
-  const lastIndexRef = useRef<number>(0);
+  const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
+  const activeIndexRef = useRef<number>(0);
+  const geometryRef = useRef({
+    stickyEnabled: true,
+    stickyTopPx: 140,
+    travelPx: 1120,
+    releaseHoldPx: 160,
+    runwayMinHeightPx: 1766,
+  });
+  const clickLockRef = useRef<{
+    targetScrollY: number;
+    targetIndex: number;
+    expiresAt: number;
+  } | null>(null);
 
   const [activeIndex, setActiveIndex] = useState<number>(0);
   const [selectedYardSlug, setSelectedYardSlug] = useState<
     'proppulse-ai' | 'ledgerlite' | 'clinicqueue'
   >('proppulse-ai');
+  const [layout, setLayout] = useState({
+    stickyEnabled: false,
+    stickyTopPx: 140,
+    runwayMinHeightPx: 0,
+  });
 
-  const syncFromScroll = useCallback(() => {
+  const measureAndSync = useCallback((forceMeasure: boolean) => {
     const runwayEl = runwayRef.current;
     const stickyEl = stickyRef.current;
     if (!runwayEl || !stickyEl) return;
 
-    const runwayRect = runwayEl.getBoundingClientRect();
-    const progress = computeShowcaseProgressFromGeometry({
-      runwayTop: runwayRect.top,
-      runwayHeight: runwayEl.offsetHeight,
-      cardHeight: stickyEl.offsetHeight,
-      viewportHeight: window.innerHeight,
-      stickyTopPx: STICKY_TOP_PX,
-    });
-    const next = computeShowcaseStepFromProgress(progress);
-
-    stickyEl.dataset.scrollProgress = next.progress.toFixed(3);
-    if (activeBarRef.current) {
-      activeBarRef.current.style.transform = `scaleX(${next.stepProgress.toFixed(4)})`;
+    if (forceMeasure) {
+      const headerEl = document.querySelector('header');
+      const headerHeight = headerEl
+        ? Math.ceil(headerEl.getBoundingClientRect().height)
+        : 56;
+      const nextGeo = computeAdaptiveRunwayGeometry({
+        cardHeight: stickyEl.offsetHeight,
+        viewportWidth: window.innerWidth,
+        viewportHeight: window.innerHeight,
+        headerClearancePx: Math.max(72, headerHeight + 18),
+        stageScrollPx: 280,
+        releaseHoldPx: 160,
+      });
+      geometryRef.current = nextGeo;
+      setLayout((prev) =>
+        prev.stickyEnabled === nextGeo.stickyEnabled &&
+        prev.stickyTopPx === nextGeo.stickyTopPx &&
+        prev.runwayMinHeightPx === nextGeo.runwayMinHeightPx
+          ? prev
+          : {
+              stickyEnabled: nextGeo.stickyEnabled,
+              stickyTopPx: nextGeo.stickyTopPx,
+              runwayMinHeightPx: nextGeo.runwayMinHeightPx,
+            }
+      );
     }
 
-    if (next.activeIndex !== lastIndexRef.current) {
-      lastIndexRef.current = next.activeIndex;
-      setActiveIndex(next.activeIndex);
+    const geo = geometryRef.current;
+    if (!geo.stickyEnabled) {
+      stickyEl.dataset.scrollProgress = '0.000';
+      return;
+    }
+
+    const progress = computeShowcaseProgressFromGeometry({
+      runwayTop: runwayEl.getBoundingClientRect().top,
+      runwayHeight: Math.max(runwayEl.offsetHeight, geo.runwayMinHeightPx),
+      cardHeight: stickyEl.offsetHeight,
+      viewportHeight: window.innerHeight,
+      stickyTopPx: geo.stickyTopPx,
+      releaseHoldPx: geo.releaseHoldPx,
+    });
+    stickyEl.dataset.scrollProgress = progress.toFixed(3);
+
+    const lock = clickLockRef.current;
+    if (lock) {
+      if (
+        Math.abs(window.scrollY - lock.targetScrollY) <= 4 ||
+        Date.now() >= lock.expiresAt
+      ) {
+        clickLockRef.current = null;
+      } else {
+        return;
+      }
+    }
+
+    const nextIdx = computeShowcaseStepWithHysteresis(
+      progress,
+      activeIndexRef.current,
+      0.025
+    );
+    if (nextIdx !== activeIndexRef.current) {
+      activeIndexRef.current = nextIdx;
+      setActiveIndex(nextIdx);
     }
   }, []);
 
   useEffect(() => {
     let rafId = 0;
-    const onScrollOrResize = () => {
+    const onScroll = () => {
       cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(syncFromScroll);
+      rafId = requestAnimationFrame(() => measureAndSync(false));
+    };
+    const onResize = () => {
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => measureAndSync(true));
+    };
+    const releaseLock = () => {
+      clickLockRef.current = null;
     };
 
-    syncFromScroll();
-    window.addEventListener('scroll', onScrollOrResize, { passive: true });
-    window.addEventListener('resize', onScrollOrResize, { passive: true });
+    measureAndSync(true);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('wheel', releaseLock, { passive: true });
+    window.addEventListener('touchmove', releaseLock, { passive: true });
+    window.addEventListener('pointerdown', releaseLock, { passive: true });
+    window.addEventListener('scrollend', releaseLock, { passive: true });
+
+    let isMounted = true;
+    document.fonts?.ready?.then(() => {
+      if (isMounted) measureAndSync(true);
+    });
 
     const resizeObserver =
-      typeof ResizeObserver !== 'undefined' && stickyRef.current
-        ? new ResizeObserver(onScrollOrResize)
-        : null;
-    if (resizeObserver && runwayRef.current && stickyRef.current) {
-      resizeObserver.observe(runwayRef.current);
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null;
+    if (resizeObserver && stickyRef.current) {
       resizeObserver.observe(stickyRef.current);
+    }
+    const headerEl = document.querySelector('header');
+    if (resizeObserver && headerEl) {
+      resizeObserver.observe(headerEl);
     }
 
     return () => {
+      isMounted = false;
       cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', onScrollOrResize);
-      window.removeEventListener('resize', onScrollOrResize);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
+      window.removeEventListener('wheel', releaseLock);
+      window.removeEventListener('touchmove', releaseLock);
+      window.removeEventListener('pointerdown', releaseLock);
+      window.removeEventListener('scrollend', releaseLock);
       resizeObserver?.disconnect();
     };
-  }, [syncFromScroll]);
+  }, [measureAndSync]);
 
   const activeTab: ShowcaseTabId =
     SHOWCASE_TOUR_STEPS[activeIndex] ?? SHOWCASE_TOUR_STEPS[0];
   const activeConfig =
     SHOWCASE_TABS.find((t) => t.id === activeTab) ?? SHOWCASE_TABS[0];
-  const activeRows = activeConfig.rowsByYard[selectedYardSlug];
 
-  function handleTabClick(tabId: ShowcaseTabId) {
+  function selectTab(tabId: ShowcaseTabId, options?: { focusTab?: boolean }) {
     const targetIdx = Math.max(0, SHOWCASE_TOUR_STEPS.indexOf(tabId));
-    lastIndexRef.current = targetIdx;
-    setActiveIndex(targetIdx);
+    if (targetIdx !== activeIndexRef.current) {
+      activeIndexRef.current = targetIdx;
+      setActiveIndex(targetIdx);
+    }
+    if (options?.focusTab) {
+      tabRefs.current[targetIdx]?.focus();
+    }
 
     const runwayEl = runwayRef.current;
     const stickyEl = stickyRef.current;
-    if (!runwayEl || !stickyEl) return;
+    const geo = geometryRef.current;
+    if (!runwayEl || !stickyEl || !geo.stickyEnabled) return;
 
-    const runwayRect = runwayEl.getBoundingClientRect();
-    const runwayDocumentTop = runwayRect.top + window.scrollY;
     const targetScrollY = computeScrollYForShowcaseTab({
-      runwayDocumentTop,
-      runwayHeight: runwayEl.offsetHeight,
+      runwayDocumentTop: runwayEl.getBoundingClientRect().top + window.scrollY,
+      runwayHeight: Math.max(runwayEl.offsetHeight, geo.runwayMinHeightPx),
       cardHeight: stickyEl.offsetHeight,
       viewportHeight: window.innerHeight,
-      stickyTopPx: STICKY_TOP_PX,
+      stickyTopPx: geo.stickyTopPx,
+      releaseHoldPx: geo.releaseHoldPx,
       tabId,
     });
 
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const distance = Math.abs(targetScrollY - window.scrollY);
+
+    clickLockRef.current = {
+      targetScrollY,
+      targetIndex: targetIdx,
+      expiresAt: Date.now() + computeClickLockDurationMs(distance, prefersReduced),
+    };
+
+    stickyEl.dataset.scrollProgress = computeShowcaseStepFromProgress(
+      (targetIdx + 0.5) / SHOWCASE_TOUR_STEPS.length
+    ).progress.toFixed(3);
+
     window.scrollTo({
       top: targetScrollY,
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      behavior: prefersReduced ? 'auto' : 'smooth',
     });
+  }
+
+  function handleTabKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+    const nextIdx = computeKeyboardTabIndex(event.key, activeIndexRef.current);
+    if (nextIdx === null) return;
+    event.preventDefault();
+    selectTab(SHOWCASE_TOUR_STEPS[nextIdx], { focusTab: true });
   }
 
   return (
     <div
       ref={runwayRef}
       data-testid="showcase-scroll-runway"
-      className="relative md:min-h-[210vh]"
+      style={
+        layout.stickyEnabled
+          ? { minHeight: `${layout.runwayMinHeightPx}px` }
+          : undefined
+      }
+      className="relative"
     >
+      {/* Dead-still sticky container optically centered below header on desktop */}
       <div
         ref={stickyRef}
         data-testid="platform-window-showcase"
         data-active-tab={activeTab}
         data-active-index={activeIndex}
+        data-sticky-enabled={layout.stickyEnabled ? 'true' : 'false'}
         data-scroll-progress="0.000"
-        className="border border-white/[0.1] bg-[#0B0B0E] md:sticky md:top-20"
+        style={
+          layout.stickyEnabled
+            ? { position: 'sticky', top: `${layout.stickyTopPx}px` }
+            : undefined
+        }
+        className="border border-white/[0.1] bg-[#0B0B0E]"
       >
-        {/* 4 Working Showcase Buttons + Quiet Scroll Step Counter */}
-        <div className="flex flex-col border-b border-white/[0.08] bg-[#09090B] lg:flex-row lg:items-stretch lg:justify-between">
-          <div
-            role="tablist"
-            aria-label="ShipYards workflow walkthrough"
-            className="grid flex-1 grid-cols-2 divide-x divide-y divide-white/[0.08] sm:grid-cols-4 sm:divide-y-0"
-          >
-            {SHOWCASE_TABS.map((tab, idx) => {
-              const isSelected = activeTab === tab.id;
-              const isPassed = idx < activeIndex;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  onClick={() => handleTabClick(tab.id)}
-                  className={`relative flex min-h-[48px] items-center justify-between gap-2 overflow-hidden px-4 py-3 text-left text-[13px] font-medium transition-colors ${
-                    isSelected
-                      ? 'bg-[#FAFAFA] text-[#09090B]'
-                      : 'bg-[#0D0D10] text-[#A1A1AA] hover:bg-[#141418] hover:text-[#FAFAFA]'
-                  }`}
-                >
-                  <span className="flex items-center gap-2 truncate">
-                    <span
-                      className={`font-mono-tabular text-[11px] ${
-                        isSelected ? 'text-[#52525B]' : 'text-[#71717A]'
-                      }`}
-                    >
-                      0{idx + 1}
-                    </span>
-                    <span className="truncate">{tab.label}</span>
+        {/* Clean 4-Tab Bar — static crisp underline, roving tabindex, zero clutter */}
+        <div
+          role="tablist"
+          aria-label="ShipYards workflow walkthrough"
+          onKeyDown={handleTabKeyDown}
+          className="grid grid-cols-2 divide-x divide-y divide-white/[0.08] border-b border-white/[0.08] bg-[#09090B] sm:grid-cols-4 sm:divide-y-0"
+        >
+          {SHOWCASE_TABS.map((tab, idx) => {
+            const isSelected = activeTab === tab.id;
+            const isPassed = idx < activeIndex;
+            return (
+              <button
+                key={tab.id}
+                ref={(el) => {
+                  tabRefs.current[idx] = el;
+                }}
+                id={`showcase-tab-${tab.id}`}
+                type="button"
+                role="tab"
+                tabIndex={isSelected ? 0 : -1}
+                aria-selected={isSelected}
+                aria-controls={`showcase-panel-${tab.id}`}
+                onClick={() => selectTab(tab.id)}
+                className={`flex min-h-[50px] items-center justify-between gap-2 border-b-2 px-4 py-3 text-left text-[13px] font-medium transition-colors duration-200 ${
+                  isSelected
+                    ? 'border-b-[#34D399] bg-white/[0.06] text-[#FAFAFA]'
+                    : 'border-b-transparent bg-transparent text-[#A1A1AA] hover:bg-white/[0.025] hover:text-[#E4E4E7]'
+                }`}
+              >
+                <span className="flex min-w-0 items-center gap-2.5 truncate">
+                  <span
+                    className={`font-mono-tabular text-[11px] transition-colors duration-200 ${
+                      isSelected
+                        ? 'text-[#34D399]'
+                        : isPassed
+                        ? 'text-[#34D399]/75'
+                        : 'text-[#71717A]'
+                    }`}
+                  >
+                    0{idx + 1}
                   </span>
-
-                  {isSelected ? (
-                    <span
-                      aria-hidden="true"
-                      className="h-1.5 w-1.5 shrink-0 bg-[#059669]"
-                    />
-                  ) : isPassed ? (
-                    <CheckCircle2
-                      className="h-3.5 w-3.5 shrink-0 text-[#34D399]/75"
-                      aria-hidden="true"
-                    />
-                  ) : null}
-
-                  {/* Live scroll-scrubbed progress beam inside active tab */}
-                  {isSelected && (
-                    <span
-                      ref={activeBarRef}
-                      aria-hidden="true"
-                      style={{ transform: 'scaleX(0)' }}
-                      className="pointer-events-none absolute inset-x-0 bottom-0 h-[2px] origin-left bg-[#10B981]"
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="flex items-center justify-between gap-3 border-t border-white/[0.08] px-4 py-2.5 lg:border-t-0 lg:border-l">
-            <span className="font-mono-tabular text-[11px] text-[#8B8B94]">
-              0{activeIndex + 1} / 04 · Scroll
-            </span>
-          </div>
+                  <span className="truncate">{tab.label}</span>
+                </span>
+              </button>
+            );
+          })}
         </div>
 
-        {/* Main Split: Editorial Context Left + Live shipyards.dev Terminal Right */}
-        <div className="grid lg:grid-cols-[0.88fr_1.12fr] lg:divide-x lg:divide-white/[0.08]">
-          {/* Left Narrative Column */}
+        {/* Main Split: Editorial Narrative Left + Crisp Verification Frame Right */}
+        <div className="grid lg:grid-cols-[0.78fr_1.22fr] lg:divide-x lg:divide-white/[0.08]">
+          {/* Left Narrative Column — asymmetric exit-fast / enter-crisp GPU stack (zero ghost overlap) */}
           <div className="flex min-w-0 flex-col justify-between p-6 sm:p-8">
-            <motion.div
-              key={activeConfig.id}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 5 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.16, ease: EASE_OUT }}
-            >
-              <div className="font-mono-tabular flex items-center gap-2 text-[11.5px] font-medium text-[#34D399]">
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-                <span>{activeConfig.label}</span>
-              </div>
+            <div className="grid">
+              {SHOWCASE_TABS.map((tab, idx) => {
+                const isActive = idx === activeIndex;
+                const motionClass = isActive
+                  ? 'z-10 translate-y-0 opacity-100 delay-[70ms] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+                  : idx < activeIndex
+                  ? 'pointer-events-none z-0 -translate-y-2.5 opacity-0 delay-0 duration-[120ms] ease-out'
+                  : 'pointer-events-none z-0 translate-y-2.5 opacity-0 delay-0 duration-[120ms] ease-out';
+                return (
+                  <div
+                    key={tab.id}
+                    aria-hidden={!isActive}
+                    className={`col-start-1 row-start-1 transition-[opacity,transform] will-change-[opacity,transform] motion-reduce:delay-0 motion-reduce:duration-0 motion-reduce:transform-none motion-reduce:transition-none ${motionClass}`}
+                  >
+                    <p className="font-mono-tabular text-[11.5px] font-medium text-[#34D399]">
+                      Stage 0{idx + 1} · {tab.label}
+                    </p>
 
-              <h3
-                className="mt-3 text-[24px] leading-[1.15] font-bold tracking-[-0.025em] text-[#FAFAFA] sm:text-[28px]"
-                style={{ textWrap: 'balance' }}
-              >
-                {activeConfig.headline}
-              </h3>
+                    <h3
+                      className="mt-3 text-[24px] leading-[1.14] font-bold tracking-[-0.028em] text-[#FAFAFA] sm:text-[27px]"
+                      style={{ textWrap: 'balance' }}
+                    >
+                      {tab.headline}
+                    </h3>
 
-              <p className="mt-4 text-[14.5px] leading-[1.65] text-[#D4D4D8]">
-                {activeConfig.bodyPrimary}
-              </p>
+                    <p className="mt-4 text-[14.5px] leading-[1.65] text-[#D4D4D8]">
+                      {tab.bodyPrimary}
+                    </p>
 
-              <p className="mt-3 text-[13.5px] leading-[1.65] text-[#A1A1AA]">
-                {activeConfig.bodySecondary}
-              </p>
-            </motion.div>
+                    <p className="mt-3 text-[13.5px] leading-[1.65] text-[#A1A1AA]">
+                      {tab.bodySecondary}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
 
             <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] pt-5">
               <button
                 type="button"
                 onClick={() => onNavigate('yard')}
-                className="inline-flex h-10 items-center gap-2 whitespace-nowrap border border-[#FAFAFA] bg-[#FAFAFA] px-4 text-[13px] font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7]"
+                className="inline-flex h-10 items-center gap-2 border border-[#FAFAFA] bg-[#FAFAFA] px-4 text-[13px] font-semibold whitespace-nowrap text-[#09090B] transition-colors hover:bg-[#E4E4E7]"
               >
                 <span>Open live in The Yard</span>
                 <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
 
-              <span className="font-mono-tabular text-[11.5px] text-[#71717A]">
-                {activeConfig.auditLabel}
+              <span className="font-mono-tabular text-[11.5px] whitespace-nowrap text-[#A1A1AA]">
+                {activeConfig.proofLine}
               </span>
             </div>
           </div>
 
-          {/* Right Architectural App / Terminal Frame (zero macOS 3-dot traffic lights) */}
-          <div className="min-w-0 bg-[#09090B] p-4 sm:p-6">
-            <div className="min-w-0 overflow-hidden border border-white/[0.12] bg-[#0D0D10]">
-              {/* App Top Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-white/[0.08] bg-[#111114] px-4 py-2.5">
-                <div className="font-mono-tabular flex items-center gap-2 text-[11.5px] text-[#D4D4D8]">
-                  <Terminal className="h-3.5 w-3.5 shrink-0 text-[#34D399]" aria-hidden="true" />
+          {/* Right Live App Frame */}
+          <div className="flex min-w-0 flex-col justify-center bg-[#09090B]/70 p-4 sm:p-5">
+            <div className="border border-white/[0.1] bg-[#0D0D10]">
+              {/* App Chrome Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] bg-[#111114] px-4 py-2.5">
+                <div className="font-mono-tabular flex min-w-0 items-center gap-2 text-[11.5px] text-[#D4D4D8]">
+                  <Terminal
+                    className="h-3.5 w-3.5 shrink-0 text-[#34D399]"
+                    aria-hidden="true"
+                  />
                   <span className="truncate">{activeConfig.auditLabel}</span>
                 </div>
 
-                <div className="font-mono-tabular flex items-center gap-1.5 border border-white/[0.1] bg-[#09090B] px-3 py-1 text-[11.5px] text-[#A1A1AA]">
-                  <Lock className="h-3 w-3 shrink-0 text-[#71717A]" aria-hidden="true" />
+                <div className="font-mono-tabular hidden items-center gap-1.5 border border-white/[0.08] bg-[#09090B] px-2.5 py-1 text-[11px] text-[#A1A1AA] sm:flex">
+                  <Lock
+                    className="h-3 w-3 shrink-0 text-[#71717A]"
+                    aria-hidden="true"
+                  />
                   <span>app.shipyards.dev</span>
                 </div>
 
-                <span className="font-mono-tabular inline-flex items-center gap-1.5 text-[11px] text-[#34D399]">
-                  <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 bg-[#34D399]" />
+                <span className="font-mono-tabular text-[11px] whitespace-nowrap text-[#34D399]">
                   {activeConfig.syncLabel}
                 </span>
               </div>
 
-              {/* App Body: Sidebar + Active Pane */}
-              <div className="grid sm:grid-cols-[175px_1fr] sm:divide-x sm:divide-white/[0.08]">
+              {/* App Body: Compact Sidebar + Un-truncated Verification Pane */}
+              <div className="grid sm:grid-cols-[152px_1fr] sm:divide-x sm:divide-white/[0.08]">
                 {/* Left Sidebar */}
                 <div className="flex min-w-0 flex-col justify-between border-b border-white/[0.08] bg-[#0B0B0E] p-3 sm:border-b-0">
                   <div>
@@ -607,27 +720,21 @@ export function PlatformWindowShowcase({
                           <button
                             key={label}
                             type="button"
-                            onClick={() => handleTabClick(tabTarget)}
-                            className={`flex w-full items-center justify-between px-2.5 py-1.5 text-left text-[12px] font-medium transition-colors ${
+                            onClick={() => selectTab(tabTarget)}
+                            className={`flex w-full items-center justify-between px-2.5 py-1.5 text-left text-[12px] font-medium transition-colors duration-200 ${
                               active
-                                ? 'bg-[#18181B] text-[#FAFAFA]'
+                                ? 'bg-white/[0.07] text-[#FAFAFA]'
                                 : 'text-[#8B8B94] hover:bg-white/[0.03] hover:text-[#D4D4D8]'
                             }`}
                           >
-                            <span>{label}</span>
-                            {active && (
-                              <span
-                                aria-hidden="true"
-                                className="h-1.5 w-1.5 bg-[#34D399]"
-                              />
-                            )}
+                            <span className="whitespace-nowrap">{label}</span>
                           </button>
                         );
                       })}
                       <div className="flex items-center justify-between px-2.5 py-1.5 text-[12px] text-[#8B8B94]">
-                        <span>Roles (5)</span>
+                        <span>Roles</span>
                         <span className="font-mono-tabular text-[10.5px] text-[#71717A]">
-                          active
+                          5
                         </span>
                       </div>
                     </div>
@@ -638,81 +745,92 @@ export function PlatformWindowShowcase({
                       Active Yards
                     </div>
                     <div className="space-y-0.5">
-                      {(['proppulse-ai', 'ledgerlite', 'clinicqueue'] as const).map(
-                        (slug) => {
-                          const isYardActive = selectedYardSlug === slug;
-                          return (
-                            <button
-                              key={slug}
-                              type="button"
-                              onClick={() => setSelectedYardSlug(slug)}
-                              className={`font-mono-tabular flex w-full items-center justify-between px-2.5 py-1 text-left text-[11.5px] transition-colors ${
-                                isYardActive
-                                  ? 'bg-white/[0.06] text-[#FAFAFA]'
-                                  : 'text-[#71717A] hover:text-[#D4D4D8]'
-                              }`}
-                            >
-                              <span className="truncate">{slug}</span>
-                              {isYardActive && (
-                                <span className="text-[10px] text-[#34D399]">●</span>
-                              )}
-                            </button>
-                          );
-                        }
-                      )}
+                      {(
+                        ['proppulse-ai', 'ledgerlite', 'clinicqueue'] as const
+                      ).map((slug) => {
+                        const isYardActive = selectedYardSlug === slug;
+                        return (
+                          <button
+                            key={slug}
+                            type="button"
+                            aria-pressed={isYardActive}
+                            onClick={() => setSelectedYardSlug(slug)}
+                            className={`font-mono-tabular flex w-full items-center justify-between px-2.5 py-1 text-left text-[11.5px] transition-colors ${
+                              isYardActive
+                                ? 'bg-white/[0.07] text-[#FAFAFA]'
+                                : 'text-[#71717A] hover:text-[#D4D4D8]'
+                            }`}
+                          >
+                            <span className="truncate">{slug}</span>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 </div>
 
-                {/* Right Live Terminal Pane */}
-                <div className="min-h-[268px] min-w-0 p-4">
-                  <motion.div
-                    key={`${activeConfig.id}-${selectedYardSlug}`}
-                    initial={prefersReducedMotion ? false : { opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.14, ease: EASE_OUT }}
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] pb-3">
-                      <div>
-                        <div className="font-mono-tabular text-[11px] text-[#8B8B94]">
-                          {selectedYardSlug} · {activeConfig.sidebarLabel}
-                        </div>
-                        <div className="mt-0.5 text-[14px] font-semibold text-[#FAFAFA]">
-                          {activeConfig.label} verification view
-                        </div>
-                      </div>
-                      <span className="font-mono-tabular border border-[hsl(var(--emerald-500)/0.35)] bg-[#09090B] px-2 py-0.5 text-[11px] font-medium text-[#34D399]">
-                        200 OK · Synced
-                      </span>
-                    </div>
-
-                    <div className="mt-3 divide-y divide-white/[0.06] border border-white/[0.08] bg-[#09090B]">
-                      {activeRows.map((row) => (
-                        <div
-                          key={row.title}
-                          className="flex items-start justify-between gap-3 px-3.5 py-3"
-                        >
+                {/* Right Verification Pane — asymmetric exit-fast / enter-crisp GPU stack */}
+                <div className="grid min-w-0 overflow-hidden p-4 sm:p-5">
+                  {SHOWCASE_TABS.map((tab, idx) => {
+                    const isActive = idx === activeIndex;
+                    const rows = tab.rowsByYard[selectedYardSlug];
+                    const motionClass = isActive
+                      ? 'z-10 translate-y-0 opacity-100 delay-[70ms] duration-[240ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+                      : idx < activeIndex
+                      ? 'pointer-events-none z-0 -translate-y-2 opacity-0 delay-0 duration-[120ms] ease-out'
+                      : 'pointer-events-none z-0 translate-y-2 opacity-0 delay-0 duration-[120ms] ease-out';
+                    return (
+                      <div
+                        key={tab.id}
+                        id={`showcase-panel-${tab.id}`}
+                        role="tabpanel"
+                        aria-labelledby={`showcase-tab-${tab.id}`}
+                        aria-hidden={!isActive}
+                        className={`col-start-1 row-start-1 min-w-0 transition-[opacity,transform] will-change-[opacity,transform] motion-reduce:delay-0 motion-reduce:duration-0 motion-reduce:transform-none motion-reduce:transition-none ${motionClass}`}
+                      >
+                        <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-white/[0.08] pb-3">
                           <div className="min-w-0">
-                            <div className="truncate text-[12.5px] font-medium text-[#FAFAFA]">
-                              {row.title}
+                            <div className="font-mono-tabular text-[11px] text-[#8B8B94]">
+                              {selectedYardSlug} · {tab.sidebarLabel}
                             </div>
-                            <div className="font-mono-tabular mt-0.5 truncate text-[11px] text-[#8B8B94]">
-                              {row.meta}
+                            <div className="mt-0.5 text-[14.5px] font-semibold text-[#FAFAFA]">
+                              {tab.label}
                             </div>
                           </div>
-                          <span
-                            className={`font-mono-tabular shrink-0 border px-2 py-0.5 text-[10.5px] font-medium ${
-                              row.tone === 'emerald'
-                                ? 'border-[hsl(var(--emerald-500)/0.3)] bg-[#0D0D10] text-[#34D399]'
-                                : 'border-white/[0.12] bg-[#0D0D10] text-[#D4D4D8]'
-                            }`}
-                          >
-                            {row.badge}
+                          <span className="font-mono-tabular shrink-0 text-[11px] font-medium whitespace-nowrap text-[#34D399]">
+                            200 OK · Synced
                           </span>
                         </div>
-                      ))}
-                    </div>
-                  </motion.div>
+
+                        <div className="mt-1 divide-y divide-white/[0.07]">
+                          {rows.map((row) => (
+                            <div
+                              key={row.title}
+                              className="flex items-start justify-between gap-4 py-3.5"
+                            >
+                              <div className="min-w-0">
+                                <div className="text-[13px] font-medium text-[#FAFAFA]">
+                                  {row.title}
+                                </div>
+                                <div className="font-mono-tabular mt-1 text-[11.5px] text-[#8B8B94]">
+                                  {row.meta}
+                                </div>
+                              </div>
+                              <span
+                                className={`font-mono-tabular shrink-0 text-[11px] font-medium whitespace-nowrap ${
+                                  row.tone === 'emerald'
+                                    ? 'text-[#34D399]'
+                                    : 'text-[#A1A1AA]'
+                                }`}
+                              >
+                                {row.badge}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
               </div>
             </div>
@@ -736,11 +854,7 @@ export function YardSectionPreview({
   onEnterPlatform: (view: ViewId) => void;
   onInspectProject: (project: YardProject) => void;
 }) {
-  const [activeTab, setActiveTab] = useState<'board' | 'roles' | 'shipped'>('board');
   const railRef = useRef<HTMLDivElement | null>(null);
-
-  const sampleYard = yards[0];
-  const sampleTasks = sampleYard?.workflows.slice(0, 4) ?? [];
   const featuredProjects = projects.slice(0, 4);
   const railItems: Array<
     | { kind: 'project'; project: YardProject }
@@ -754,13 +868,6 @@ export function YardSectionPreview({
     ...(featuredProjects[3] ? [{ kind: 'project' as const, project: featuredProjects[3] }] : []),
   ];
 
-  function toPlainStatus(status: string) {
-    if (status === 'Verified') return { label: 'Verified live', tone: 'text-[#34D399]' };
-    if (status === 'Checks Passing') return { label: 'Ready for review', tone: 'text-[#34D399]' };
-    if (status === 'Executing') return { label: 'In progress', tone: 'text-[#F59E0B]' };
-    return { label: 'Planned', tone: 'text-[#A1A1AA]' };
-  }
-
   return (
     <section
       id="section-yard"
@@ -769,7 +876,7 @@ export function YardSectionPreview({
       className="scroll-mt-20 border-b border-white/[0.08] py-16 lg:py-24"
     >
       <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
-        <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <SectionReveal className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-[600px]">
             <p className="font-mono-tabular text-[12px] font-medium text-[#A1A1AA]">
               02 · The Yard
@@ -781,9 +888,9 @@ export function YardSectionPreview({
               One shared workshop for your entire build.
             </h2>
             <p className="mt-3 text-[15.5px] leading-relaxed text-[#A1A1AA]">
-              See who is working on each part of your product, follow progress
-              step by step, and review working launches — all without messy
-              spreadsheets.
+              Scroll through the four workflow stages below to see how{' '}
+              {yards.length} active workspaces coordinate roles, AI steps, and
+              automated checks — with your repository left untouched on GitHub.
             </p>
           </div>
 
@@ -795,264 +902,123 @@ export function YardSectionPreview({
             <span>{isAuthenticated ? 'Open The Yard' : 'Sign in to open The Yard'}</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
-        </div>
+        </SectionReveal>
 
-        {/* Scroll-triggered 4-step interactive walkthrough */}
-        <div className="mb-12">
+        {/* Primary interactive 4-stage scroll walkthrough */}
+        <div className="mb-14">
           <PlatformWindowShowcase onNavigate={onEnterPlatform} />
         </div>
 
-        {/* Clean 3-Tab Switcher */}
-        <div
-          role="tablist"
-          aria-label="Preview workspace features"
-          className="mb-6 grid grid-cols-1 divide-y divide-white/[0.08] border border-white/[0.1] bg-[#09090B] sm:grid-cols-3 sm:divide-x sm:divide-y-0"
-        >
-          {(
-            [
-              ['board', 'Simple project board'],
-              ['roles', 'Clear team roles'],
-              ['shipped', 'Built in the Yard'],
-            ] as const
-          ).map(([id, label]) => {
-            const active = activeTab === id;
-            return (
+        {/* Single calm shipped-work proof rail (no redundant stacked tab bar) */}
+        <SectionReveal className="border-t border-white/[0.08] pt-10">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="font-mono-tabular text-[11.5px] font-medium text-[#34D399]">
+                Launched from The Yard
+              </p>
+              <h3 className="mt-1 text-[20px] font-semibold tracking-[-0.02em] text-[#FAFAFA] sm:text-[22px]">
+                Real products built through this workflow
+              </h3>
+            </div>
+            <div className="flex items-center gap-2">
               <button
-                key={id}
                 type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setActiveTab(id)}
-                className={`flex min-h-[44px] items-center justify-between px-5 py-2.5 text-left text-[13px] font-medium transition-colors ${
-                  active
-                    ? 'bg-[#FAFAFA] text-[#09090B]'
-                    : 'bg-[#0D0D10] text-[#A1A1AA] hover:bg-[#141418] hover:text-[#FAFAFA]'
-                }`}
+                onClick={() =>
+                  railRef.current?.scrollBy({ left: -340, behavior: 'smooth' })
+                }
+                aria-label="Scroll previous shipped projects"
+                className="grid h-9 w-9 place-items-center border border-white/[0.12] bg-[#0D0D10] text-[#D4D4D8] transition-colors hover:border-white/[0.28]"
               >
-                <span>{label}</span>
-                {active && (
-                  <span aria-hidden="true" className="h-1.5 w-1.5 bg-[#09090B]" />
-                )}
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
               </button>
-            );
-          })}
-        </div>
+              <button
+                type="button"
+                onClick={() =>
+                  railRef.current?.scrollBy({ left: 340, behavior: 'smooth' })
+                }
+                aria-label="Scroll next shipped projects"
+                className="grid h-9 w-9 place-items-center border border-white/[0.12] bg-[#0D0D10] text-[#D4D4D8] transition-colors hover:border-white/[0.28]"
+              >
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          </div>
 
-        <AnimatePresence mode="wait">
-          {activeTab === 'board' && sampleYard && (
-            <motion.div
-              key="yard-board"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16, ease: EASE_OUT }}
-              className="border border-white/[0.1] bg-[#0D0D10]"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#111114] px-5 py-3.5">
-                <div>
-                  <span className="text-[14px] font-semibold text-[#FAFAFA]">
-                    {sampleYard.name}
-                  </span>
-                  <span className="ml-2.5 text-[12.5px] text-[#8B8B94]">
-                    Example active project · {sampleYard.members.length} team members
-                  </span>
-                </div>
-                <span className="font-mono-tabular text-[12px] text-[#34D399]">
-                  3 clear milestones
-                </span>
-              </div>
-
-              <div className="divide-y divide-white/[0.06]">
-                {sampleTasks.map((task) => {
-                  const statusInfo = toPlainStatus(task.status);
-                  const assigneeName =
-                    PEOPLE_DIRECTORY.find((p) => p.id === task.assigneePersonId)
-                      ?.name ?? 'Team builder';
-                  return (
-                    <div
-                      key={task.id}
-                      className="grid grid-cols-1 gap-2 px-5 py-4 sm:grid-cols-[1.4fr_1fr_auto] sm:items-center sm:gap-4"
-                    >
+          <div
+            ref={railRef}
+            className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:thin]"
+          >
+            {railItems.map((entry) => {
+              if (entry.kind === 'quote') {
+                return (
+                  <article
+                    key={entry.quote.id}
+                    className="flex w-[300px] shrink-0 snap-start flex-col justify-between border border-white/[0.1] bg-[#111114] p-6"
+                  >
+                    <blockquote className="text-[15px] leading-[1.55] font-medium text-[#FAFAFA]">
+                      {entry.quote.quote}
+                    </blockquote>
+                    <div className="mt-6 flex items-center gap-3 border-t border-white/[0.08] pt-4">
+                      <span className="font-mono-tabular grid h-8 w-8 shrink-0 place-items-center border border-white/[0.12] bg-[#09090B] text-[12px] font-semibold text-[#FAFAFA]">
+                        {entry.quote.handle.slice(1, 3).toUpperCase()}
+                      </span>
                       <div className="min-w-0">
-                        <div className="truncate text-[14px] font-medium text-[#FAFAFA]">
-                          {task.title}
+                        <div className="truncate text-[12.5px] font-semibold text-[#FAFAFA]">
+                          {entry.quote.handle}
                         </div>
-                        <div className="mt-0.5 truncate text-[12.5px] text-[#8B8B94]">
-                          {task.domainConstraint}
+                        <div className="truncate text-[11.5px] text-[#A1A1AA]">
+                          {entry.quote.context}
                         </div>
                       </div>
-                      <div className="text-[13px] text-[#A1A1AA]">
-                        <span className="text-[#E4E4E7]">{assigneeName}</span>{' '}
-                        · {task.assigneeRole}
-                      </div>
+                    </div>
+                  </article>
+                );
+              }
+
+              const { project } = entry;
+              return (
+                <article
+                  key={project.id}
+                  className="flex w-[310px] shrink-0 snap-start flex-col justify-between border border-white/[0.1] bg-[#0D0D10] transition-colors duration-200 hover:border-white/[0.2]"
+                >
+                  <div className="p-5">
+                    <div className="flex items-baseline justify-between gap-2">
+                      <h4 className="text-[16px] font-semibold text-[#FAFAFA]">
+                        {project.title}
+                      </h4>
                       <span
-                        className={`font-mono-tabular text-left text-[12px] font-medium sm:text-right ${statusInfo.tone}`}
+                        className={`font-mono-tabular text-[11px] font-medium ${
+                          project.warn ? 'text-[#F59E0B]' : 'text-[#34D399]'
+                        }`}
                       >
-                        {statusInfo.label}
+                        {project.state}
                       </span>
                     </div>
-                  );
-                })}
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/[0.08] bg-[#09090B]/60 px-5 py-3.5 text-[12.5px] text-[#8B8B94]">
-                <span>
-                  Assign tasks, leave feedback, and approve finished milestones inside The Yard.
-                </span>
-                <button
-                  type="button"
-                  onClick={() => onEnterPlatform('yard')}
-                  className="inline-flex items-center gap-1 font-medium text-[#FAFAFA] hover:underline"
-                >
-                  Open full workspace
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
-            </motion.div>
-          )}
-
-          {activeTab === 'roles' && (
-            <motion.div
-              key="yard-roles"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16, ease: EASE_OUT }}
-              className="border border-white/[0.1] bg-[#0D0D10]"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-[#111114] px-5 py-3.5">
-                <div className="flex items-center gap-2 text-[13.5px] font-semibold text-[#FAFAFA]">
-                  <Users className="h-4 w-4 text-[#34D399]" aria-hidden="true" />
-                  <span>Every project clearly splits responsibilities</span>
-                </div>
-                <span className="text-[12px] text-[#8B8B94]">
-                  Switch hats across different builds
-                </span>
-              </div>
-              <div className="grid divide-y divide-white/[0.08] sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-5">
-                {YARD_ROLE_CARDS.map((card, idx) => (
-                  <div
-                    key={card.role}
-                    className={`p-5 ${
-                      idx >= 2 ? 'sm:border-t sm:border-white/[0.08] lg:border-t-0' : ''
-                    }`}
-                  >
-                    <div className="text-[13.5px] font-semibold text-[#FAFAFA]">
-                      {card.role}
-                    </div>
-                    <p className="mt-2 text-[13px] leading-relaxed text-[#A1A1AA]">
-                      {card.summary}
+                    <p className="mt-0.5 text-[12px] text-[#8B8B94]">
+                      by {project.builderName} · {project.categoryLabel}
+                    </p>
+                    <p className="mt-3 text-[13.5px] leading-relaxed text-[#A1A1AA]">
+                      {project.description}
                     </p>
                   </div>
-                ))}
-              </div>
-            </motion.div>
-          )}
-
-          {activeTab === 'shipped' && (
-            <motion.div
-              key="yard-shipped"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.16, ease: EASE_OUT }}
-            >
-              <div className="mb-4 flex items-center justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => railRef.current?.scrollBy({ left: -340, behavior: 'smooth' })}
-                  aria-label="Scroll previous shipped projects"
-                  className="grid h-9 w-9 place-items-center border border-white/[0.12] bg-[#0D0D10] text-[#D4D4D8] hover:border-white/[0.28]"
-                >
-                  <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => railRef.current?.scrollBy({ left: 340, behavior: 'smooth' })}
-                  aria-label="Scroll next shipped projects"
-                  className="grid h-9 w-9 place-items-center border border-white/[0.12] bg-[#0D0D10] text-[#D4D4D8] hover:border-white/[0.28]"
-                >
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-              </div>
-
-              <div
-                ref={railRef}
-                className="flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 [scrollbar-width:thin]"
-              >
-                {railItems.map((entry) => {
-                  if (entry.kind === 'quote') {
-                    return (
-                      <article
-                        key={entry.quote.id}
-                        className="flex w-[300px] shrink-0 snap-start flex-col justify-between border border-white/[0.1] bg-[#111114] p-6"
-                      >
-                        <blockquote className="text-[15px] leading-[1.55] font-medium text-[#FAFAFA]">
-                          {entry.quote.quote}
-                        </blockquote>
-                        <div className="mt-6 flex items-center gap-3 border-t border-white/[0.08] pt-4">
-                          <span className="font-mono-tabular grid h-8 w-8 shrink-0 place-items-center border border-white/[0.12] bg-[#09090B] text-[12px] font-semibold text-[#FAFAFA]">
-                            {entry.quote.handle.slice(1, 3).toUpperCase()}
-                          </span>
-                          <div className="min-w-0">
-                            <div className="truncate text-[12.5px] font-semibold text-[#FAFAFA]">
-                              {entry.quote.handle}
-                            </div>
-                            <div className="truncate text-[11.5px] text-[#A1A1AA]">
-                              {entry.quote.context}
-                            </div>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  }
-
-                  const { project } = entry;
-                  return (
-                    <article
-                      key={project.id}
-                      className="flex w-[310px] shrink-0 snap-start flex-col justify-between border border-white/[0.1] bg-[#0D0D10]"
+                  <div className="flex items-center justify-between border-t border-white/[0.08] bg-[#111114] px-5 py-3">
+                    <span className="text-[12px] text-[#A1A1AA]">
+                      {project.stack}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onInspectProject(project)}
+                      className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#FAFAFA] hover:underline"
                     >
-                      <div className="p-5">
-                        <div className="flex items-baseline justify-between gap-2">
-                          <h3 className="text-[16px] font-semibold text-[#FAFAFA]">
-                            {project.title}
-                          </h3>
-                          <span
-                            className={`font-mono-tabular text-[11px] font-medium ${
-                              project.warn ? 'text-[#F59E0B]' : 'text-[#34D399]'
-                            }`}
-                          >
-                            {project.state}
-                          </span>
-                        </div>
-                        <p className="mt-0.5 text-[12px] text-[#8B8B94]">
-                          by {project.builderName} · {project.categoryLabel}
-                        </p>
-                        <p className="mt-3 text-[13.5px] leading-relaxed text-[#A1A1AA]">
-                          {project.description}
-                        </p>
-                      </div>
-                      <div className="flex items-center justify-between border-t border-white/[0.08] bg-[#111114] px-5 py-3">
-                        <span className="text-[12px] text-[#A1A1AA]">
-                          {project.stack}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => onInspectProject(project)}
-                          className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#FAFAFA] hover:underline"
-                        >
-                          {isAuthenticated ? 'Inspect launch' : 'Sign in to view'}
-                          <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+                      {isAuthenticated ? 'Inspect launch' : 'Sign in to view'}
+                      <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </button>
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </SectionReveal>
       </div>
     </section>
   );
@@ -1087,7 +1053,7 @@ export function BuildersSectionPreview({
       aria-label="Builders preview directory"
       className="scroll-mt-20 border-b border-white/[0.08] py-16 lg:py-24"
     >
-      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+      <SectionReveal className="mx-auto max-w-[1200px] px-5 sm:px-8">
         <div className="mb-8 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-[580px]">
             <p className="font-mono-tabular text-[12px] font-medium text-[#A1A1AA]">
@@ -1224,7 +1190,7 @@ export function BuildersSectionPreview({
         <div className="mt-8">
           <SignalRadar builders={builders} onInspectBuilder={onInspectBuilder} />
         </div>
-      </div>
+      </SectionReveal>
     </section>
   );
 }
@@ -1237,7 +1203,6 @@ export function HowItWorksSectionPreview({
   onEnterHowItWorks: () => void;
 }) {
   const [role, setRole] = useState<'founder' | 'builder'>('founder');
-  const steps = LANDING_HOW_STEPS[role];
 
   return (
     <section
@@ -1246,7 +1211,7 @@ export function HowItWorksSectionPreview({
       aria-label="How ShipYards works"
       className="scroll-mt-20 border-b border-white/[0.08] py-16 lg:py-24"
     >
-      <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+      <SectionReveal className="mx-auto max-w-[1200px] px-5 sm:px-8">
         <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="max-w-[580px]">
             <p className="font-mono-tabular text-[12px] font-medium text-[#A1A1AA]">
@@ -1297,30 +1262,37 @@ export function HowItWorksSectionPreview({
           </div>
         </div>
 
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={role}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -4 }}
-            transition={{ duration: 0.16, ease: EASE_OUT }}
-            className="grid grid-cols-1 divide-y divide-white/[0.08] border border-white/[0.1] bg-[#0D0D10] lg:grid-cols-3 lg:divide-x lg:divide-y-0"
-          >
-            {steps.map((step) => (
-              <div key={step.no} className="p-6">
-                <div className="font-mono-tabular text-[12px] font-semibold text-[#34D399]">
-                  Step {step.no}
-                </div>
-                <h3 className="mt-2 text-[19px] font-semibold tracking-[-0.02em] text-[#FAFAFA]">
-                  {step.title}
-                </h3>
-                <p className="mt-2.5 text-[14px] leading-[1.65] text-[#A1A1AA]">
-                  {step.body}
-                </p>
+        {/* Always-mounted GPU Grid stack — zero blank frame or height jump when toggling */}
+        <div className="grid border border-white/[0.1] bg-[#0D0D10]">
+          {(['founder', 'builder'] as const).map((perspective) => {
+            const isActive = role === perspective;
+            return (
+              <div
+                key={perspective}
+                aria-hidden={!isActive}
+                className={`col-start-1 row-start-1 grid grid-cols-1 divide-y divide-white/[0.08] transition-[opacity,transform] will-change-[opacity,transform] motion-reduce:delay-0 motion-reduce:duration-0 motion-reduce:transform-none motion-reduce:transition-none lg:grid-cols-3 lg:divide-x lg:divide-y-0 ${
+                  isActive
+                    ? 'z-10 translate-y-0 opacity-100 delay-[60ms] duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)]'
+                    : 'pointer-events-none z-0 translate-y-1.5 opacity-0 delay-0 duration-[110ms] ease-out'
+                }`}
+              >
+                {LANDING_HOW_STEPS[perspective].map((step) => (
+                  <div key={step.no} className="p-6">
+                    <div className="font-mono-tabular text-[12px] font-semibold text-[#34D399]">
+                      Step {step.no}
+                    </div>
+                    <h3 className="mt-2 text-[19px] font-semibold tracking-[-0.02em] text-[#FAFAFA]">
+                      {step.title}
+                    </h3>
+                    <p className="mt-2.5 text-[14px] leading-[1.65] text-[#A1A1AA]">
+                      {step.body}
+                    </p>
+                  </div>
+                ))}
               </div>
-            ))}
-          </motion.div>
-        </AnimatePresence>
+            );
+          })}
+        </div>
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border border-white/[0.08] bg-[#0D0D10] px-5 py-4">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] text-[#A1A1AA]">
@@ -1347,7 +1319,7 @@ export function HowItWorksSectionPreview({
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </button>
         </div>
-      </div>
+      </SectionReveal>
     </section>
   );
 }
@@ -1395,7 +1367,7 @@ export function ForFoundersSectionPreview({
         aria-label="For founders planning and starter templates"
         className="scroll-mt-20 border-b border-white/[0.08] py-16 lg:py-24"
       >
-        <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        <SectionReveal className="mx-auto max-w-[1200px] px-5 sm:px-8">
           {/* Economics Comparison */}
           <div className="grid items-start gap-10 lg:grid-cols-[0.95fr_1.15fr] lg:gap-14">
             <div className="min-w-0">
@@ -1442,13 +1414,13 @@ export function ForFoundersSectionPreview({
                 {COMPARISON_ROWS.map((row) => (
                   <div
                     key={row.name}
-                    className="grid grid-cols-1 gap-2 px-5 py-3.5 sm:grid-cols-[1.25fr_0.9fr_auto] sm:items-center sm:gap-4"
+                    className="grid grid-cols-1 gap-2 px-5 py-3.5 sm:grid-cols-[minmax(0,1.65fr)_minmax(56px,0.55fr)_auto] sm:items-center sm:gap-4"
                   >
                     <div className="min-w-0">
-                      <div className="truncate text-[13.5px] font-semibold text-[#FAFAFA]">
+                      <div className="text-[13.5px] font-semibold text-[#FAFAFA]">
                         {row.name}
                       </div>
-                      <div className="truncate text-[11.5px] text-[#8B8B94]">
+                      <div className="text-[11.5px] text-[#8B8B94]">
                         {row.sub}
                       </div>
                     </div>
@@ -1490,13 +1462,14 @@ export function ForFoundersSectionPreview({
               {STARTER_PROJECT_IDEAS.map((item, idx) => (
                 <div
                   key={item.domain}
-                  className={`flex flex-col justify-between p-6 ${
+                  className={`group flex flex-col justify-between p-6 transition-colors duration-150 hover:bg-[#111114] ${
                     idx >= 2 ? 'md:border-t md:border-white/[0.08] lg:border-t-0' : ''
                   }`}
                 >
                   <div>
-                    <div className="font-mono-tabular text-[12px] font-semibold text-[#34D399]">
-                      {item.domain}
+                    <div className="font-mono-tabular flex items-center justify-between text-[11.5px] font-medium text-[#A1A1AA]">
+                      <span>{item.domain}</span>
+                      <span className="text-[#52525B]">0{idx + 1}</span>
                     </div>
                     <p className="mt-3 text-[14px] leading-relaxed text-[#E4E4E7]">
                       {item.quote}
@@ -1518,13 +1491,16 @@ export function ForFoundersSectionPreview({
                         ? 'Use this project idea'
                         : 'Sign in with this idea'}
                     </span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </button>
                 </div>
               ))}
             </div>
           </div>
-        </div>
+        </SectionReveal>
       </section>
 
       {/* Simple FAQ */}
@@ -1533,7 +1509,7 @@ export function ForFoundersSectionPreview({
         aria-label="Frequently asked questions"
         className="border-b border-white/[0.08] py-16 lg:py-20"
       >
-        <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        <SectionReveal className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr]">
             <div>
               <h2 className="text-[32px] leading-[1.08] font-bold tracking-[-0.03em] text-[#FAFAFA] sm:text-[38px]">
@@ -1676,12 +1652,12 @@ export function ForFoundersSectionPreview({
               </div>
             </LayoutGroup>
           </div>
-        </div>
+        </SectionReveal>
       </section>
 
       {/* Closing CTA */}
       <section className="py-16 lg:py-24">
-        <div className="mx-auto max-w-[1200px] px-5 sm:px-8">
+        <SectionReveal className="mx-auto max-w-[1200px] px-5 sm:px-8">
           <div className="grid items-center gap-8 border border-white/[0.1] bg-[#0D0D10] p-6 sm:p-11 lg:grid-cols-[1.15fr_0.85fr]">
             <div className="min-w-0">
               <h2
@@ -1738,7 +1714,7 @@ export function ForFoundersSectionPreview({
               </ul>
             </div>
           </div>
-        </div>
+        </SectionReveal>
       </section>
     </>
   );

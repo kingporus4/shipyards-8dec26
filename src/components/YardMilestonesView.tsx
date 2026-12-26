@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   Check,
   CheckCircle2,
@@ -17,6 +18,10 @@ import {
   type CreateMilestoneInput,
   type YardRole,
 } from '../utils/yardPipelineLogic';
+import {
+  PRECISION_EASE,
+  PrecisionProgressBar,
+} from './PrecisionPrimitives';
 import { YardEscrowPanel } from './YardEscrowPanel';
 
 interface YardMilestonesViewProps {
@@ -40,6 +45,18 @@ function milestoneStatusColor(status: MilestoneStatus): string {
     default:
       return 'text-[#A1A1AA]';
   }
+}
+
+function formatMilestoneWindow(
+  targetWindow: string,
+  effectiveStatus: MilestoneStatus
+): string {
+  const normalizedStatus = effectiveStatus.trim().toLowerCase();
+  const segments = targetWindow
+    .split('·')
+    .map((seg) => seg.trim())
+    .filter((seg) => seg.length > 0 && seg.toLowerCase() !== normalizedStatus);
+  return segments.join(' · ');
 }
 
 export function YardMilestonesView({
@@ -111,7 +128,7 @@ export function YardMilestonesView({
         {/* Project Milestones */}
         <section
           aria-label="Project milestones"
-          className="border border-white/[0.08] bg-[#09090B]"
+          className="border border-white/[0.08] bg-[#09090B] shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]"
         >
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] px-5 py-3.5">
             <div className="flex items-center gap-2">
@@ -141,11 +158,17 @@ export function YardMilestonesView({
             </button>
           </div>
 
-          {showMilestoneForm && (
-            <form
-              onSubmit={handleMilestoneSubmit}
-              className="space-y-3 border-b border-white/[0.08] bg-[#111114] p-5"
-            >
+          <AnimatePresence initial={false}>
+            {showMilestoneForm && (
+              <motion.form
+                key="milestone-create-form"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.18, ease: PRECISION_EASE }}
+                onSubmit={handleMilestoneSubmit}
+                className="space-y-3 border-b border-white/[0.08] bg-[#111114] p-5"
+              >
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label
@@ -269,8 +292,9 @@ export function YardMilestonesView({
                   Save milestone
                 </button>
               </div>
-            </form>
-          )}
+              </motion.form>
+            )}
+          </AnimatePresence>
 
           {summary.milestones.length === 0 ? (
             <div className="px-5 py-8 text-center text-[13px] text-[#71717A]">
@@ -278,7 +302,7 @@ export function YardMilestonesView({
             </div>
           ) : (
             <div className="divide-y divide-white/[0.06]">
-              {summary.milestones.map((item) => {
+              {summary.milestones.map((item, idx) => {
                 const {
                   milestone,
                   effectiveStatus,
@@ -289,10 +313,17 @@ export function YardMilestonesView({
                 const isDone = effectiveStatus === 'Completed';
 
                 return (
-                  <div
+                  <motion.div
                     key={milestone.id}
+                    initial={{ opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{
+                      duration: 0.24,
+                      delay: Math.min(idx * 0.04, 0.2),
+                      ease: PRECISION_EASE,
+                    }}
                     data-testid={`milestone-row-${milestone.id}`}
-                    className="px-5 py-4"
+                    className="px-5 py-4 transition-colors hover:bg-[#0D0D10]"
                   >
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
@@ -304,8 +335,20 @@ export function YardMilestonesView({
                           >
                             {effectiveStatus}
                           </span>
-                          <span aria-hidden="true">·</span>
-                          <span>{milestone.targetWindow}</span>
+                          {formatMilestoneWindow(
+                            milestone.targetWindow,
+                            effectiveStatus
+                          ) && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span>
+                                {formatMilestoneWindow(
+                                  milestone.targetWindow,
+                                  effectiveStatus
+                                )}
+                              </span>
+                            </>
+                          )}
                           <span aria-hidden="true">·</span>
                           <span>{milestone.ownerRole}</span>
                         </div>
@@ -344,21 +387,19 @@ export function YardMilestonesView({
                     </div>
 
                     <div className="mt-3 flex items-center gap-3">
-                      <div className="h-[2px] flex-1 bg-white/[0.06]">
-                        <div
-                          className={`h-full transition-all ${
-                            isDone ? 'bg-[#10B981]' : 'bg-[#71717A]'
-                          }`}
-                          style={{ width: `${progressPct}%` }}
-                        />
-                      </div>
+                      <PrecisionProgressBar
+                        pct={progressPct}
+                        tone={isDone ? 'emerald' : 'pearl'}
+                        heightClass="h-[2px]"
+                        className="flex-1"
+                      />
                       <span className="font-mono-tabular shrink-0 text-[11px] text-[#71717A]">
                         {linkedTotal > 0
                           ? `${linkedVerified}/${linkedTotal} verified · ${progressPct}%`
                           : `${progressPct}%`}
                       </span>
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
             </div>
@@ -368,7 +409,7 @@ export function YardMilestonesView({
         {/* Recent Branch Commits */}
         <section
           aria-label="Recent repository commits"
-          className="border border-white/[0.08] bg-[#09090B]"
+          className="border border-white/[0.08] bg-[#09090B] shadow-[inset_0_1px_0_rgba(255,255,255,0.03)]"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/[0.08] px-5 py-3.5">
             <div className="flex min-w-0 items-center gap-2">

@@ -683,35 +683,53 @@ export default function App() {
         kind: 'action',
         id: 'action-new-deliverable',
         actionId: 'new-deliverable',
-        title: 'Scope New Deliverable',
-        subtitle: `Assign a deliverable inside ${currentYard.name}`,
-        meta: 'Yard',
+        title: 'Create New Task',
+        subtitle: `Add a task inside ${currentYard.name}`,
+        meta: 'Tasks',
         keywords: `create scope task feature deliverable ${currentYard.name.toLowerCase()}`,
+      },
+      {
+        kind: 'action',
+        id: 'action-open-work-graph',
+        actionId: 'tab-work-graph',
+        title: 'Open Flowchart View',
+        subtitle: `Inspect role snippets, full flowchart, and add branches in ${currentYard.name}`,
+        meta: 'Flowchart',
+        keywords: `workflow flowchart graph role branch snippet growth remaining ${currentYard.name.toLowerCase()}`,
+      },
+      {
+        kind: 'action',
+        id: 'action-open-ai-studio',
+        actionId: 'tab-ai-studio',
+        title: 'Open AI Studio',
+        subtitle: `Run Gemini & embedding models inside ${currentYard.name}`,
+        meta: 'AI Models',
+        keywords: `ai model gemini studio founder builder compare semantic ${currentYard.name.toLowerCase()}`,
       },
       {
         kind: 'action',
         id: 'action-new-yard',
         actionId: 'new-yard',
-        title: 'Create New Yard Workspace',
-        subtitle: 'Spin up an isolated workspace with repository & custody config',
-        meta: 'Workspace',
-        keywords: 'create workspace repo new yard',
+        title: 'Create New Project',
+        subtitle: 'Start a new project repository and workspace',
+        meta: 'Projects',
+        keywords: 'create workspace repo new yard project',
       },
       {
         kind: 'action',
         id: 'action-tab-milestones',
         actionId: 'tab-milestones',
-        title: 'Inspect Milestones & Escrow',
-        subtitle: `Review 3-phase custody tranches in ${currentYard.name}`,
-        meta: 'Escrow',
+        title: 'View Milestones & Escrow',
+        subtitle: `Check milestones and payments in ${currentYard.name}`,
+        meta: 'Milestones',
         keywords: 'escrow milestone custody tranche release',
       },
       {
         kind: 'action',
         id: 'action-tab-team',
         actionId: 'tab-team',
-        title: 'Manage Yard Team & Roles',
-        subtitle: `Assign collaborators and permissions in ${currentYard.name}`,
+        title: 'Manage Team & Roles',
+        subtitle: `Switch preview role and invite collaborators in ${currentYard.name}`,
         meta: 'Team',
         keywords: 'team member invite rbac collaborator',
       },
@@ -741,6 +759,10 @@ export default function App() {
     setInspectionTarget(null);
     if (actionId === 'new-deliverable') {
       dispatchYardCommand('new-deliverable');
+    } else if (actionId === 'tab-work-graph') {
+      dispatchYardCommand('tab-work-graph');
+    } else if (actionId === 'tab-ai-studio') {
+      dispatchYardCommand('tab-ai-studio');
     } else if (actionId === 'new-yard') {
       dispatchYardCommand('new-yard');
     } else if (actionId === 'tab-milestones') {
@@ -866,22 +888,24 @@ export default function App() {
           )}
         </main>
 
-        <Footer
-          activeView={activeView}
-          yardMode={yardPageMode}
-          isAuthenticated={isAuthenticated}
-          yards={yards}
-          builders={allBuilders}
-          customTelemetry={syncedTelemetry}
-          graduatedProjects={graduatedProjects}
-          baseProjects={PROJECTS}
-          onNavigate={navigateTo}
-          onScrollToSection={handleScrollToLandingSection}
-          onNavigateShowcase={handleNavigateShowcase}
-          onOpenCommandPalette={() => setCommandOpen(true)}
-          onInspectBuilder={handleInspectBuilder}
-          onInspectProject={handleInspectProject}
-        />
+        {activeView === 'home' && (
+          <Footer
+            activeView={activeView}
+            yardMode={yardPageMode}
+            isAuthenticated={isAuthenticated}
+            yards={yards}
+            builders={allBuilders}
+            customTelemetry={syncedTelemetry}
+            graduatedProjects={graduatedProjects}
+            baseProjects={PROJECTS}
+            onNavigate={navigateTo}
+            onScrollToSection={handleScrollToLandingSection}
+            onNavigateShowcase={handleNavigateShowcase}
+            onOpenCommandPalette={() => setCommandOpen(true)}
+            onInspectBuilder={handleInspectBuilder}
+            onInspectProject={handleInspectProject}
+          />
+        )}
 
         {isAuthenticated && (
           <>

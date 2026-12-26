@@ -2,9 +2,9 @@ import {
   ArrowRight,
   ArrowUpRight,
   Check,
+  GitBranch,
   RotateCcw,
   Search,
-  Terminal,
   UserPlus,
   X,
 } from 'lucide-react';
@@ -168,7 +168,7 @@ export function BuildersPage({
               onClick={() => onNavigate('how')}
               className="inline-flex h-9 items-center gap-2 whitespace-nowrap bg-[#FAFAFA] px-4 text-[13px] font-semibold text-[#09090B] transition-colors hover:bg-[#E4E4E7]"
             >
-              <Terminal className="h-4 w-4" aria-hidden="true" />
+              <GitBranch className="h-4 w-4" aria-hidden="true" />
               Connect GitHub Profile
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
@@ -179,9 +179,9 @@ export function BuildersPage({
       {/* Directory CLI Telemetry Rail */}
       <div
         data-testid="directory-cli-telemetry-rail"
-        className="grid grid-cols-1 divide-y divide-white/[0.06] border-b border-white/[0.08] sm:grid-cols-2 sm:divide-x sm:divide-y-0 lg:grid-cols-4"
+        className="grid grid-cols-1 border-b border-white/[0.08] sm:grid-cols-2 lg:grid-cols-4"
       >
-        <div className="min-w-0 py-3.5 sm:pr-4">
+        <div className="min-w-0 border-b border-white/[0.06] py-3.5 sm:border-r sm:pr-4 lg:border-b-0">
           <div className="text-[11px] font-medium text-[#71717A]">
             Verified Engineers
           </div>
@@ -193,7 +193,7 @@ export function BuildersPage({
           </div>
         </div>
 
-        <div className="min-w-0 py-3.5 sm:px-4">
+        <div className="min-w-0 border-b border-white/[0.06] py-3.5 sm:px-4 lg:border-r lg:border-b-0">
           <div className="text-[11px] font-medium text-[#71717A]">
             Tier Hierarchy Distribution
           </div>
@@ -211,7 +211,7 @@ export function BuildersPage({
           </div>
         </div>
 
-        <div className="min-w-0 py-3.5 sm:px-4">
+        <div className="min-w-0 border-b border-white/[0.06] py-3.5 sm:border-r sm:border-b-0 sm:pr-4 lg:px-4">
           <div className="text-[11px] font-medium text-[#71717A]">
             Live CLI Concurrency &amp; Pace
           </div>
@@ -223,7 +223,7 @@ export function BuildersPage({
           </div>
         </div>
 
-        <div className="min-w-0 py-3.5 sm:px-4 lg:pr-0 lg:pl-4">
+        <div className="min-w-0 py-3.5 sm:pl-4 lg:pr-0">
           <div className="text-[11px] font-medium text-[#71717A]">
             Mean Delivery Reliability
           </div>
