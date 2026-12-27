@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { Loader2, RefreshCw, UserPlus } from 'lucide-react';
 import { api, toApiError, type ApiError } from '../../lib/api.ts';
-import { ROLE_DESCRIPTION, errorTitle } from '../../lib/describe.ts';
+import { ROLE_DESCRIPTION, errorMeta, errorTitle } from '../../lib/describe.ts';
 import { formatDate } from '../../lib/format.ts';
 import { ORG_ROLES, roleAtLeast, type Member, type OrgRole } from '../../lib/types.ts';
 import { useAuth } from '../../state/auth.tsx';
@@ -94,9 +94,9 @@ export function MembersPage() {
     } catch (err) {
       const e2 = toApiError(err);
       if (e2.code === 'last_owner') {
-        toast.error('Can’t change that role', 'An organization must keep at least one owner.');
+        toast.error('Can’t change that role', 'An organization must keep at least one owner.', errorMeta(e2));
       } else {
-        toast.error(errorTitle(e2), e2.message);
+        toast.error(errorTitle(e2), e2.message, errorMeta(e2));
       }
     } finally {
       setBusyId(null);

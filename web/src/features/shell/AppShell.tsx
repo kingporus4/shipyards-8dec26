@@ -95,7 +95,11 @@ export function AppShell({ children }: { children: ReactNode }) {
         : '…'
     }
     canBuild={canBuild}
-    onNewYard={openNewYard}
+    onNewYard={() => {
+      setMobileOpen(false);
+      openNewYard();
+    }}
+    onNavigate={() => setMobileOpen(false)}
     user={me.user}
     onSignOut={() => void handleSignOut()}
   />;
@@ -178,6 +182,7 @@ interface SidebarProps {
   aiLabel: string;
   canBuild: boolean;
   onNewYard(): void;
+  onNavigate(): void;
   user: { name: string; email: string };
   onSignOut(): void;
 }
@@ -197,6 +202,7 @@ function SidebarContent({
   aiLabel,
   canBuild,
   onNewYard,
+  onNavigate,
   user,
   onSignOut,
 }: SidebarProps) {
@@ -239,15 +245,16 @@ function SidebarContent({
       </div>
 
       <nav aria-label="Workspace" className="shrink-0 space-y-0.5 px-2 py-2.5">
-        <NavItem to="/app" icon={<LayoutGrid className="size-4" aria-hidden="true" />} label="Overview" active={isOverview} />
+        <NavItem to="/app" icon={<LayoutGrid className="size-4" aria-hidden="true" />} label="Overview" active={isOverview} onNavigate={onNavigate} />
         <NavItem
           to="/app/approvals"
           icon={<ShieldCheck className="size-4" aria-hidden="true" />}
           label="Approvals"
           active={isApprovals}
           badge={pendingCount > 0 ? pendingCount : undefined}
+          onNavigate={onNavigate}
         />
-        <NavItem to="/app/members" icon={<Users className="size-4" aria-hidden="true" />} label="Members" active={isMembers} />
+        <NavItem to="/app/members" icon={<Users className="size-4" aria-hidden="true" />} label="Members" active={isMembers} onNavigate={onNavigate} />
       </nav>
 
       <div className="flex min-h-0 flex-1 flex-col border-t border-line pt-3">
@@ -282,6 +289,7 @@ function SidebarContent({
                     <Link
                       to={`/app/yards/${y.id}`}
                       aria-current={active ? 'page' : undefined}
+                      onClick={onNavigate}
                       className={`flex items-center gap-2.5 rounded-[5px] px-2 py-1.5 text-[12.5px] transition-colors ${
                         active ? 'bg-white/[0.07] text-fg' : 'text-fg-muted hover:bg-white/[0.04] hover:text-fg'
                       }`}
@@ -349,17 +357,20 @@ function NavItem({
   label,
   active,
   badge,
+  onNavigate,
 }: {
   to: string;
   icon: ReactNode;
   label: string;
   active: boolean;
   badge?: number;
+  onNavigate(): void;
 }) {
   return (
     <Link
       to={to}
       aria-current={active ? 'page' : undefined}
+      onClick={onNavigate}
       className={`flex items-center gap-2.5 rounded-[5px] px-2.5 py-2 text-[13px] font-medium transition-colors ${
         active ? 'bg-white/[0.07] text-fg' : 'text-fg-muted hover:bg-white/[0.04] hover:text-fg'
       }`}

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Check, MessageSquare, ShieldCheck, X } from 'lucide-react';
 import { api, toApiError, type ApiError } from '../../lib/api.ts';
-import { APPROVAL_KIND_LABEL, APPROVAL_STATUS_LABEL, errorTitle, type Tone } from '../../lib/describe.ts';
+import { APPROVAL_KIND_LABEL, APPROVAL_STATUS_LABEL, errorMeta, errorTitle, type Tone } from '../../lib/describe.ts';
 import { formatDateTime, relativeTime, shortId } from '../../lib/format.ts';
 import { roleAtLeast, type Approval, type DeliverableDraftProposal, type Member, type OrgRole } from '../../lib/types.ts';
 import { useAuth } from '../../state/auth.tsx';
@@ -159,10 +159,10 @@ function ApprovalCard({ approval: a, role, members, yardLabel, onDecided }: Appr
     } catch (err) {
       const e = toApiError(err);
       if (e.status === 409) {
-        toast.error(errorTitle(e), e.message);
+        toast.error(errorTitle(e), e.message, errorMeta(e));
         onDecided();
       } else {
-        toast.error(errorTitle(e), e.message);
+        toast.error(errorTitle(e), e.message, errorMeta(e));
       }
     } finally {
       setBusy(null);

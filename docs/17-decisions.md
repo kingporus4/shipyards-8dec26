@@ -1,6 +1,6 @@
 # 17 — Decisions: What Is Settled, What Is Open, and How Each Gets Recorded
 
-> **Orientation.** *The single register for decisions: the fifteen decisions already on the record for the backend (D1–D15, carried from `platform/docs/ARCHITECTURE.md` §2), the numbering and format for every future decision (D16+), and the consolidated register of every open decision found across `docs/00`–`docs/16` as `OD-1`–`OD-130`.* **Rule:** an open decision may not be assumed by a builder. When the owner answers one, it is recorded here — as a `D-n` if it shapes the system, or as a decided row if it is a product or process choice. **As of 2026-12-26: D1–D16 are settled; four of the 130 ODs are decided (OD-3, OD-11, OD-82, OD-127 — the owner answered "no preference", recommended options taken); the other 126 ODs are open.**
+> **Orientation.** *The single register for decisions: the fifteen decisions already on the record for the backend (D1–D15, carried from `platform/docs/ARCHITECTURE.md` §2), the numbering and format for every future decision (D16+), and the consolidated register of every open decision found across `docs/00`–`docs/16` as `OD-1`–`OD-130`.* **Rule:** an open decision may not be assumed by a builder. When the owner answers one, it is recorded here — as a `D-n` if it shapes the system, or as a decided row if it is a product or process choice. **As of 2026-12-27: D1–D16 are settled; nine of the 130 ODs are decided (OD-3, OD-11, OD-82, OD-127 by owner delegation 2026-12-26; OD-85, OD-108, OD-118, OD-120 as builder defaults 2026-12-27 — owner may redirect; OD-73 by owner on 2026-12-27 — dark obsidian identity accepted, polish carried to M2); the other 121 ODs are open.**
 >
 > Read after `docs/16-roadmap.md`. Where ODs came from: §"Open decisions" of each source doc, cited per row. Decision tiers and the recording rule: `docs/00-how-we-build.md` §5 and R7. How a decision is reported: `docs/15-quality-verification.md` §9.
 
@@ -89,7 +89,7 @@ Source: `platform/docs/ARCHITECTURE.md` §2 (the code-level decision record; rea
 - Why: closes the XSS exposure of a token held in `localStorage` (blocker OD-82, `docs/14-data-security.md` §14) and completes the cookie transport D4 anticipated; keeps the API usable by clients that cannot hold cookies.
 - Supersedes / relates: OD-82; extends D4 (opaque session tokens).
 - Where it applies: `platform/src/http/cookies.ts`, `platform/src/http/route.ts`, `platform/src/http/errors.ts`, `platform/src/config.ts`, `platform/src/modules/helm/routes.ts`, `web/src/lib/api.ts`, `web/src/lib/session.ts`, `web/src/state/auth.tsx`, `web/src/state/resource.ts`, `web/src/components/ui/States.tsx`, `web/src/App.tsx`, `web/src/features/auth/AuthPages.tsx`; docs `12`, `13`, `14`, `15`, `18`, `platform/docs/ARCHITECTURE.md` — implemented in roadmap slice M1.1.
-- Status: **`built · verified` on local HTTP (2026-12-26, slice M1.1)** — 28/28 platform tests + Chromium browser walk pass; production HTTPS/TLS deployment and cross-origin CORS remain unverified (OD-109, OD-101).
+- Status: **`built · verified` on local HTTP (2026-12-26, slice M1.1)** — 28/28 platform tests + Chromium browser walk pass; independently reviewed 2026-12-27 (no blockers); production HTTPS/TLS deployment and cross-origin CORS remain unverified (OD-109, OD-101).
 
 **Entry template:**
 
@@ -223,7 +223,7 @@ Source: `platform/docs/ARCHITECTURE.md` §2 (the code-level decision record; rea
 
 | ID | Open question | Type | Source |
 |---|---|---|---|
-| OD-73 | Is the current dark obsidian identity the direction? (Exists in code; never shown to the owner — owner's call at the first frontend checkpoint.) | Product | `docs/11-design-system.md` §13 |
+| OD-73 | Is the current dark obsidian identity the direction? **Decided 2026-12-27 (owner):** accepted the dark obsidian identity and the console screens as captured in `docs/evidence/m1-5/` (34 screenshots, gallery reviewed 2026-12-27); the non-blocking polish list in `docs/evidence/m1-5/INDEX.md` (hardcoded colour tokens, external Google Fonts, mobile tab-bar clip, 404 contrast, disabled-button contrast, Verified stepper node, `Edit contract` on a closed deliverable, `"live"` wording for snapshots, leaked `npm run dev` copy, `ErrorState` ref separator, stale role chip, `APPLIED` vs `Approved by`, `Overview` vs `Yards` heading) is carried into M2. | Product | `docs/11-design-system.md` §13; `docs/18-build-log.md` |
 | OD-74 | Fonts — Google Fonts external request vs self-hosted/bundled. | Architecture | `docs/11-design-system.md` §13 |
 | OD-75 | Light theme — not planned; is that final? | Product | `docs/11-design-system.md` §13 |
 | OD-76 | Icon library — does `lucide-react` stay? | Engineering | `docs/11-design-system.md` §13 |
@@ -235,7 +235,7 @@ Source: `platform/docs/ARCHITECTURE.md` §2 (the code-level decision record; rea
 | OD-82 | **[blocker]** Browser session transport — bearer token in browser storage (today, in `localStorage`) vs `HttpOnly` cookie + CSRF protection (needs D4's cookie transport). **Decided 2026-12-26:** `HttpOnly` cookie + CSRF (D16); **built · verified on local HTTP (M1.1, 2026-12-26)** — HTTPS/TLS deployment still open under OD-109. | Architecture | `docs/12-frontend.md` §13; `docs/13-backend-api.md` §14; `docs/14-data-security.md` §14 |
 | OD-83 | Router and data-fetching libraries — hand-rolled router and `useResource` vs a library; whether `useResource` semantics suffice for the next slices. | Engineering | `docs/12-frontend.md` §13 |
 | OD-84 | State management — context only vs a store library. | Engineering | `docs/12-frontend.md` §13 |
-| OD-85 | Console test tooling — unit/component (e.g. Vitest + Testing Library) and browser tests (e.g. Playwright); where the first tests live. | Engineering | `docs/12-frontend.md` §13; `docs/15-quality-verification.md` §12 |
+| OD-85 | Console test tooling — unit/component (e.g. Vitest + Testing Library) and browser tests (e.g. Playwright); where the first tests live. **Decided 2026-12-27 (builder default — owner may redirect):** `node:test` + `tsx` + `react-dom/server` (`renderToStaticMarkup`) in `web/tests/*.test.ts` (zero extra deps; matches `web/package.json` `test` script), paired with headless Chromium (`playwright-cli`) for interactive browser flows. | Engineering | `docs/12-frontend.md` §13; `docs/15-quality-verification.md` §12 |
 | OD-86 | Error boundary and crash reporting — how a render failure is contained and reported. | Architecture | `docs/12-frontend.md` §13 |
 | OD-87 | Real-time delivery to the console — polling intervals vs SSE/WebSockets for approvals and runs. | Architecture | `docs/12-frontend.md` §13 |
 | OD-88 | Telemetry and analytics — whether the console reports usage or errors, and privacy rules. | Product | `docs/12-frontend.md` §13 |
@@ -263,7 +263,7 @@ Source: `platform/docs/ARCHITECTURE.md` §2 (the code-level decision record; rea
 | OD-105 | Tenancy defence in depth — application checks only, or PostgreSQL row-level security / per-tenant roles; interaction with the single pool. | Architecture | `docs/14-data-security.md` §14 |
 | OD-106 | Error-catalogue test coverage — a dedicated test for every error code in `docs/13-backend-api.md` §5? | Engineering | `docs/15-quality-verification.md` §12 |
 | OD-107 | Migration concurrency testing — how the advisory lock is exercised. | Engineering | `docs/15-quality-verification.md` §12 |
-| OD-108 | Automated docs checks — a committed script for reference/section resolution and status-tag sanity. | Engineering | `docs/15-quality-verification.md` §12 |
+| OD-108 | Automated docs checks — a committed script for reference/section resolution and status-tag sanity. **Decided 2026-12-27 (builder default — owner may redirect):** committed zero-dependency `scripts/check-docs.mjs` run by CI, checking `docs/...md` file existence, `§N`/`§N.M` heading resolution, and backticked status tags (`built · verified`, `built · unverified`, `planned`). | Engineering | `docs/15-quality-verification.md` §12 |
 
 ## 16. OD register J — Data, security, privacy, assurance (OD-109–OD-116)
 
@@ -282,10 +282,10 @@ Source: `platform/docs/ARCHITECTURE.md` §2 (the code-level decision record; rea
 
 | ID | Open question | Type | Source |
 |---|---|---|---|
-| OD-117 | Live smoke discipline — who owns the `GEMINI_API_KEY` / `GITHUB_TOKEN` checkpoints, how often, against which resource, where recorded. | Product | `docs/15-quality-verification.md` §12 |
-| OD-118 | CI platform and gates — what runs on every change (typecheck, tests, bench, docs check, lint, dependency audit) and which failures block. | Architecture | `docs/15-quality-verification.md` §12 |
+| OD-117 | Live smoke discipline — who owns the `GEMINI_API_KEY` / `GITHUB_TOKEN` checkpoints, how often, against which resource, where recorded. **Status 2026-12-27:** live Gemini verified in M1.3 (`gemini-3.1-flash-lite`); `GITHUB_TOKEN` is absent in the builder environment, so the private-repo GitHub check is still not run and remains open (parked — not blocking M1). | Product | `docs/15-quality-verification.md` §12 |
+| OD-118 | CI platform and gates — what runs on every change (typecheck, tests, bench, docs check, lint, dependency audit) and which failures block. **Decided 2026-12-27 (builder default — owner may redirect):** GitHub Actions (`.github/workflows/ci.yml`, Node 22, Postgres 17 service, scoped to `platform/`, `web/`, `docs/`, `scripts/check-docs.mjs`); blocking gates: docs check, `platform` typecheck, `web` typecheck, `web` tests, `platform` migrate + tests, `bench` in `BENCH_MODE=smoke` (0 errors / 0 non-2xx; latency targets remain host-only). Lint is deferred (OD-120); dependency audit not yet added. | Architecture | `docs/15-quality-verification.md` §12 |
 | OD-119 | Coverage expectation — none today; whether a target is set and measured. | Engineering | `docs/15-quality-verification.md` §12 |
-| OD-120 | Lint and format — ESLint/Prettier or none; enforced in CI. | Engineering | `docs/15-quality-verification.md` §12; `docs/12-frontend.md` §13 |
+| OD-120 | Lint and format — ESLint/Prettier or none; enforced in CI. **Decided 2026-12-27 (builder default — owner may redirect):** none yet — deferred out of M1.4 so strict `tsc --noEmit` + tests remain the static floor without unrequested formatter churn; CI explicitly lists lint as deferred. | Engineering | `docs/15-quality-verification.md` §12; `docs/12-frontend.md` §13 |
 | OD-121 | Performance budgets for the console — first render and interaction numbers per route; the measuring tool. | Engineering | `docs/15-quality-verification.md` §12 |
 | OD-122 | Staging and release gates — does a staging environment exist before launch; what must pass to release. | Architecture | `docs/15-quality-verification.md` §12 |
 | OD-123 | Evidence archive — where reports, screenshots, bench output and smoke records are stored beyond the build log. | Engineering | `docs/15-quality-verification.md` §12 |

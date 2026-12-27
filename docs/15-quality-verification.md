@@ -46,7 +46,7 @@
 
 - **INV-QV-1 — Every invariant has a test that fails when the invariant breaks.** Allowed path and rejected path. An invariant with no test is `built · unverified` until its layer's proof recipe is run. *Evidence today:* the 27 backend tests map to the invariants of `04`–`09`; `docs/11`–`14` invariants are mostly review rules without tests (`docs/12` §12, `docs/14` §13). *Review rule.*
 - **INV-QV-2 — A permission boundary is proven by the server, not the UI.** A refused request from a role that must not pass, asserted at the HTTP level. *Evidence:* `helm.test.ts` (non-member 403, self-role, last owner), `keel.test.ts` (reviewers read not mutate, outsiders rejected), `foundry.test.ts` (self-decision, decided final), `evidence.test.ts` (reviewer cannot trigger).
-- **INV-QV-3 — A screen is proven in a real browser against the real backend.** Loading, empty, error, success and refusal states seen and recorded; keyboard traversal checked. *Evidence today:* **none** — no `web/` screen has been driven in a browser; the whole console is `built · unverified`.
+- **INV-QV-3 — A screen is proven in a real browser against the real backend.** Loading, empty, error, success and refusal states seen and recorded; keyboard traversal checked. *Evidence today:* partial — M1.1 verified auth/session, M1.2 walked the stub-AI spine, M1.3 verified live Gemini draft/audit, two-tab `409` UI refusal toast, keyboard traversal, `390×844` mobile drawer, and reload persistence, and M1.4 closed all three M1.3 minor findings (`409` toast displays server message + `code · ref`, focus stays inside `#deliverable-detail` across status transitions, mobile drawer closes on active Yard link click) in headless Chromium `155.0.8059.12`; M1.5 recorded visual states for the remaining screens and refusals (`docs/evidence/m1-5/`, 34 screenshots, owner accepted OD-73 on 2026-12-27). *Independent archive audit 2026-12-27 (reviewer, Mac host):* docs check, platform/web typecheck, 28 platform tests, 13 web tests, strict bench (8/8) and a full Chromium spine walk all green on the exported M1.3–M1.5 archive. Members, org-wide Approvals, contract edit, rejection, role refusal in UI, Logbook pagination, and screen-reader pass remain unverified interactively.
 - **INV-QV-4 — Performance claims are numbers against a stated target.** A measurement from the project's own measurement tool, compared to a target; adjectives ("fast") are never evidence. *Evidence:* `scripts/bench.ts` targets (reads p97.5 < 20 ms, mutations < 50 ms) and the 2026-12-26 baseline in `docs/13-backend-api.md` §13; the script exits non-zero when a target is missed.
 - **INV-QV-5 — Tests use real infrastructure and fake externals.** Tests run against a real PostgreSQL database (`shipyards_test`) through real HTTP; only external providers are faked (stub AI provider, fake GitHub fetch). Live network calls never occur in tests. *Evidence:* `platform/tests/helpers.ts` `setupTestApp` (defaults: stub AI, fake GitHub, high rate limits, no request logs, 10-connection pool; migrates then truncates all tables and re-enables agents). *Review rule.*
 - **INV-QV-6 — Every proof that is claimed names its command and result.** In the report and in the build log: what was run, the outcome, the date. *Review rule.*
@@ -57,24 +57,30 @@
 
 ## 4. What exists today — the proof inventory
 
-Honest state as of 2026-12-26:
+Honest state as of 2026-12-27:
 
 | Area | Claim | Evidence | Status |
 |---|---|---|---|
-| Backend code soundness | TypeScript strict compiles | `npm --prefix platform run typecheck` (`tsc --noEmit`, tsc 7.1.2) → exit 0, no output — **re-run 2026-12-26 (M1.1)** | `verified` 2026-12-26 |
-| Backend behaviour | 5 suites, 28 tests pass against a real PostgreSQL database | `npm --prefix platform test` → `tsx --test --test-concurrency=1 tests/*.test.ts` (28/28 pass, 0 fail, 14.8 s) — **re-run 2026-12-26 (M1.1)** | `verified` 2026-12-26 |
-| Auth, org, members RBAC + D16 cookie/CSRF | 5 tests | `tests/helm.test.ts` (includes `cookie auth (D16)`) | `verified` 2026-12-26 |
-| Yards, deliverables, lifecycle, concurrency | 5 tests | `tests/keel.test.ts` | `verified` 2026-12-26 |
-| Agents, runs, approvals, AI not configured, run rate limit | 8 tests | `tests/foundry.test.ts` | `verified` 2026-12-26 |
-| GitHub check + evidence | 6 tests | `tests/evidence.test.ts` | `verified` 2026-12-26 |
-| End-to-end spine + idempotency + append-only Logbook + health/meta | 4 tests | `tests/spine.test.ts` | `verified` 2026-12-26 |
-| Backend performance baseline | 8 endpoints measured; earlier local baseline passed, M1.1 container re-run missed latency targets with 0 errors | `npm --prefix platform run bench` (16 conns, 4 s each, stub AI) → exit 1 on container CPU (even `health` p97.5=34 ms vs ≤20 ms; `me` p97.5=25 ms; 0 non-2xx / 0 errors); exact table in `docs/13-backend-api.md` §13 — **re-run 2026-12-26 (M1.1)** | `measured · missed targets on container` |
-| Console code soundness | TypeScript strict compiles | `npm --prefix web run typecheck` (`tsc --noEmit`) → exit 0 — **re-run 2026-12-26 (M1.1)** | `verified` 2026-12-26 |
-| Console behaviour (auth/session only — M1.1) | Register, onboarding org create (CSRF), reload persistence, sign-out, `/app` → `/signin` 401 redirect, wrong-password message+code+ref, sign-in again, no token in `localStorage`/`sessionStorage`/`document.cookie` | Real headless Chromium (`playwright-cli`) against `web` (`:5173`) + `platform` (`:4100`) + Postgres (`:54329`) on local HTTP — **2026-12-26** | `verified` 2026-12-26 (auth/session only; local HTTP, Chromium) |
-| Console behaviour (other spine screens — M1.2+) | Yard, Deliverables, AI draft, Approvals, Evidence, Logbook, Members in a browser; `web/tests` automated suite | Not walked yet; `web/tests` does not exist; `npm test` script points at missing directory | `built · unverified` |
-| Real AI provider | Gemini call works with `GEMINI_API_KEY` | stub only in tests; no live smoke recorded | `built · unverified` |
-| Real GitHub with token | Token raises limits / reach private repo | fake fetch only; no live smoke recorded | `built · unverified` |
-| Docs tree consistency | Cross-references resolve, section refs exist | reference/section check script run after each batch (no unresolved references; checked at the end of Batch 5) | `verified` per batch |
+| Backend code soundness | TypeScript strict compiles | `npm --prefix platform run typecheck` (`tsc --noEmit`, tsc 7.1.2) → exit 0, no output — **re-run 2026-12-27 (M1.4)** | `verified` 2026-12-27 |
+| Backend behaviour | 5 suites, 28 tests pass against a real PostgreSQL database | `npm --prefix platform test` → `tsx --test --test-concurrency=1 tests/*.test.ts` (28/28 pass, 0 fail, 15.85 s) — **re-run 2026-12-27 (M1.4)** | `verified` 2026-12-27 |
+| Auth, org, members RBAC + D16 cookie/CSRF | 5 tests | `tests/helm.test.ts` (includes `cookie auth (D16)`) | `verified` 2026-12-27 |
+| Yards, deliverables, lifecycle, concurrency | 5 tests | `tests/keel.test.ts` | `verified` 2026-12-27 |
+| Agents, runs, approvals, AI not configured, run rate limit | 8 tests | `tests/foundry.test.ts` | `verified` 2026-12-27 |
+| GitHub check + evidence | 6 tests | `tests/evidence.test.ts` | `verified` 2026-12-27 |
+| End-to-end spine + idempotency + append-only Logbook + health/meta | 4 tests | `tests/spine.test.ts` | `verified` 2026-12-27 |
+| Backend performance baseline & CI smoke | 8 endpoints measured; host strict PASS baseline (2026-12-27) stands; CI runs `BENCH_MODE=smoke` (0 errors / 0 non-2xx) | `npm --prefix platform run bench` (16 conns, 4 s each, stub AI) on the Mac host → exit 0, all 8 PASS (`health` p97.5 8.0 ms, `me` 8.0 ms, `yards list` 12.0 ms, `yard detail` 13.0 ms, `logbook page` 14.0 ms, `approvals list` 9.0 ms, `create deliverable` 21.0 ms, `draft agent run` 30.0 ms; 0 errors) — **2026-12-27 (review)**; strict re-run on the M1.3–M1.5 archive 2026-12-27 (reviewer): exit 0, 8/8 PASS (9.0, 8.0, 14.0, 14.0, 14.0, 8.0, 24.0, 32.0 ms; 0 errors); `BENCH_MODE=smoke BENCH_CONNECTIONS=8 BENCH_DURATION=2` → exit 0 (0 errors, 0 non-2xx; worst read `GET approvals list` p97.5=39.0 ms, worst mutation `POST draft agent run` p97.5=37.0 ms on shared container CPU) — **run 2026-12-27 (M1.4)** | `verified` 2026-12-27 (local host strict; smoke mode) |
+| Console code soundness | TypeScript strict compiles | `npm --prefix web run typecheck` (`tsc --noEmit`) → exit 0 — **re-run 2026-12-27 (M1.4)** | `verified` 2026-12-27 |
+| Console unit & SSR tests | 3 suites, 13 tests (`session`, `api`, `DeliverablesTab` + `ErrorState`) | `npm --prefix web test` (`tsx --test --test-concurrency=1 tests/*.test.ts`) → exit 0, 13/13 pass — **2026-12-27 (M1.4)** | `verified` 2026-12-27 |
+| Console behaviour (auth/session — M1.1) | Register, onboarding org create (CSRF), reload persistence, sign-out, `/app` → `/signin` 401 redirect, wrong-password message+code+ref, sign-in again, no token in `localStorage`/`sessionStorage`/`document.cookie` | Real headless Chromium (`playwright-cli`) against `web` (`:5173`) + `platform` (`:4100`) + Postgres (`:54329`) on local HTTP — **2026-12-26** | `verified` 2026-12-26 (auth/session; local HTTP, Chromium) |
+| Console behaviour (built spine walk — M1.2) | Register → org → Yard → AI draft (`stub`) → approve → `scoped→executing→checks_passing` → `422 evidence_required` refusal → audit `needs-work` → complete 3 stages → audit `pass` → live GitHub check (`expressjs/express`) → `verified` → Logbook (19/19 UI==API); `sy_csrf` only, empty web storage | Real headless Chromium (`HeadlessChrome/155.0.8059.12`) against `:5173` + `:4100` (`AI_PROVIDER=stub`), fresh DB `shipyards_m12`, 10 screenshots — **2026-12-26** | `verified` 2026-12-26 (spine walk on stub AI; local HTTP, Chromium) |
+| Console behaviour (M1.3 live Gemini + UI checks) | `errorMeta` toast (`version_conflict · ref 691e3467` on stale-tab `Verify deliverable`), 1-indexed labels (`#01` / `Deliverable 01`), updated `EvidenceTab` copy, keyboard-only pass, `390×844` mobile drawer, end-of-walk reload persistence, Logbook `21/21` UI==API | Real headless Chromium (`HeadlessChrome/155.0.8059.12`) against `:5173` + `:4100` (`AI_PROVIDER=gemini`), fresh DB `shipyards_m13`, 13 screenshots in `docs/evidence/m1-3/` — **2026-12-27** | `verified` 2026-12-27 (local HTTP, Chromium) |
+| Console behaviour (M1.4 Part A fixes) | `409` toast shows server message (`The deliverable was modified by someone else. Reload and retry.`) + `version_conflict · ref 9d961257` and reloads to `v4`; focus stays inside `#deliverable-detail` on `Enter` transitions; `390×844` mobile drawer closes on active Yard link click (`drawerStillOpen: 0`) | Real headless Chromium `155.0.8059.12` against `:5173` + `:4100` (`AI_PROVIDER=stub`), fresh DB `shipyards_m14`, 4 screenshots in `docs/evidence/m1-4/` — **2026-12-27** | `verified` 2026-12-27 (local HTTP, Chromium) |
+| Console behaviour (remaining screens) | Members, org-wide Approvals, contract edit, rejection, role-refusal UI paths, Logbook pagination, screen-reader pass | Not walked interactively yet; visual states captured in `docs/evidence/m1-5/` (`26`–`35`: Members, org-wide Approvals, contract edit, rejection, 403 refusal, 404, network error) | `built · unverified` |
+| Design checkpoint gallery (M1.5) | 34 ordered screenshots of every console screen/state (desktop 1440×900 + mobile 390×844) against the real stack, with `INDEX.md` and deviations list | `docs/evidence/m1-5/`, `reports/m1-5-design-checkpoint.md`; independent gallery review 2026-12-27; owner accepted OD-73 on 2026-12-27 (polish list carried to M2) | `verified` 2026-12-27 (visual review pack) |
+| Real AI provider | Live Gemini `draft-deliverable` and `audit-deliverable` calls with `GEMINI_API_KEY` | M1.3 (`gemini · gemini-3.1-flash-lite`): draft `5673b9b5` (`succeeded`, 154/239 tok), audit `02993a04` (`needs-work`, 330/106 tok), audit `f03208b2` (`pass`, 330/38 tok) — **2026-12-27** | `verified` 2026-12-27 (`gemini-3.1-flash-lite`) |
+| Real GitHub with token | Token raises limits / reaches private repo | **BLOCKED — `GITHUB_TOKEN` absent** (`tokenConfigured: false`); public repo `expressjs/express` verified live without token in M1.2 & M1.3 | `built · unverified` |
+| Docs tree consistency | Cross-references resolve, section refs exist, status tags follow vocabulary | `node scripts/check-docs.mjs` → exit 0 (22 files, 720 doc refs, 408 section refs, 190 status tags); failing-gate demos verified exit 1 — **2026-12-27 (M1.4)**; re-run on the M1.3–M1.5 archive 2026-12-27 (reviewer) → exit 0 (22 files, 733 doc refs, 408 section refs, 195 status tags) | `verified` 2026-12-27 |
+| CI workflow (`.github/workflows/ci.yml`) | Runs docs check, typechecks, `web` tests, `platform` migrate + tests, `bench` smoke on push/PR | Local replica of every step exit 0; remote GitHub Actions run not verified (no push access) | `built · unverified` (remote run pending push) |
 | Hosting layer (10) | — | nothing built to prove | `planned` |
 | Security posture | Only what `docs/14` §7 describes; no penetration test, no scanning | — | local-development posture |
 
@@ -89,11 +95,11 @@ Honest state as of 2026-12-26:
 - **Concurrency:** `--test-concurrency=1` — suites share one test database.
 - **Commands:** `npm test`; `npm run db:start` / `db:stop` / `db:status`; `npm run db:migrate`; `npm run typecheck`; `npm run bench` (`BENCH_DATABASE_URL` default `…/shipyards_bench`).
 
-**Benchmark** (`platform/scripts/bench.ts`): spawns the real server as a child process on a free port (`AI_PROVIDER=stub`, `GEMINI_API_KEY=''`, `LOG_REQUESTS=false`), seeds data through the API, runs `autocannon` for 4 s at 16 connections on eight endpoints, compares p97.5 to targets (reads 20 ms, mutations 50 ms) and exits non-zero on a miss. Baseline numbers: `docs/13-backend-api.md` §13.
+**Benchmark** (`platform/scripts/bench.ts`): spawns the real server as a child process on a free port (`AI_PROVIDER=stub`, `GEMINI_API_KEY=''`, `LOG_REQUESTS=false`), seeds data through the API, runs `autocannon` (default 4 s, 16 connections) on eight endpoints. In default `strict` mode (host runs), compares p97.5 to targets (reads 20 ms, mutations 50 ms) and exits non-zero on a miss. In `BENCH_MODE=smoke` (CI shared runners), fails only on `non2xx > 0` or errors while printing latencies against the host target. Baseline numbers: `docs/13-backend-api.md` §13.
 
-**Console:** typecheck only (`web/package.json` `typecheck`). No test runner configured; no lint config; `web/vite.config.ts` runs a dev server on 5173 with `/api` proxied to `SHIPYARDS_API_URL ?? http://127.0.0.1:4100`.
+**Console:** `web/package.json` runs `typecheck` (`tsc --noEmit`) and `test` (`tsx --test --test-concurrency=1 tests/*.test.ts`, zero extra deps using `node:test` + `react-dom/server` `renderToStaticMarkup` for `web/tests/{session,api,deliverables-tab}.test.ts`). No lint config yet (OD-120); `web/vite.config.ts` runs a dev server on 5173 with `/api` proxied to `SHIPYARDS_API_URL ?? http://127.0.0.1:4100`.
 
-**Docs check:** the Batch review runs a script from `/Users/apple/ShipYards` that resolves every referenced doc path and every `§n` section reference against the headings actually present; unresolved references are listed explicitly.
+**Docs check:** `scripts/check-docs.mjs` (zero-dependency Node script, run by CI) checks every `docs/...md` (and prefixed `platform/docs/...md`) path exists, every `§N`/`§N.M` section reference resolves to a heading, and every backticked status tag uses only `built · verified`, `built · unverified`, or `planned`.
 
 ## 6. What exists today — truth records, stale-record fixes and known discrepancies
 
@@ -110,11 +116,11 @@ Known discrepancies still standing (not fixed here because `platform/` is untouc
 
 ## 7. What does not exist today
 
-- **No CI.** Nothing runs typecheck, tests, bench or docs checks automatically on a change; every run is manual.
+- **Remote CI run not yet executed.** `.github/workflows/ci.yml` is delivered and every step passed locally, but has not run on GitHub Actions (no push access).
 - **No coverage measurement** and no coverage target.
-- **No console tests of any kind** — no unit, component, accessibility or browser/E2E tests. The `test` script points at a missing `web/tests` directory.
-- **No lint/format configuration** (ESLint/Prettier) for `web/` or `platform/`.
-- **No live provider smoke tests** recorded for Gemini (with a key) or GitHub (with a token).
+- **No automated interactive component/E2E test suite in `web/tests`** — current `web/tests/` covers `session`, `api`, and SSR `renderToStaticMarkup` states; interactive browser flows run via headless Chromium (`playwright-cli`).
+- **No lint/format configuration** (ESLint/Prettier) for `web/` or `platform/` (deferred by OD-120).
+- **No live provider smoke test with `GITHUB_TOKEN`** (live Gemini verified in M1.3; private-repo GitHub check blocked by absent token).
 - **No load test beyond the 4-second bench** — no soak, spike or degradation test; no multi-instance test.
 - **No backup/restore drill, no migration concurrency test, no disaster-recovery exercise.**
 - **No security tooling:** dependency audit (`npm audit`), static analysis, secret scanning, penetration test, vulnerability disclosure path.
@@ -220,10 +226,10 @@ For the owner: <judgment calls needed, open decisions reached — or "none">
 
 The register is `docs/17-decisions.md`. None may be assumed by a builder:
 
-- **CI platform and gates** — what runs on every change (typecheck, tests, bench, docs link check, lint, dependency audit) and which failures block.
+- **CI platform and gates** — **Decided 2026-12-27 (OD-118, builder default):** GitHub Actions (`.github/workflows/ci.yml`), docs check + typechecks + web tests + platform migrate/tests + `BENCH_MODE=smoke` (host strict latency baseline preserved).
 - **Coverage expectation** — none today; whether a target is set and measured.
-- **Console test tooling** — unit/component (e.g. Vitest + Testing Library) and browser/E2E (the project's local tooling already includes Playwright, per `docs/12-frontend.md` §13); where the first tests live.
-- **Lint and format** — ESLint/Prettier or none; enforced in CI.
+- **Console test tooling** — **Decided 2026-12-27 (OD-85, builder default):** `node:test` + `tsx` + `react-dom/server` in `web/tests/*.test.ts`, paired with headless Chromium (`playwright-cli`).
+- **Lint and format** — **Decided 2026-12-27 (OD-120, builder default):** none yet — deferred; strict `tsc --noEmit` + tests are the floor.
 - **Performance budgets for the console** — first render and interaction numbers per route; the tool that measures them.
 - **Security tooling** — dependency scanning, SAST, secret scanning, penetration test timing (`docs/14-data-security.md` §14).
 - **Live smoke discipline** — who owns the `GEMINI_API_KEY` / `GITHUB_TOKEN` checkpoint, how often, against which resource, where recorded.
@@ -231,7 +237,7 @@ The register is `docs/17-decisions.md`. None may be assumed by a builder:
 - **Evidence archive** — where reports, screenshots, bench output and smoke records are stored beyond the build log.
 - **Flaky-test policy** — retry rules, quarantine, maximum tolerated flake rate.
 - **Review model** — who performs independent review for human vs AI builders; when a fresh agent reviewer is required.
-- **Automated docs checks** — a committed script for reference/section resolution and status-tag sanity.
+- **Automated docs checks** — **Decided 2026-12-27 (OD-108, builder default):** committed zero-dependency `scripts/check-docs.mjs` run by CI.
 - **Coverage of the error catalogue** — whether every error code in `docs/13` §5 gets a dedicated test.
 - **Migration concurrency testing** — how the advisory lock is exercised.
 - **Owner acceptance log** — where accept/redirect/reject outcomes are recorded (likely `docs/18-build-log.md`).

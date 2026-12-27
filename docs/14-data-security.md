@@ -260,7 +260,7 @@ The register is `docs/17-decisions.md`. None may be assumed by a builder; items 
 | Prompts and outputs stored for traceability | Customer content persists indefinitely and may contain sensitive detail | Retention decision; AI data-handling decision |
 | Data leaves to Gemini and GitHub | Founder's product idea sent to a third-party model provider | Declared in §7; subprocessor disclosure and opt-out are open decisions |
 | Idempotency rows never expire | Stored response bodies accumulate; an old key replays stale data | Open decision; cleanup design |
-| Token in `localStorage` | XSS on the console becomes session theft | Cookie transport decision; CSP; Vite proxy in dev |
+| Token readable by page scripts | XSS on the console becomes session theft | D16 (built, M1.1): `HttpOnly` `sy_session` cookie + HMAC-derived `sy_csrf` header, no token in browser storage; CSP and production TLS still open |
 | No backups or TLS | Loss of the database or interception in transit | Marked blockers before production data |
 | Provider hangs | No timeout on the Gemini call; a request and its `running` run stay open | Open decision: timeout/abort + reconciliation of stuck runs |
 | Single embedded database for dev | Production defaults (`shipyards:shipyards`) could be carried into a deployment | `.env.example` states the local default; deployment decision must require real credentials |

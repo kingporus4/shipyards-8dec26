@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   ArrowRight,
   Check,
@@ -10,7 +10,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { api, toApiError, type UpdateDeliverableInput } from '../../lib/api.ts';
-import { STATUS_HINT, STATUS_LABEL, asAiAudit, errorTitle, gateStateFor } from '../../lib/describe.ts';
+import { STATUS_HINT, STATUS_LABEL, asAiAudit, errorMeta, errorTitle, gateStateFor } from '../../lib/describe.ts';
 import { formatDate, formatDateTime, relativeTime } from '../../lib/format.ts';
 import {
   DELIVERABLE_STATUSES,
@@ -55,6 +55,12 @@ export function DeliverableDetail({
   const [busy, setBusy] = useState<string | null>(null);
   const [editing, setEditing] = useState(false);
   const [stageError, setStageError] = useState<string | null>(null);
+  const primaryActionRef = useRef<HTMLButtonElement | null>(null);
+  const auditActionRef = useRef<HTMLButtonElement | null>(null);
+  const verifyActionRef = useRef<HTMLButtonElement | null>(null);
+  const gateHeadingRef = useRef<HTMLParagraphElement | null>(null);
+  const verifiedBannerRef = useRef<HTMLDivElement | null>(null);
+  const pendingFocusRef = useRef<DeliverableStatus | null>(null);
 
   const next = NEXT_STATUS[d.status];
   const gate = gateStateFor(d, evidence);
@@ -65,11 +71,30 @@ export function DeliverableDetail({
     .sort((a, b) => Date.parse(b.observedAt) - Date.parse(a.observedAt));
   const stagesDone = d.stages.filter((s) => s.completed).length;
 
+  useEffect(() => {
+    if (pendingFocusRef.current !== d.status || busy !== null) return;
+    pendingFocusRef.current = null;
+    const target =
+      next === null
+        ? verifiedBannerRef.current
+        : next === 'verified'
+          ? gate.satisfied && canBuild
+            ? verifyActionRef.current
+            : canAudit
+              ? auditActionRef.current
+              : gateHeadingRef.current
+          : canBuild
+            ? primaryActionRef.current
+            : null;
+    target?.focus();
+  }, [d.status, busy, next, gate.satisfied, canBuild, canAudit]);
+
   async function advance(to: DeliverableStatus) {
     if (busy) return;
     setBusy('status');
     try {
       const { deliverable: updated } = await api.changeDeliverableStatus(d.id, to, d.version);
+      pendingFocusRef.current = updated.status;
       onLocalChange(updated);
       if (to === 'verified') toast.success('Deliverable verified', 'Evidence is on record and the gate is closed.');
       else toast.success(`Moved to ${STATUS_LABEL[to]}`, STATUS_HINT[to]);
@@ -77,13 +102,13 @@ export function DeliverableDetail({
     } catch (err) {
       const e = toApiError(err);
       if (e.code === 'evidence_required') {
-        toast.error('Evidence required', 'A deliverable can only be verified with a passing audit or a manual sign-off.');
+        toast.error('Evidence required', e.message, errorMeta(e));
       } else if (e.status === 409) {
-        toast.error(errorTitle(e), 'The deliverable changed since you loaded it. Showing the latest version.');
+        toast.error(errorTitle(e), e.message, errorMeta(e));
       } else if (e.code === 'invalid_transition') {
-        toast.error('That move is not allowed', e.message);
+        toast.error('That move is not allowed', e.message, errorMeta(e));
       } else {
-        toast.error(errorTitle(e), e.message);
+        toast.error(errorTitle(e), e.message, errorMeta(e));
       }
       onChanged();
     } finally {
@@ -115,7 +140,7 @@ export function DeliverableDetail({
       onChanged();
     } catch (err) {
       const e = toApiError(err);
-      toast.error(errorTitle(e), e.message);
+      toast.error(errorTitle(e), e.message, errorMeta(e));
     } finally {
       setBusy(null);
     }
@@ -146,7 +171,7 @@ export function DeliverableDetail({
       <header className="border-b border-line px-5 pb-5 pt-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <p className="mono-label text-fg-subtle">Deliverable {String(d.position).padStart(2, '0')}</p>
+            <p className="mono-label text-fg-subtle">Deliverable {String(d.position + 1).padStart(2, '0')}</p>
             <h2 className="mt-1.5 break-words text-[18px] font-semibold leading-snug tracking-[-0.02em] text-fg">{d.title}</h2>
           </div>
           <div className="flex shrink-0 items-center gap-2">
@@ -166,7 +191,11 @@ export function DeliverableDetail({
         </div>
 
         {next === null ? (
-          <div className="mt-5 flex items-start gap-2.5 rounded-[8px] border border-ok/25 bg-ok/[0.05] px-4 py-3">
+          <div
+            ref={verifiedBannerRef}
+            tabIndex={-1}
+            className="mt-5 flex items-start gap-2.5 rounded-[8px] border border-ok/25 bg-ok/[0.05] px-4 py-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+          >
             <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" aria-hidden="true" />
             <p className="text-[12.5px] leading-relaxed text-fg">
               <span className="font-medium">Verified.</span>{' '}
@@ -188,7 +217,13 @@ export function DeliverableDetail({
               <div className="min-w-0 flex-1 basis-[260px]">
                 <div className="flex flex-wrap items-center gap-2">
                   <ShieldCheck className={cn('size-4 shrink-0', gate.satisfied ? 'text-ok' : 'text-fg-muted')} aria-hidden="true" />
-                  <p className="text-[13px] font-medium text-fg">Verification gate</p>
+                  <p
+                    ref={gateHeadingRef}
+                    tabIndex={-1}
+                    className="rounded-[4px] text-[13px] font-medium text-fg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+                  >
+                    Verification gate
+                  </p>
                   <Chip tone={gate.satisfied ? 'ok' : 'warn'}>{gate.satisfied ? 'Satisfied' : 'Waiting for evidence'}</Chip>
                 </div>
                 <p className="mt-1.5 text-[12.5px] leading-relaxed text-fg-muted">
@@ -214,6 +249,7 @@ export function DeliverableDetail({
                 <div className="flex shrink-0 flex-wrap items-center gap-2">
                   {!gate.satisfied && (
                     <Button
+                      ref={auditActionRef}
                       variant="secondary"
                       icon={<ScanSearch />}
                       loading={busy === 'audit'}
@@ -225,6 +261,7 @@ export function DeliverableDetail({
                     </Button>
                   )}
                   <Button
+                    ref={verifyActionRef}
                     variant="ok"
                     icon={<ShieldCheck />}
                     loading={busy === 'status'}
@@ -249,6 +286,7 @@ export function DeliverableDetail({
             </div>
             {canBuild ? (
               <Button
+                ref={primaryActionRef}
                 variant="primary"
                 icon={<ArrowRight />}
                 loading={busy === 'status'}

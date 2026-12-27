@@ -16,12 +16,13 @@ interface ToastItem {
   tone: ToastTone;
   title: string;
   description?: string;
+  meta?: string;
 }
 
 interface ToastApi {
-  push(tone: ToastTone, title: string, description?: string): void;
+  push(tone: ToastTone, title: string, description?: string, meta?: string): void;
   success(title: string, description?: string): void;
-  error(title: string, description?: string): void;
+  error(title: string, description?: string, meta?: string): void;
   info(title: string, description?: string): void;
 }
 
@@ -36,9 +37,9 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const push = useCallback(
-    (tone: ToastTone, title: string, description?: string) => {
+    (tone: ToastTone, title: string, description?: string, meta?: string) => {
       const id = ++seq.current;
-      setToasts((list) => [...list.slice(-3), { id, tone, title, description }]);
+      setToasts((list) => [...list.slice(-3), { id, tone, title, description, meta }]);
       window.setTimeout(() => dismiss(id), tone === 'error' ? 9000 : 5500);
     },
     [dismiss]
@@ -48,7 +49,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     () => ({
       push,
       success: (title, description) => push('success', title, description),
-      error: (title, description) => push('error', title, description),
+      error: (title, description, meta) => push('error', title, description, meta),
       info: (title, description) => push('info', title, description),
     }),
     [push]
@@ -91,6 +92,7 @@ function ToastCard({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
         {toast.description && (
           <p className="mt-0.5 break-words text-[12.5px] leading-relaxed text-fg-muted">{toast.description}</p>
         )}
+        {toast.meta && <p className="mt-1 font-mono text-[11px] text-fg-subtle">{toast.meta}</p>}
       </div>
       <button
         type="button"

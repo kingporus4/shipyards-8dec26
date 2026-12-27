@@ -11,10 +11,20 @@ const PORT = Number(process.env.PG_PORT ?? 54329);
 const USER = 'shipyards';
 const PASSWORD = 'shipyards';
 const DATABASES = ['shipyards', 'shipyards_test'];
-const PG_BIN = path.join(
-  ROOT,
-  'node_modules/@embedded-postgres/darwin-x64/native/bin'
-);
+
+function resolvePgCtl(): string {
+  const exe = process.platform === 'win32' ? 'pg_ctl.exe' : 'pg_ctl';
+  const epScope = path.join(ROOT, 'node_modules/@embedded-postgres');
+  const preferred = path.join(epScope, `${process.platform}-${process.arch}`, 'native/bin', exe);
+  if (fs.existsSync(preferred)) return preferred;
+  if (fs.existsSync(epScope)) {
+    for (const entry of fs.readdirSync(epScope)) {
+      const candidate = path.join(epScope, entry, 'native/bin', exe);
+      if (fs.existsSync(candidate)) return candidate;
+    }
+  }
+  return exe;
+}
 
 const dbUrl = (db = 'postgres') =>
   `postgres://${USER}:${PASSWORD}@127.0.0.1:${PORT}/${db}`;
@@ -84,7 +94,7 @@ function stop(): void {
     return;
   }
   const result = spawnSync(
-    path.join(PG_BIN, 'pg_ctl'),
+    resolvePgCtl(),
     ['stop', '-D', DATA_DIR, '-m', 'fast'],
     { encoding: 'utf8' }
   );

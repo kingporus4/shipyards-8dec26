@@ -129,7 +129,7 @@ function DeliverableRow({
     >
       <div className="flex items-center justify-between gap-2">
         <span className="font-mono text-[10.5px] uppercase tracking-[0.1em] text-fg-subtle">
-          #{String(d.position).padStart(2, '0')} · v{d.version}
+          #{String(d.position + 1).padStart(2, '0')} · v{d.version}
         </span>
         <StatusBadge status={d.status} label={STATUS_LABEL[d.status]} />
       </div>

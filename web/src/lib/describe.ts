@@ -84,6 +84,10 @@ export function errorTitle(err: { status: number; code: string }): string {
   return 'Something went wrong';
 }
 
+export function errorMeta(err: { code: string; requestId?: string | null }): string {
+  return `${err.code}${err.requestId ? ` · ref ${err.requestId.slice(0, 8)}` : ''}`;
+}
+
 // ---------------------------------------------------------------------------
 // Evidence
 // ---------------------------------------------------------------------------

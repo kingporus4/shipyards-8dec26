@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { AlertTriangle, CheckCircle2, FileCheck2, GitBranch } from 'lucide-react';
 import { api, toApiError, type ApiError } from '../../lib/api.ts';
-import { errorTitle } from '../../lib/describe.ts';
+import { errorMeta, errorTitle } from '../../lib/describe.ts';
 import type { Deliverable, Evidence, GitHubSummary } from '../../lib/types.ts';
 import { useAuth } from '../../state/auth.tsx';
 import { useToast } from '../../state/toast.tsx';
@@ -74,7 +74,7 @@ export function EvidenceTab({ yardId, evidence, loading, error, onRetry, canBuil
       if (e2.code === 'invalid_repo') {
         setRepoError('That does not look like a GitHub repository. Use owner/repo or a github.com URL.');
       } else {
-        toast.error(errorTitle(e2), e2.message);
+        toast.error(errorTitle(e2), e2.message, errorMeta(e2));
       }
     } finally {
       setChecking(false);
@@ -86,8 +86,8 @@ export function EvidenceTab({ yardId, evidence, loading, error, onRetry, canBuil
       <section aria-label="Check a GitHub repository" className="rounded-[10px] border border-line bg-surface p-4 surface-sheen sm:p-5">
         <SectionHeading className="mb-1.5">Check a GitHub repository</SectionHeading>
         <p className="mb-3.5 max-w-2xl text-[12.5px] leading-relaxed text-fg-muted">
-          Records a live snapshot of a public repository — default branch, stars, open issues and latest commit — as evidence in this
-          yard.
+          Records a live snapshot of a public repository — or a private one when the server token has access — including default branch,
+          stars, open issues and latest commit, as evidence in this yard.
         </p>
         <form onSubmit={onSubmit} noValidate>
           <div className="flex flex-col gap-2 sm:flex-row sm:items-end">

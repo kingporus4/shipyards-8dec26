@@ -1,0 +1,91 @@
+name: ShipYards CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'platform/**'
+      - 'web/**'
+      - 'docs/**'
+      - 'scripts/check-docs.mjs'
+      - '.github/workflows/ci.yml'
+  pull_request:
+    paths:
+      - 'platform/**'
+      - 'web/**'
+      - 'docs/**'
+      - 'scripts/check-docs.mjs'
+      - '.github/workflows/ci.yml'
+  workflow_dispatch:
+
+jobs:
+  verify:
+    name: Platform, Console, Docs & Bench Smoke
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: shipyards
+          POSTGRES_PASSWORD: shipyards
+          POSTGRES_DB: shipyards_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U shipyards -d shipyards_test"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      AI_PROVIDER: stub
+      TEST_DATABASE_URL: postgres://shipyards:shipyards@127.0.0.1:5432/shipyards_test
+      BENCH_DATABASE_URL: postgres://shipyards:shipyards@127.0.0.1:5432/shipyards_bench
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: |
+            platform/package-lock.json
+            web/package-lock.json
+
+      - name: Install platform dependencies
+        run: npm --prefix platform ci
+
+      - name: Install web dependencies
+        run: npm --prefix web ci
+
+      - name: Check docs references and status tags
+        run: node scripts/check-docs.mjs
+
+      - name: Typecheck platform
+        run: npm --prefix platform run typecheck
+
+      - name: Typecheck web
+        run: npm --prefix web run typecheck
+
+      - name: Run web tests
+        run: npm --prefix web test
+
+      - name: Migrate test database
+        env:
+          DATABASE_URL: ${{ env.TEST_DATABASE_URL }}
+        run: npm --prefix platform run db:migrate
+
+      - name: Run platform tests
+        run: npm --prefix platform test
+
+      - name: Run bench correctness smoke
+        env:
+          BENCH_MODE: smoke
+          BENCH_CONNECTIONS: '8'
+          BENCH_DURATION: '2'
+        run: npm --prefix platform run bench

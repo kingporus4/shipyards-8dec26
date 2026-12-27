@@ -13,6 +13,8 @@ const BENCH_DB_URL =
   process.env.BENCH_DATABASE_URL ?? 'postgres://shipyards:shipyards@127.0.0.1:54329/shipyards_bench';
 const CONNECTIONS = Number(process.env.BENCH_CONNECTIONS ?? 16);
 const DURATION_SEC = Number(process.env.BENCH_DURATION ?? 4);
+const BENCH_MODE: 'strict' | 'smoke' =
+  (process.env.BENCH_MODE ?? 'strict').toLowerCase() === 'smoke' ? 'smoke' : 'strict';
 
 // autocannon reports p97.5 rather than p95; p97.5 is a strictly harder gate,
 // so passing it proves the p95 target holds.
@@ -216,7 +218,7 @@ async function main(): Promise<void> {
     ];
 
     console.log(
-      `ShipYards Platform bench — server in its own process, ${CONNECTIONS} connections, ${DURATION_SEC}s per endpoint, real Postgres, stub AI`
+      `ShipYards Platform bench (${BENCH_MODE} mode) — server in its own process, ${CONNECTIONS} connections, ${DURATION_SEC}s per endpoint, real Postgres, stub AI`
     );
     console.log(
       `${'METHOD'.padEnd(6)} ${'ENDPOINT'.padEnd(20)} ${'REQ/S'.padStart(7)} ${'P50'.padStart(8)} ${'P97.5'.padStart(8)} ${'P99'.padStart(8)} ${'ERR'.padStart(4)}  GATE`
@@ -255,14 +257,22 @@ async function main(): Promise<void> {
       const target = b.kind === 'get' ? GET_P975_TARGET_MS : MUTATION_P975_TARGET_MS;
       const p975 = res.latency.p97_5;
       const errs = res.errors + res.timeouts + res.resets;
-      const ok = res.non2xx === 0 && errs === 0 && p975 <= target;
+      const ok =
+        BENCH_MODE === 'smoke'
+          ? res.non2xx === 0 && errs === 0
+          : res.non2xx === 0 && errs === 0 && p975 <= target;
       if (!ok) {
+        const latencyNote = BENCH_MODE === 'smoke' ? `host target ≤${target}ms` : `target ≤${target}ms`;
         failures.push(
-          `${b.method} ${b.name}: p97.5=${p975}ms (target ≤${target}ms), non2xx=${res.non2xx}, errors=${res.errors}, timeouts=${res.timeouts}, resets=${res.resets}`
+          `${b.method} ${b.name}: p97.5=${p975}ms (${latencyNote}), non2xx=${res.non2xx}, errors=${res.errors}, timeouts=${res.timeouts}, resets=${res.resets}`
         );
       }
+      const gateLabel =
+        BENCH_MODE === 'smoke'
+          ? `${ok ? 'PASS' : 'FAIL'} (smoke; host target ≤${target}ms)`
+          : `${ok ? 'PASS' : 'FAIL'} (≤${target}ms p97.5)`;
       console.log(
-        `${b.method.padEnd(6)} ${b.name.padEnd(20)} ${res.requests.average.toFixed(0).padStart(7)} ${`${res.latency.p50.toFixed(1)}ms`.padStart(8)} ${`${p975.toFixed(1)}ms`.padStart(8)} ${`${res.latency.p99.toFixed(1)}ms`.padStart(8)} ${String(res.non2xx + errs).padStart(4)}  ${ok ? 'PASS' : 'FAIL'} (≤${target}ms p97.5)`
+        `${b.method.padEnd(6)} ${b.name.padEnd(20)} ${res.requests.average.toFixed(0).padStart(7)} ${`${res.latency.p50.toFixed(1)}ms`.padStart(8)} ${`${p975.toFixed(1)}ms`.padStart(8)} ${`${res.latency.p99.toFixed(1)}ms`.padStart(8)} ${String(res.non2xx + errs).padStart(4)}  ${gateLabel}`
       );
     }
 
@@ -270,6 +280,8 @@ async function main(): Promise<void> {
       console.error('\nBENCH FAIL');
       for (const f of failures) console.error(`  - ${f}`);
       process.exitCode = 1;
+    } else if (BENCH_MODE === 'smoke') {
+      console.log('\nBENCH PASS (smoke mode) — zero errors and zero non-2xx responses; latency targets are enforced on host runs.');
     } else {
       console.log('\nBENCH PASS — every endpoint is inside its latency target with zero errors and zero non-2xx responses.');
     }

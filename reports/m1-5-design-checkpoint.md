@@ -1,0 +1,27 @@
+# Report — M1.5 First Design Checkpoint (Visual Review Pack)
+
+- **Slice:** M1.5 — First design checkpoint: complete ordered screenshot gallery of the ShipYards console for owner visual review (`OD-73`) against `docs/11-design-system.md` (§3–§8, §12–§13), `docs/12-frontend.md`, and `docs/16-roadmap.md` row M1.5.
+- **Built:** no code changes in `platform/` or `web/`. Artifacts produced:
+  - `docs/evidence/m1-5/` — 34 ordered PNG screenshots (`01`–`24`, `26`–`35`; 3.0 MB total).
+  - `docs/evidence/m1-5/INDEX.md` — full table (`file`, `screen/state`, `viewport`, `what it shows`), `Not captured`, and `Deviations from docs/11`.
+- **Verified:**
+  - Real local stack executed against fresh embedded PostgreSQL 17 (`shipyards_m15`, `0001_init.sql`), `platform` on `:4100` (`AI_PROVIDER=stub`, no `GEMINI_API_KEY`, no `GITHUB_TOKEN`), `web` on `:5173`, headless Chromium.
+  - All 34 states reached through the real UI with no mocked data, including a real public GitHub check (`expressjs/express`), real `409` stale-tab conflict, real `403` downgraded-member refusal, real `404` unknown yard & route, and real `:4100`-stopped sign-in screen.
+  - Temporary ShipYards processes (`:4100`, `:5173`, `:54329`) stopped cleanly afterward and scratch logs removed.
+  - Visual inspection completed directly on captured PNGs (`02`, `03`, `04`, `06`, `08`, `09`, `11`, `13`, `15`, `16`, `18`, `19`, `20`, `21`, `22`, `23`, `24`, `26`, `27`, `28`, `29`, `30`, `31`, `34`, `35`).
+  - Docs check: `node scripts/check-docs.mjs` → run after doc updates (target exit `0`).
+- **Not captured:**
+  - Logbook pagination (`Load older entries`, reserved slot `25`): `LogbookTab` uses `PAGE_SIZE = 50`, and the realistic single-walk Yard produced `24` events.
+  - Authenticated `/app` network-error `ErrorState` card (`Can't reach the platform`): `:4100`-down state was captured on `/signin` (`31-error-network-unreachable.png`) rather than inside an authenticated page.
+  - Note: `07-overview-mobile-drawer-closed.png` and `33-mobile-overview.png` show the same `390×844` populated overview state with the mobile drawer closed.
+- **Deviations vs `docs/11`:** Summarised here; full list with file references in `docs/evidence/m1-5/INDEX.md`:
+  - **Tokens:** hardcoded hex/HSL colors in `AppShell.tsx` (`bg-[#0a0a0e]`), `Button.tsx` (`ok` variant `#03130c` / `hsl(158 64% 50%)`), `DeliverableDetail.tsx` (`#03130c`), and `styles.css` (`#fff` / `#000`); Google Fonts loaded externally (`OD-74`); WCAG contrast not yet measured.
+  - **Visual / layout:** mobile Yard tab bar clips `Logbook` to `L` at `390px` (`34-`); unknown-route `404` renders dim (`30-`); disabled `Verify deliverable` button appears muddy (`15-`, `16-`); `Verified` stepper node still renders `4` (`18-`, `19-`, `35-`); `Edit contract` remains visible on a closed `Verified` deliverable (`19-`, `35-`); sticky sidebar renders mid-page in tall full-page captures (`19-`, `24-`); 3-col contract labels wrap unevenly in `New deliverable` modal (`11-`).
+  - **Copy & states:** `"live"` phrasing used for GitHub snapshots across `22-`, `23-`, `24-` (vs `docs/11` §8); `"npm run dev" in platform/` leaked in unreachable sign-in copy (`31-`); `ErrorState` (`29-`) omits `·` separator used by toasts/auth (`03-`, `18-`, `28-`); green `Checks passing` sits directly above amber `WAITING FOR EVIDENCE` / `NEEDS WORK` (`15-`, `16-`); stale `BUILDER` chip remains shown during `403` refusal (`28-`); `APPLIED` badge vs `Approved by` footer (`21-`); `Overview` nav vs `Yards` `<h1>` (`06-`).
+  - **Clean check:** zero internal codenames (`Helm`, `Keel`, `Foundry`, `Slipway`, `Sonar`) appear in rendered UI copy.
+- **Owner decision:** pending (`OD-73` remains open — awaiting owner review of `docs/evidence/m1-5/` to accept or redirect the dark obsidian identity and prioritize any fixes).
+- **Recorded:**
+  - `docs/evidence/m1-5/INDEX.md` (created)
+  - `reports/m1-5-design-checkpoint.md` (this report)
+  - `docs/18-build-log.md` (`m1.5-design-checkpoint` prepended; orientation count bumped 13 → 14)
+  - `docs/17-decisions.md` (`OD-73` updated to note gallery awaits owner review; no other decision touched)

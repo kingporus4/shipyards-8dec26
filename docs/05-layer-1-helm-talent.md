@@ -217,4 +217,4 @@ The register is `docs/17-decisions.md`. None of these may be assumed by a builde
 | Accounts have no audit trail | Sign-ins/outs are not in the Logbook | Acknowledged; account-level audit is an open decision |
 | Evidence vs openness (talent) | Requiring formal proof shuts out capable builders; accepting everything admits fraud | Labelled provenance (verified vs self-reported); AI use never penalised; correction path required (INV-HELM-9, INV-HELM-12) |
 | In-memory rate limits | Auth throttling is per process | Documented single-instance limit (`docs/04-system.md` §6); shared store needed before replicas |
-| Token theft | A bearer token is usable until expiry or logout | Opaque + hashed + revocable; HTTPS required in deployment; browser cookie transport is an open decision (D4 note) |
+| Token theft | A bearer token is usable until expiry or logout | Opaque + hashed + revocable; HTTPS required in deployment; browser cookie transport is `HttpOnly` + CSRF (D16, built on local HTTP in M1.1) |

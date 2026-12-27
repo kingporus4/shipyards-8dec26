@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BookOpen, RefreshCw } from 'lucide-react';
 import { api, toApiError, type ApiError } from '../../lib/api.ts';
-import { describeEvent, type Tone } from '../../lib/describe.ts';
+import { describeEvent, errorMeta, type Tone } from '../../lib/describe.ts';
 import { formatDate, formatDateTime, formatTime } from '../../lib/format.ts';
 import type { LogbookEvent, Member } from '../../lib/types.ts';
 import { useAuth } from '../../state/auth.tsx';
@@ -73,7 +73,8 @@ export function LogbookTab({ yardId, members }: { yardId: string; members: Membe
       });
       setNextBefore(page.nextBefore);
     } catch (err) {
-      toast.error('Couldn’t load older entries', toApiError(err).message);
+      const e = toApiError(err);
+      toast.error('Couldn’t load older entries', e.message, errorMeta(e));
     } finally {
       setLoadingMore(false);
     }
