@@ -29,22 +29,21 @@ function normalizeTab(value: string | null): YardTab {
 }
 
 export function YardPage({ yardId }: { yardId: string }) {
-  const { session, activeOrg } = useAuth();
+  const { activeOrg } = useAuth();
   const { bump } = useRevision();
   const { navigate } = useRouter();
   const rawTab = useQueryParam('tab');
   const tab = normalizeTab(rawTab);
 
-  const token = session?.token ?? '';
   const orgId = activeOrg?.id ?? '';
   const role: OrgRole = activeOrg?.role ?? 'reviewer';
   const canBuild = roleAtLeast(role, 'builder');
 
-  const detail = useResource(`yard:${yardId}`, (t) => api.yardDetail(t, yardId));
-  const evidenceRes = useResource(`evidence:${yardId}`, (t) => api.listEvidence(t, yardId));
-  const approvalsRes = useResource(`approvals:${orgId}:${yardId}`, (t) => api.listApprovals(t, orgId, { yardId }));
-  const membersRes = useResource(`members:${orgId}`, (t) => api.listMembers(t, orgId));
-  const agentsRes = useResource('agents', (t) => api.listAgents(t));
+  const detail = useResource(`yard:${yardId}`, () => api.yardDetail(yardId));
+  const evidenceRes = useResource(`evidence:${yardId}`, () => api.listEvidence(yardId));
+  const approvalsRes = useResource(`approvals:${orgId}:${yardId}`, () => api.listApprovals(orgId, { yardId }));
+  const membersRes = useResource(`members:${orgId}`, () => api.listMembers(orgId));
+  const agentsRes = useResource('agents', () => api.listAgents());
   const metaRes = useResource('meta', () => api.meta());
 
   const [selectedId, setSelectedId] = useState<string | null>(null);
@@ -161,7 +160,6 @@ export function YardPage({ yardId }: { yardId: string }) {
               canBuild={canBuild}
               agents={agents}
               aiAvailable={aiAvailable}
-              token={token}
               selectedId={selectedId}
               onSelect={setSelectedId}
               onLocalChange={patchDeliverable}
@@ -177,7 +175,6 @@ export function YardPage({ yardId }: { yardId: string }) {
               error={approvalsRes.error}
               onRetry={approvalsRes.reload}
               role={role}
-              token={token}
               members={members}
               onDecided={refresh}
             />
@@ -190,7 +187,6 @@ export function YardPage({ yardId }: { yardId: string }) {
               error={evidenceRes.error}
               onRetry={evidenceRes.reload}
               canBuild={canBuild}
-              token={token}
               deliverables={deliverables}
               onChanged={refresh}
             />

@@ -52,7 +52,7 @@ export function NewYardDialog({ open, onClose, orgId, onCreated }: Props) {
       const body: { name: string; slug?: string; productBrief?: string } = { name: cleanName };
       if (effectiveSlug) body.slug = effectiveSlug;
       if (brief.trim()) body.productBrief = brief.trim();
-      const { yard } = await api.createYard(session.token, orgId, body);
+      const { yard } = await api.createYard(orgId, body);
       onCreated(yard);
     } catch (err) {
       if (err instanceof ApiError && err.code === 'slug_taken') {

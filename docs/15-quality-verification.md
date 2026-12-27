@@ -61,16 +61,17 @@ Honest state as of 2026-12-26:
 
 | Area | Claim | Evidence | Status |
 |---|---|---|---|
-| Backend code soundness | TypeScript strict compiles | `cd platform && ./node_modules/.bin/tsc --noEmit` (tsc 7.1.2) → exit 0, no output — **run 2026-12-26** | `verified` 2026-12-26 |
-| Backend behaviour | 5 suites, 27 tests pass against a real PostgreSQL database | `cd platform && npm test` → `tsx --test --test-concurrency=1 tests/*.test.ts`; **last full run earlier in the project (verified); not re-run during Batch 4** | `verified` (earlier run) |
-| Auth, org, members RBAC | 4 tests | `tests/helm.test.ts` | `verified` |
-| Yards, deliverables, lifecycle, concurrency | 5 tests | `tests/keel.test.ts` | `verified` |
-| Agents, runs, approvals, AI not configured, run rate limit | 8 tests | `tests/foundry.test.ts` | `verified` |
-| GitHub check + evidence | 6 tests | `tests/evidence.test.ts` | `verified` |
-| End-to-end spine + idempotency + append-only Logbook + health/meta | 4 tests | `tests/spine.test.ts` | `verified` |
-| Backend performance baseline | 8 endpoints measured, all targets met | `cd platform && npm run bench` (16 connections, 4 s each, stub AI; exits non-zero on a miss); numbers in `docs/13-backend-api.md` §13 — **run 2026-12-26** | `verified` 2026-12-26 (single process, local DB) |
-| Console code soundness | TypeScript strict compiles | `cd web && ./node_modules/.bin/tsc --noEmit` → exit 0 — **run 2026-12-26** | `verified` 2026-12-26 |
-| Console behaviour | Screens work in a browser | **never run**; `web/tests` does not exist; `npm test` script points at the missing directory | `built · unverified` |
+| Backend code soundness | TypeScript strict compiles | `npm --prefix platform run typecheck` (`tsc --noEmit`, tsc 7.1.2) → exit 0, no output — **re-run 2026-12-26 (M1.1)** | `verified` 2026-12-26 |
+| Backend behaviour | 5 suites, 28 tests pass against a real PostgreSQL database | `npm --prefix platform test` → `tsx --test --test-concurrency=1 tests/*.test.ts` (28/28 pass, 0 fail, 14.8 s) — **re-run 2026-12-26 (M1.1)** | `verified` 2026-12-26 |
+| Auth, org, members RBAC + D16 cookie/CSRF | 5 tests | `tests/helm.test.ts` (includes `cookie auth (D16)`) | `verified` 2026-12-26 |
+| Yards, deliverables, lifecycle, concurrency | 5 tests | `tests/keel.test.ts` | `verified` 2026-12-26 |
+| Agents, runs, approvals, AI not configured, run rate limit | 8 tests | `tests/foundry.test.ts` | `verified` 2026-12-26 |
+| GitHub check + evidence | 6 tests | `tests/evidence.test.ts` | `verified` 2026-12-26 |
+| End-to-end spine + idempotency + append-only Logbook + health/meta | 4 tests | `tests/spine.test.ts` | `verified` 2026-12-26 |
+| Backend performance baseline | 8 endpoints measured; earlier local baseline passed, M1.1 container re-run missed latency targets with 0 errors | `npm --prefix platform run bench` (16 conns, 4 s each, stub AI) → exit 1 on container CPU (even `health` p97.5=34 ms vs ≤20 ms; `me` p97.5=25 ms; 0 non-2xx / 0 errors); exact table in `docs/13-backend-api.md` §13 — **re-run 2026-12-26 (M1.1)** | `measured · missed targets on container` |
+| Console code soundness | TypeScript strict compiles | `npm --prefix web run typecheck` (`tsc --noEmit`) → exit 0 — **re-run 2026-12-26 (M1.1)** | `verified` 2026-12-26 |
+| Console behaviour (auth/session only — M1.1) | Register, onboarding org create (CSRF), reload persistence, sign-out, `/app` → `/signin` 401 redirect, wrong-password message+code+ref, sign-in again, no token in `localStorage`/`sessionStorage`/`document.cookie` | Real headless Chromium (`playwright-cli`) against `web` (`:5173`) + `platform` (`:4100`) + Postgres (`:54329`) on local HTTP — **2026-12-26** | `verified` 2026-12-26 (auth/session only; local HTTP, Chromium) |
+| Console behaviour (other spine screens — M1.2+) | Yard, Deliverables, AI draft, Approvals, Evidence, Logbook, Members in a browser; `web/tests` automated suite | Not walked yet; `web/tests` does not exist; `npm test` script points at missing directory | `built · unverified` |
 | Real AI provider | Gemini call works with `GEMINI_API_KEY` | stub only in tests; no live smoke recorded | `built · unverified` |
 | Real GitHub with token | Token raises limits / reach private repo | fake fetch only; no live smoke recorded | `built · unverified` |
 | Docs tree consistency | Cross-references resolve, section refs exist | reference/section check script run after each batch (no unresolved references; checked at the end of Batch 5) | `verified` per batch |
@@ -105,8 +106,7 @@ Found and corrected in Batch 4 (R7):
 
 Known discrepancies still standing (not fixed here because `platform/` is untouched):
 
-- `platform/docs/ARCHITECTURE.md` §7 "userId" in logs and D7/§5 "24 h window" — code differs as above.
-- `platform/docs/ARCHITECTURE.md` D4 "Cookies for the browser session are added with the frontend wiring" — no cookie transport exists.
+- `platform/docs/ARCHITECTURE.md` §7 "userId" in logs and D7/§5 "24 h window" — code differs as above. (D4 cookie transport was updated in M1.1 on 2026-12-26.)
 
 ## 7. What does not exist today
 

@@ -4,7 +4,15 @@ import type pg from 'pg';
 import type { AppDeps } from '../deps.ts';
 import { AppError, errors } from './errors.ts';
 import { FixedWindowRateLimiter } from './rate-limit.ts';
+import {
+  CSRF_HEADER_NAME,
+  parseCookies,
+  SESSION_COOKIE_NAME,
+  verifyCsrfToken,
+} from './cookies.ts';
 import { findSession, type AuthContext } from '../modules/helm/service.ts';
+
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 export interface Ctx {
   req: Request;
@@ -21,7 +29,7 @@ export interface Ctx {
 export interface Result {
   status?: number;
   body?: unknown;
-  headers?: Record<string, string>;
+  headers?: Record<string, string | string[]>;
 }
 
 export type RouteHandler = (ctx: Ctx) => Promise<Result>;
@@ -85,14 +93,41 @@ export class Api {
       try {
         // ---- auth ---------------------------------------------------------
         let auth: AuthContext | null = null;
+        let authSource: 'bearer' | 'cookie' | null = null;
+        let cookieToken: string | null = null;
         const header = req.header('authorization');
         if (header && /^Bearer\s+/i.test(header)) {
           const token = header.replace(/^Bearer\s+/i, '').trim();
           auth = token ? await findSession(this.deps.pool, token) : null;
           if (!auth) throw errors.unauthenticated('Session is missing, expired or revoked.');
+          authSource = 'bearer';
+        } else {
+          const cookies = parseCookies(req.header('cookie'));
+          const candidate = cookies.get(SESSION_COOKIE_NAME)?.trim();
+          if (candidate) {
+            const found = await findSession(this.deps.pool, candidate);
+            if (found) {
+              auth = found;
+              authSource = 'cookie';
+              cookieToken = candidate;
+            } else if (opts.auth !== false) {
+              throw errors.unauthenticated('Session is missing, expired or revoked.');
+            }
+          }
         }
         if (opts.auth !== false && !auth) {
           throw errors.unauthenticated();
+        }
+        // ---- csrf (cookie-authenticated state-changing requests only) -----
+        if (
+          authSource === 'cookie' &&
+          cookieToken &&
+          !SAFE_METHODS.has(req.method.toUpperCase())
+        ) {
+          const csrfHeader = req.header(CSRF_HEADER_NAME);
+          if (!verifyCsrfToken(cookieToken, csrfHeader)) {
+            throw errors.csrfInvalid();
+          }
         }
 
         // ---- rate limit ---------------------------------------------------

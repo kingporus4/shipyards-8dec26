@@ -71,7 +71,7 @@ export function NewDeliverableDialog({ open, onClose, yardId, onCreated }: NewDe
     };
 
     try {
-      const { deliverable } = await api.createDeliverable(session.token, yardId, {
+      const { deliverable } = await api.createDeliverable(yardId, {
         title: cleanTitle,
         contract,
         ...(stageInputs.length > 0 ? { stages: stageInputs } : {}),

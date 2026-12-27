@@ -15,7 +15,6 @@ interface DeliverablesTabProps {
   canBuild: boolean;
   agents: Agent[];
   aiAvailable: boolean;
-  token: string;
   selectedId: string | null;
   onSelect(id: string): void;
   onLocalChange(updated: Deliverable): void;
@@ -31,7 +30,6 @@ export function DeliverablesTab({
   canBuild,
   agents,
   aiAvailable,
-  token,
   selectedId,
   onSelect,
   onLocalChange,
@@ -95,7 +93,6 @@ export function DeliverablesTab({
           canBuild={canBuild}
           agents={agents}
           aiAvailable={aiAvailable}
-          token={token}
           onLocalChange={onLocalChange}
           onChanged={onChanged}
         />

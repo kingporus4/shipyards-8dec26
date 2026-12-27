@@ -88,8 +88,8 @@ Source: `platform/docs/ARCHITECTURE.md` §2 (the code-level decision record; rea
 - Decision: The browser session is carried in an `HttpOnly`, `SameSite` cookie set by the server on register and sign-in and cleared on sign-out; state-changing requests authenticated by that cookie carry a CSRF token; the console no longer stores the session token in browser storage. The `Authorization: Bearer` header remains supported for non-browser API clients and the existing tests.
 - Why: closes the XSS exposure of a token held in `localStorage` (blocker OD-82, `docs/14-data-security.md` §14) and completes the cookie transport D4 anticipated; keeps the API usable by clients that cannot hold cookies.
 - Supersedes / relates: OD-82; extends D4 (opaque session tokens).
-- Where it applies: `platform/src/http/route.ts`, `platform/src/modules/helm/`, `web/src/lib/api.ts`, `web/src/lib/session.ts`, `web/src/state/auth.tsx`; docs `12`, `13`, `14` — implemented in roadmap slice M1.1.
-- Status: decided 2026-12-26; **not yet built**.
+- Where it applies: `platform/src/http/cookies.ts`, `platform/src/http/route.ts`, `platform/src/http/errors.ts`, `platform/src/config.ts`, `platform/src/modules/helm/routes.ts`, `web/src/lib/api.ts`, `web/src/lib/session.ts`, `web/src/state/auth.tsx`, `web/src/state/resource.ts`, `web/src/components/ui/States.tsx`, `web/src/App.tsx`, `web/src/features/auth/AuthPages.tsx`; docs `12`, `13`, `14`, `15`, `18`, `platform/docs/ARCHITECTURE.md` — implemented in roadmap slice M1.1.
+- Status: **`built · verified` on local HTTP (2026-12-26, slice M1.1)** — 28/28 platform tests + Chromium browser walk pass; production HTTPS/TLS deployment and cross-origin CORS remain unverified (OD-109, OD-101).
 
 **Entry template:**
 
@@ -232,7 +232,7 @@ Source: `platform/docs/ARCHITECTURE.md` §2 (the code-level decision record; rea
 | OD-79 | Founder overview — information architecture and density on the first real frontend slice. | Product | `docs/11-design-system.md` §13 |
 | OD-80 | Design ownership and checkpoints — owner judges taste today; whether a designer role exists later. | Product | `docs/11-design-system.md` §13 |
 | OD-81 | Copy language — English only for now; is localisation ever planned? | Product | `docs/11-design-system.md` §13; `docs/12-frontend.md` §13 |
-| OD-82 | **[blocker]** Browser session transport — bearer token in browser storage (today, in `localStorage`) vs `HttpOnly` cookie + CSRF protection (needs D4's cookie transport). **Decided 2026-12-26:** `HttpOnly` cookie + CSRF (D16); building it is slice M1.1. | Architecture | `docs/12-frontend.md` §13; `docs/13-backend-api.md` §14; `docs/14-data-security.md` §14 |
+| OD-82 | **[blocker]** Browser session transport — bearer token in browser storage (today, in `localStorage`) vs `HttpOnly` cookie + CSRF protection (needs D4's cookie transport). **Decided 2026-12-26:** `HttpOnly` cookie + CSRF (D16); **built · verified on local HTTP (M1.1, 2026-12-26)** — HTTPS/TLS deployment still open under OD-109. | Architecture | `docs/12-frontend.md` §13; `docs/13-backend-api.md` §14; `docs/14-data-security.md` §14 |
 | OD-83 | Router and data-fetching libraries — hand-rolled router and `useResource` vs a library; whether `useResource` semantics suffice for the next slices. | Engineering | `docs/12-frontend.md` §13 |
 | OD-84 | State management — context only vs a store library. | Engineering | `docs/12-frontend.md` §13 |
 | OD-85 | Console test tooling — unit/component (e.g. Vitest + Testing Library) and browser tests (e.g. Playwright); where the first tests live. | Engineering | `docs/12-frontend.md` §13; `docs/15-quality-verification.md` §12 |
@@ -306,11 +306,11 @@ Raised by `docs/16-roadmap.md`; numbered here so every gate in the roadmap point
 
 ## 19. Blockers before production customer data
 
-From `docs/14-data-security.md` §14 — the decisions that must be settled and implemented before any production customer data is stored. **OD-82 was decided on 2026-12-26 (D16) and stays on this list until it is built (slice M1.1). Three blockers remain undecided: OD-109, OD-110, OD-111.**
+From `docs/14-data-security.md` §14 — the decisions that must be settled and implemented before any production customer data is stored. **OD-82 was decided (D16) and built/verified on local HTTP on 2026-12-26 (slice M1.1); production HTTPS/TLS remains under OD-109. Three blockers remain undecided: OD-109, OD-110, OD-111.**
 
 | ID | Decision | Why it blocks |
 |---|---|---|
-| OD-82 | Browser session transport (cookie + CSRF vs bearer in browser storage) — **decided 2026-12-26: D16; not yet built** | The current token-in-`localStorage` posture is an XSS exposure and contradicts D4's unbuilt cookie note |
+| OD-82 | Browser session transport (cookie + CSRF vs bearer in browser storage) — **decided & built on local HTTP 2026-12-26 (D16 / M1.1)**; production TLS/HTTPS still gated by OD-109 | Production HTTPS enforcement (`COOKIE_SECURE`) depends on OD-109 |
 | OD-109 | Hosting and transport (TLS termination, HSTS, managed Postgres with TLS/private network) | Today the server speaks plain HTTP with development database credentials |
 | OD-110 | Backups and recovery with a proven restore drill | No backup or restore exists for the platform database |
 | OD-111 | Secret management and rotation | Secrets live in server environment variables with no rotation procedure |
@@ -321,7 +321,7 @@ Also required before real users by other docs (not marked blockers by `docs/14`,
 
 Recorded so no builder trusts a sentence over the code (R7):
 
-- **D4 (cookies)** — "Cookies for the browser session are added with the frontend wiring" is not built; no cookie transport, no CORS, no CSRF exists (`docs/13-backend-api.md` §9). Decided 2026-12-26 as D16 (OD-82); implementation is slice M1.1.
+- **D4 (cookies)** — **closed on local HTTP (2026-12-26, slice M1.1 / D16):** `sy_session` `HttpOnly` cookie + `sy_csrf` HMAC-derived CSRF token built and verified in platform tests and Chromium walk (`platform/docs/ARCHITECTURE.md` D4 updated). Production HTTPS deployment and CORS remain open (OD-109, OD-101).
 - **D7 (idempotency expiry)** — `platform/docs/ARCHITECTURE.md` §5 and earlier `docs/04-system.md` said "24 h window"; the code enforces no expiry and nothing cleans `idempotency_keys` (`docs/13-backend-api.md` §9). `docs/04-system.md` is corrected; open as OD-91.
 - **`ARCHITECTURE.md` §7 (request log fields)** — says logs include `userId`; `middleware.ts` logs only `requestId, method, path, status, ms` (`docs/13-backend-api.md` §9). `platform/docs/ARCHITECTURE.md` is left untouched for its owner; open as OD-98.
 - **D11 (provider calls)** — the gateway and recording are built; the Gemini call has no explicit timeout (`docs/14-data-security.md` §7). Open as OD-48.

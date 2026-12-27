@@ -18,13 +18,13 @@ interface ResourceState<T> {
 }
 
 /**
- * Minimal data-fetching hook: runs `loader` whenever `key` or the session token
- * changes (or `reload()` is called), ignores stale responses, and keeps the
- * previous data on screen while reloading the same key.
+ * Minimal data-fetching hook: runs `loader` whenever `key` or the signed-in
+ * user changes (or `reload()` is called), ignores stale responses, and keeps
+ * the previous data on screen while reloading the same key.
  */
-export function useResource<T>(key: string | null, loader: (token: string) => Promise<T>): Resource<T> {
+export function useResource<T>(key: string | null, loader: () => Promise<T>): Resource<T> {
   const { session } = useAuth();
-  const token = session?.token ?? null;
+  const userId = session?.user.id ?? null;
   const loaderRef = useRef(loader);
   loaderRef.current = loader;
 
@@ -32,12 +32,12 @@ export function useResource<T>(key: string | null, loader: (token: string) => Pr
   const [state, setState] = useState<ResourceState<T>>({
     key: null,
     data: null,
-    loading: Boolean(key && token),
+    loading: Boolean(key && userId),
     error: null,
   });
 
   useEffect(() => {
-    if (!key || !token) {
+    if (!key || !userId) {
       setState({ key: null, data: null, loading: false, error: null });
       return;
     }
@@ -49,7 +49,7 @@ export function useResource<T>(key: string | null, loader: (token: string) => Pr
       error: null,
     }));
     loaderRef
-      .current(token)
+      .current()
       .then((data) => {
         if (cancelled) return;
         setState({ key, data, loading: false, error: null });
@@ -61,7 +61,7 @@ export function useResource<T>(key: string | null, loader: (token: string) => Pr
     return () => {
       cancelled = true;
     };
-  }, [key, token, nonce]);
+  }, [key, userId, nonce]);
 
   const reload = useCallback(() => setNonce((n) => n + 1), []);
   const setData = useCallback((update: T | ((prev: T | null) => T | null)) => {
@@ -73,7 +73,7 @@ export function useResource<T>(key: string | null, loader: (token: string) => Pr
 
   return {
     data: state.key === key ? state.data : null,
-    loading: state.key === key ? state.loading : Boolean(key && token),
+    loading: state.key === key ? state.loading : Boolean(key && userId),
     error: state.key === key ? state.error : null,
     reload,
     setData,

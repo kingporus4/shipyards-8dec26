@@ -1,3 +1,4 @@
+import { getCsrfToken } from './session.ts';
 import type {
   AddMemberResponse,
   Agent,
@@ -67,17 +68,25 @@ export function setUnauthorizedHandler(fn: UnauthorizedHandler | null): void {
 }
 
 interface RequestOptions {
-  method?: 'GET' | 'POST' | 'PATCH';
+  method?: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
   body?: unknown;
-  token?: string | null;
   headers?: Record<string, string>;
-  /** Login/register answer 401 for bad credentials — that must not sign anyone out. */
+  /** Login/register and the boot /me probe handle 401 locally without triggering sign-out redirect. */
   skipAuthHandler?: boolean;
 }
 
+const CSRF_HEADER = 'x-csrf-token';
+const SAFE_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
+
 async function request<T>(url: string, opts: RequestOptions = {}): Promise<T> {
+  const method = opts.method ?? 'GET';
   const headers: Record<string, string> = { accept: 'application/json', ...opts.headers };
-  if (opts.token) headers.authorization = `Bearer ${opts.token}`;
+
+  if (!SAFE_METHODS.has(method)) {
+    const csrf = getCsrfToken();
+    if (csrf) headers[CSRF_HEADER] = csrf;
+  }
+
   let payload: string | undefined;
   if (opts.body !== undefined) {
     headers['content-type'] = 'application/json';
@@ -86,7 +95,12 @@ async function request<T>(url: string, opts: RequestOptions = {}): Promise<T> {
 
   let res: Response;
   try {
-    res = await fetch(url, { method: opts.method ?? 'GET', headers, body: payload });
+    res = await fetch(url, {
+      method,
+      headers,
+      body: payload,
+      credentials: 'same-origin',
+    });
   } catch {
     throw new ApiError(
       0,
@@ -160,68 +174,59 @@ export const api = {
   health: () => request<HealthResponse>('/api/health'),
   meta: () => v1<MetaResponse>('/meta'),
 
-  // Helm
+  // Helm (cookie session + X-CSRF-Token on mutations)
   register: (body: RegisterInput) =>
     v1<AuthResponse>('/auth/register', { method: 'POST', body, skipAuthHandler: true }),
   login: (body: { email: string; password: string }) =>
     v1<AuthResponse>('/auth/login', { method: 'POST', body, skipAuthHandler: true }),
-  logout: (token: string) => v1<{ ok: true }>('/auth/logout', { method: 'POST', token }),
-  me: (token: string) => v1<MeResponse>('/me', { token }),
-  createOrg: (token: string, body: { name: string; slug: string }) =>
-    v1<OrganizationResponse>('/orgs', { method: 'POST', token, body }),
-  listMembers: (token: string, orgId: string) =>
-    v1<MembersResponse>(`/orgs/${orgId}/members`, { token }),
-  addMember: (token: string, orgId: string, body: { email: string; role: OrgRole }) =>
-    v1<AddMemberResponse>(`/orgs/${orgId}/members`, { method: 'POST', token, body }),
+  logout: () => v1<{ ok: true }>('/auth/logout', { method: 'POST' }),
+  me: (opts?: { skipAuthHandler?: boolean }) => v1<MeResponse>('/me', opts),
+  createOrg: (body: { name: string; slug: string }) =>
+    v1<OrganizationResponse>('/orgs', { method: 'POST', body }),
+  listMembers: (orgId: string) => v1<MembersResponse>(`/orgs/${orgId}/members`),
+  addMember: (orgId: string, body: { email: string; role: OrgRole }) =>
+    v1<AddMemberResponse>(`/orgs/${orgId}/members`, { method: 'POST', body }),
 
   // Keel
-  listYards: (token: string, orgId: string) =>
-    v1<{ yards: YardWithMomentum[] }>(`/orgs/${orgId}/yards`, { token }),
-  createYard: (token: string, orgId: string, body: CreateYardInput) =>
-    v1<{ yard: Yard }>(`/orgs/${orgId}/yards`, { method: 'POST', token, body }),
-  yardDetail: (token: string, yardId: string) => v1<YardDetail>(`/yards/${yardId}`, { token }),
-  createDeliverable: (token: string, yardId: string, body: CreateDeliverableInput) =>
-    v1<{ deliverable: Deliverable }>(`/yards/${yardId}/deliverables`, { method: 'POST', token, body }),
-  updateDeliverable: (token: string, deliverableId: string, expectedVersion: number, patch: UpdateDeliverableInput) =>
+  listYards: (orgId: string) => v1<{ yards: YardWithMomentum[] }>(`/orgs/${orgId}/yards`),
+  createYard: (orgId: string, body: CreateYardInput) =>
+    v1<{ yard: Yard }>(`/orgs/${orgId}/yards`, { method: 'POST', body }),
+  yardDetail: (yardId: string) => v1<YardDetail>(`/yards/${yardId}`),
+  createDeliverable: (yardId: string, body: CreateDeliverableInput) =>
+    v1<{ deliverable: Deliverable }>(`/yards/${yardId}/deliverables`, { method: 'POST', body }),
+  updateDeliverable: (deliverableId: string, expectedVersion: number, patch: UpdateDeliverableInput) =>
     v1<{ deliverable: Deliverable }>(`/deliverables/${deliverableId}`, {
       method: 'PATCH',
-      token,
       body: patch,
       headers: { 'if-match': `"v${expectedVersion}"` },
     }),
-  changeDeliverableStatus: (token: string, deliverableId: string, to: string, expectedVersion?: number) =>
+  changeDeliverableStatus: (deliverableId: string, to: string, expectedVersion?: number) =>
     v1<{ deliverable: Deliverable }>(`/deliverables/${deliverableId}/status`, {
       method: 'POST',
-      token,
       body: expectedVersion ? { to, expectedVersion } : { to },
     }),
-  setStageCompleted: (token: string, stageId: string, completed: boolean) =>
-    v1<{ stage: Stage }>(`/stages/${stageId}/complete`, { method: 'POST', token, body: { completed } }),
+  setStageCompleted: (stageId: string, completed: boolean) =>
+    v1<{ stage: Stage }>(`/stages/${stageId}/complete`, { method: 'POST', body: { completed } }),
 
   // Foundry
-  listAgents: (token: string) => v1<{ agents: Agent[] }>('/agents', { token }),
-  startAgentRun: (token: string, yardId: string, body: StartRunInput) =>
-    v1<StartRunResponse>(`/yards/${yardId}/agent-runs`, { method: 'POST', token, body }),
-  listAgentRuns: (token: string, yardId: string) =>
-    v1<{ runs: AgentRun[] }>(`/yards/${yardId}/agent-runs`, { token }),
-  listApprovals: (token: string, orgId: string, filter?: { yardId?: string; status?: string }) =>
-    v1<{ approvals: Approval[] }>(`/orgs/${orgId}/approvals${query({ yardId: filter?.yardId, status: filter?.status })}`, {
-      token,
-    }),
-  decideApproval: (token: string, approvalId: string, body: { decision: 'approved' | 'rejected'; note?: string }) =>
-    v1<DecideApprovalResponse>(`/approvals/${approvalId}/decide`, { method: 'POST', token, body }),
+  listAgents: () => v1<{ agents: Agent[] }>('/agents'),
+  startAgentRun: (yardId: string, body: StartRunInput) =>
+    v1<StartRunResponse>(`/yards/${yardId}/agent-runs`, { method: 'POST', body }),
+  listAgentRuns: (yardId: string) => v1<{ runs: AgentRun[] }>(`/yards/${yardId}/agent-runs`),
+  listApprovals: (orgId: string, filter?: { yardId?: string; status?: string }) =>
+    v1<{ approvals: Approval[] }>(`/orgs/${orgId}/approvals${query({ yardId: filter?.yardId, status: filter?.status })}`),
+  decideApproval: (approvalId: string, body: { decision: 'approved' | 'rejected'; note?: string }) =>
+    v1<DecideApprovalResponse>(`/approvals/${approvalId}/decide`, { method: 'POST', body }),
 
   // Evidence
-  githubCheck: (token: string, yardId: string, repo: string) =>
-    v1<GitHubCheckResponse>(`/yards/${yardId}/evidence/github-check`, { method: 'POST', token, body: { repo } }),
-  listEvidence: (token: string, yardId: string) =>
-    v1<{ evidence: import('./types.ts').Evidence[] }>(`/yards/${yardId}/evidence`, { token }),
+  githubCheck: (yardId: string, repo: string) =>
+    v1<GitHubCheckResponse>(`/yards/${yardId}/evidence/github-check`, { method: 'POST', body: { repo } }),
+  listEvidence: (yardId: string) =>
+    v1<{ evidence: import('./types.ts').Evidence[] }>(`/yards/${yardId}/evidence`),
 
   // Logbook
-  listLogbook: (token: string, yardId: string, opts?: { limit?: number; before?: number | null }) =>
-    v1<LogbookPage>(`/yards/${yardId}/logbook${query({ limit: opts?.limit, before: opts?.before ?? undefined })}`, {
-      token,
-    }),
+  listLogbook: (yardId: string, opts?: { limit?: number; before?: number | null }) =>
+    v1<LogbookPage>(`/yards/${yardId}/logbook${query({ limit: opts?.limit, before: opts?.before ?? undefined })}`),
 };
 
 export type { Member };

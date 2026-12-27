@@ -1,6 +1,6 @@
 # 14 — Craft · Data & Security: What Is Stored, Who Can See It, What Leaves
 
-> **Orientation.** *The data model of the ShipYards platform, the rules that keep one organization's work invisible to another, how identity and sessions work, what secrets exist and where, and what data leaves the platform to external providers — with the standard every new table, route and integration must meet.* **Built and verified:** the full PostgreSQL 17 schema (`platform/src/db/migrations/0001_init.sql`), scrypt password hashing, hashed bearer sessions, the org-role ladder, append-only events, security headers, an error envelope that leaks nothing, and 27 tests including tenancy and permission refusals. **Not built:** browser cookie sessions, password reset, MFA, account/org deletion, backups, encryption beyond password/token hashing, a secret manager, CSP/HSTS, row-level security, and any security scanning. Hosting and runtime security of a deployed platform is `docs/10-layer-6-hosting.md`.
+> **Orientation.** *The data model of the ShipYards platform, the rules that keep one organization's work invisible to another, how identity and sessions work, what secrets exist and where, and what data leaves the platform to external providers — with the standard every new table, route and integration must meet.* **Built and verified:** the full PostgreSQL 17 schema (`platform/src/db/migrations/0001_init.sql`), scrypt password hashing, hashed sessions carried via `HttpOnly` cookie + CSRF for browsers (D16) and `Authorization: Bearer` for API clients, the org-role ladder, append-only events, security headers, an error envelope that leaks nothing, and 28 tests including tenancy, permission, and cookie/CSRF refusals. **Not built:** production HTTPS/TLS termination, CORS policy, password reset, MFA, account/org deletion, backups, encryption beyond password/token hashing, a secret manager, CSP/HSTS, row-level security, and any security scanning. Hosting and runtime security of a deployed platform is `docs/10-layer-6-hosting.md`.
 >
 > Read after `docs/13-backend-api.md`. System invariants: `docs/04-system.md` §3. Auth roles: `docs/05-layer-1-helm-talent.md`. Decisions D1–D15: `platform/docs/ARCHITECTURE.md`.
 
@@ -91,7 +91,7 @@ The initial schema adds `deliverables.source_run_id` after `agent_runs` exists (
 
 - **Register** (`POST /api/v1/auth/register`): email (trim, max 254, regex `/^[^\s@]+@[^\s@]+\.[^\s@]+$/`, lowercased), name (1–120 trimmed), password (8–200). Hash computed with scrypt; the user is inserted, and a session is created in the same transaction. Duplicate email → `409 email_taken`. Returns `{user, token, tokenType:'Bearer', expiresAt}` — the only time the raw token is sent.
 - **Login** (`POST /api/v1/auth/login`): email lookup by `lower(email)`; scrypt verify with dummy hash for unknown emails; both failure kinds → `401 invalid_credentials`; success creates a session.
-- **Sessions:** `sessions` rows hold `token_hash = sha256(token)`; lookup joins `users` and requires `revoked_at IS NULL AND expires_at > now()`; TTL from `SESSION_TTL_DAYS` (default 30). Logout (`POST /auth/logout`, authenticated) sets `revoked_at = now()` on that session.
+- **Sessions:** `sessions` rows hold `token_hash = sha256(token)`; lookup joins `users` and requires `revoked_at IS NULL AND expires_at > now()`; TTL from `SESSION_TTL_DAYS` (default 30). Register and login set `sy_session` (`HttpOnly; SameSite=Lax; Path=/; Max-Age; Expires`, `Secure` via `COOKIE_SECURE=auto|true|false`) and `sy_csrf` (JS-readable `HMAC-SHA256(rawSessionToken, 'shipyards-csrf-v1')`, base64url). Non-safe cookie-authenticated requests must echo `sy_csrf` in `x-csrf-token` (constant-time `timingSafeEqual`), else `403 csrf_invalid`. Logout (`POST /auth/logout`, authenticated) sets `revoked_at = now()` on that session and clears both cookies. `Authorization: Bearer` takes precedence and is exempt from CSRF; an invalid bearer always returns `401`.
 - **Rate limiting on auth:** register and login share a fixed-window bucket of `AUTH_RATE_LIMIT_PER_MIN` (default 30) per IP; 429 with `Retry-After`.
 - **Password storage:** `scrypt$N$r$p$salt$key`; the stored parameters are read back on verify, so future parameter increases do not break old hashes.
 - **Nothing else exists in identity:** no email verification, no password reset, no MFA, no session list or per-device revocation, no account lockout beyond the rate limit.
@@ -111,7 +111,8 @@ The initial schema adds `deliverables.source_run_id` after `agent_runs` exists (
 | Secret | Where it lives | Who can read it | Notes |
 |---|---|---|---|
 | User passwords | Only as `users.password_hash` (scrypt) | Nobody (not recoverable) | Plain password exists only in the request body, never logged |
-| Session tokens | Client holds raw token; server stores `sessions.token_hash` | Client (the console keeps it in `localStorage`, `docs/12-frontend.md` §13) | Bearer header |
+| Session tokens | `sy_session` `HttpOnly` cookie (browser) or raw token returned once to API clients; server stores `sessions.token_hash` | Server + API caller (browser JS cannot read `sy_session`; no token in `localStorage`) | `HttpOnly` cookie + `x-csrf-token` (browser) or `Authorization: Bearer` (API) |
+| CSRF tokens | `sy_csrf` JS-readable cookie derived via `HMAC-SHA256(rawSessionToken, 'shipyards-csrf-v1')` | Same-origin browser JS | One-way derivation; reveals no bits of `sy_session` |
 | `GEMINI_API_KEY` | Server environment only | Server process | Unset → `503 ai_not_configured`, no run row; `GET /api/v1/meta` reports only `available`/`reason` |
 | `GITHUB_TOKEN` | Server environment only | Server process | Optional; raises GitHub limits and reaches private repos; `meta` reports only `tokenConfigured` |
 | `DATABASE_URL` (with password) | Server environment | Server process | Local default `shipyards:shipyards@127.0.0.1:54329/shipyards` is **development only** — embedded PostgreSQL, port 54329 |
@@ -137,7 +138,7 @@ No other outbound calls exist. No data is sent to analytics, error trackers or t
 **Transport and browser posture**
 
 - The Node server listens on plain HTTP (`PORT`, default 4100) and does not terminate TLS. TLS in front of it is a deployment concern that is not built (`docs/10-layer-6-hosting.md`).
-- No CORS headers are sent; no cookies are set; no CSRF token exists (bearer tokens only, so a browser cross-site form cannot authenticate — but a same-origin XSS could read the token if the console stores it in `localStorage`, an open decision).
+- No CORS headers are sent. Same-origin cookie + CSRF (D16) is active: `sy_session` is `HttpOnly; SameSite=Lax; Path=/` and `sy_csrf` must be echoed in `x-csrf-token` on cookie-authenticated mutations; `Secure` is set when `COOKIE_SECURE=true` or when `COOKIE_SECURE=auto` sees `req.secure` or `X-Forwarded-Proto: https` (omitted on plain local HTTP). Bearer clients keep using `Authorization: Bearer`.
 - Security headers on every response: `x-content-type-options: nosniff`, `x-frame-options: DENY`, `referrer-policy: no-referrer`, `cache-control: no-store`. No CSP, HSTS or Permissions-Policy.
 - `x-powered-by` is disabled in `app.ts`.
 - Request bodies are capped at 1 MB; DB `statement_timeout` is 10 000 ms. The GitHub client has explicit timeouts (8 000 ms repo, 6 000 ms commits, `docs/09-layer-5-slipway.md` INV-SLIPWAY-5); **the Gemini call in `foundry/provider.ts` has no explicit timeout or abort signal** — a hung provider call holds the request until the socket gives up.
@@ -154,7 +155,7 @@ No other outbound calls exist. No data is sent to analytics, error trackers or t
 ## 9. What does not exist today
 
 - **Identity lifecycle:** password reset, email verification, email change, MFA, session listing/revocation per device, account lockout beyond rate limiting, admin-initiated user suspension, account or organization deletion, data export (portability).
-- **Browser-grade auth:** cookie session transport, CORS policy, CSRF protection, `Secure`/`SameSite` cookie flags.
+- **Production browser transport:** TLS termination / forced HTTPS (`Secure` verified via `X-Forwarded-Proto` header in tests, not yet deployed behind real TLS) and CORS policy (if console is hosted cross-origin). Same-origin `HttpOnly` cookie + CSRF + `SameSite=Lax` are built and verified on local HTTP (D16 / M1.1).
 - **Secrets management:** a secret manager, key rotation procedure, separate credentials per environment, least-privilege database roles, encrypted environment storage.
 - **Encryption beyond hashing:** database/disk encryption at rest, column-level encryption for sensitive content, encrypted backups; TLS is not terminated by the app and no deployment configuration exists.
 - **Database hardening:** row-level security or equivalent defence-in-depth for tenancy, read-replica/read-only roles, audit of DDL, connection TLS options.

@@ -18,7 +18,6 @@ interface EvidenceTabProps {
   error: ApiError | null;
   onRetry(): void;
   canBuild: boolean;
-  token: string;
   deliverables: Deliverable[];
   onChanged(): void;
 }
@@ -43,7 +42,7 @@ function summarizeResult(status: GitHubSummary): CheckResult {
   return { tone, title: `GitHub check: ${status.status.replace('_', ' ')}`, detail: status.message };
 }
 
-export function EvidenceTab({ yardId, evidence, loading, error, onRetry, canBuild, token, deliverables, onChanged }: EvidenceTabProps) {
+export function EvidenceTab({ yardId, evidence, loading, error, onRetry, canBuild, deliverables, onChanged }: EvidenceTabProps) {
   const { session } = useAuth();
   const toast = useToast();
   const ids = useFieldIds('github-repo');
@@ -64,7 +63,7 @@ export function EvidenceTab({ yardId, evidence, loading, error, onRetry, canBuil
     setResult(null);
     setChecking(true);
     try {
-      const res = await api.githubCheck(token, yardId, clean);
+      const res = await api.githubCheck(yardId, clean);
       const summary = summarizeResult(res.status);
       setResult(summary);
       toast.push(summary.tone === 'ok' ? 'success' : summary.tone === 'warn' ? 'info' : 'error', summary.title, summary.detail);

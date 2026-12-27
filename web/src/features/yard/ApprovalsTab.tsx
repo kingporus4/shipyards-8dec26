@@ -18,7 +18,6 @@ interface ApprovalsTabProps {
   error: ApiError | null;
   onRetry(): void;
   role: OrgRole;
-  token: string;
   members: Member[];
   /** yardId → yard name, for org-wide views that span several yards. */
   yardLabels?: Record<string, string>;
@@ -31,7 +30,6 @@ export function ApprovalsTab({
   error,
   onRetry,
   role,
-  token,
   members,
   yardLabels,
   onDecided,
@@ -79,7 +77,6 @@ export function ApprovalsTab({
               key={a.id}
               approval={a}
               role={role}
-              token={token}
               members={members}
               yardLabel={yardLabels?.[a.yardId]}
               onDecided={onDecided}
@@ -98,7 +95,6 @@ export function ApprovalsTab({
               key={a.id}
               approval={a}
               role={role}
-              token={token}
               members={members}
               yardLabel={yardLabels?.[a.yardId]}
               onDecided={onDecided}
@@ -122,13 +118,12 @@ const STATUS_TONE: Record<string, Tone> = {
 interface ApprovalCardProps {
   approval: Approval;
   role: OrgRole;
-  token: string;
   members: Member[];
   yardLabel?: string;
   onDecided(): void;
 }
 
-function ApprovalCard({ approval: a, role, token, members, yardLabel, onDecided }: ApprovalCardProps) {
+function ApprovalCard({ approval: a, role, members, yardLabel, onDecided }: ApprovalCardProps) {
   const { session } = useAuth();
   const toast = useToast();
   const ids = useFieldIds('approval-note');
@@ -150,7 +145,7 @@ function ApprovalCard({ approval: a, role, token, members, yardLabel, onDecided 
     setBusy(decision);
     try {
       const cleanNote = note.trim();
-      const res = await api.decideApproval(token, a.id, { decision, ...(cleanNote ? { note: cleanNote } : {}) });
+      const res = await api.decideApproval(a.id, { decision, ...(cleanNote ? { note: cleanNote } : {}) });
       if (decision === 'approved') {
         toast.success(
           'Draft approved',

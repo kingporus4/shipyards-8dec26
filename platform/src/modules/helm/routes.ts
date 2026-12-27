@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { z } from 'zod';
 import type { AppDeps } from '../../deps.ts';
 import type { Api } from '../../http/route.ts';
+import { buildClearCookieHeaders, buildSessionCookieHeaders } from '../../http/cookies.ts';
 import { strictObject, uuidSchema } from '../../http/validate.ts';
 import { assertOrgRole, ORG_ROLES } from './rbac.ts';
 import * as helm from './service.ts';
@@ -50,6 +51,14 @@ export function helmRoutes(api: Api, deps: AppDeps): Router {
       const result = await helm.registerUser(ctx.db, input, deps.config.sessionTtlDays);
       return {
         status: 201,
+        headers: {
+          'set-cookie': buildSessionCookieHeaders(
+            ctx.req,
+            deps.config.cookieSecure,
+            result.token,
+            result.expiresAt
+          ),
+        },
         body: { user: result.user, token: result.token, tokenType: 'Bearer', expiresAt: result.expiresAt },
       };
     })
@@ -62,6 +71,14 @@ export function helmRoutes(api: Api, deps: AppDeps): Router {
       const result = await helm.loginUser(ctx.db, input, deps.config.sessionTtlDays);
       return {
         status: 200,
+        headers: {
+          'set-cookie': buildSessionCookieHeaders(
+            ctx.req,
+            deps.config.cookieSecure,
+            result.token,
+            result.expiresAt
+          ),
+        },
         body: { user: result.user, token: result.token, tokenType: 'Bearer', expiresAt: result.expiresAt },
       };
     })
@@ -71,7 +88,12 @@ export function helmRoutes(api: Api, deps: AppDeps): Router {
     '/auth/logout',
     api.handle({ auth: true, tx: true }, async (ctx) => {
       await helm.revokeSession(ctx.db, ctx.auth!.sessionId);
-      return { body: { ok: true } };
+      return {
+        headers: {
+          'set-cookie': buildClearCookieHeaders(ctx.req, deps.config.cookieSecure),
+        },
+        body: { ok: true },
+      };
     })
   );
 

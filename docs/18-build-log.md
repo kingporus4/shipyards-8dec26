@@ -1,6 +1,6 @@
 # 18 — Build Log: Every Increment, What It Shipped, How It Was Proven
 
-> **Orientation.** *The running record of what actually happened on ShipYards: every increment, what it shipped, the proof produced, what remained unverified, and what the owner needed to decide.* **Newest first; add new entries directly below §5's heading.** Facts come from the repository and recorded command output, not memory (R1, R7). Pre-platform prototypes (`work/`, `work-new/`, `work-7pm/`, the zips) have no increment record here — they are legacy, not a foundation. This file is the truth source that `docs/15-quality-verification.md` §4 points to and `docs/16-roadmap.md` §4 summarises. Status as of 2026-12-26: 9 recorded increments (one backend spine, one frontend attempt, five docs batches, one docs consistency pass, one M0 gate record); the legacy prototypes are noted as not-an-increment.
+> **Orientation.** *The running record of what actually happened on ShipYards: every increment, what it shipped, the proof produced, what remained unverified, and what the owner needed to decide.* **Newest first; add new entries directly below §5's heading.** Facts come from the repository and recorded command output, not memory (R1, R7). Pre-platform prototypes (`work/`, `work-new/`, `work-7pm/`, the zips) have no increment record here — they are legacy, not a foundation. This file is the truth source that `docs/15-quality-verification.md` §4 points to and `docs/16-roadmap.md` §4 summarises. Status as of 2026-12-26: 10 recorded increments (one backend spine, one frontend attempt, five docs batches, one docs consistency pass, one M0 gate record, one M1.1 session-in-the-browser slice); the legacy prototypes are noted as not-an-increment.
 >
 > Related: `docs/17-decisions.md` (what was decided / is open), `docs/16-roadmap.md` (what comes next), `docs/15-quality-verification.md` §9 (the report format every entry copies).
 
@@ -57,6 +57,28 @@ Copy this block at the top of §5, fill every field:
 Rules: run every verification you claim in this session; never mark a slice done on a typecheck alone; close a row in §6 only when the new entry's "Verified" proves it; if the increment changed a doc, fix cross-references the same increment (R7).
 
 ## 5. The log (newest first)
+
+---
+
+### 2026-12-26 — m1.1-session-in-the-browser · HttpOnly cookie + CSRF session auth (D16) in `platform/` and `web/`
+
+- **Slice:** roadmap slice M1.1 — carry the browser session in an `HttpOnly` cookie with CSRF protection on cookie-authenticated mutations (D16 / OD-82), keeping `Authorization: Bearer` unchanged for API clients, and prove register → onboarding → reload → sign-out → 401 redirect → wrong-password error → sign-in again in a real browser.
+- **Built:**
+  - Server (`platform/`): `src/http/cookies.ts` (`sy_session` opaque `HttpOnly; SameSite=Lax; Path=/` cookie + `sy_csrf` JS-readable `HMAC-SHA256(rawSessionToken, 'shipyards-csrf-v1')` cookie, `timingSafeEqual` verification, `COOKIE_SECURE=auto|true|false` checking `req.secure` / first `X-Forwarded-Proto`); `src/config.ts` (`cookieSecure`); `src/http/errors.ts` (`403 csrf_invalid`); `src/http/route.ts` (bearer precedence with invalid bearer → 401 on any route; stale cookie ignored on public routes; CSRF enforced on cookie-authenticated non-safe methods); `src/modules/helm/routes.ts` (`Set-Cookie` on register/login, clear cookies on logout; JSON body unchanged); `.env.example` (`COOKIE_SECURE=auto`); `tests/helpers.ts`; new test in `tests/helm.test.ts`.
+  - Console (`web/`): `src/lib/session.ts` (removed `localStorage` session persistence; added `clearLegacyStoredSession()` and `getCsrfToken()`); `src/lib/api.ts` (`credentials: 'same-origin'`, `x-csrf-token` on non-safe methods, removed bearer header and `token` params); `src/state/auth.tsx` (in-memory session, boot `api.me({ skipAuthHandler: true })`, `meError` with code/requestId); `src/state/resource.ts` (keyed on `session?.user.id`); `src/components/ui/States.tsx` (`ErrorState` shows code + short request id); `src/App.tsx`; `src/features/auth/AuthPages.tsx` (`FormAlert` displays `ApiError` message, code, and short request id); removed `token` prop plumbing across `NewYardDialog.tsx`, `DraftWithAiDialog.tsx`, `NewDeliverableDialog.tsx`, `ApprovalsPage.tsx`, `OverviewPage.tsx`, `MembersPage.tsx`, `AppShell.tsx`, `YardPage.tsx`, `LogbookTab.tsx`, `ApprovalsTab.tsx`, `DeliverablesTab.tsx`, `DeliverableDetail.tsx`, `EvidenceTab.tsx`.
+- **Verified:**
+  - `npm --prefix platform run typecheck` → exit 0.
+  - `npm --prefix web run typecheck` → exit 0.
+  - `grep -rnE 'useToken|session\.token|shipyards\.session\.v1|Authorization|Bearer|localStorage|sessionStorage' web/src/` → only legacy key removal in `web/src/lib/session.ts` (plus comment in `auth.tsx` and response type field `tokenType: 'Bearer'` in `types.ts`).
+  - `npm --prefix platform test` → 5 suites, 28 tests, 28 pass, 0 fail (14 752 ms) against real PostgreSQL 17 (`shipyards_test`).
+  - `curl -sS -D - -o /dev/null -X POST http://127.0.0.1:5173/api/v1/auth/login …` → `HTTP/1.1 200 OK`, `sy_session=<redacted>; Path=/; SameSite=Lax; Max-Age=2591999; Expires=Mon, 25 Jan 2027 17:47:30 GMT; HttpOnly`, `sy_csrf=<redacted>; Path=/; SameSite=Lax; Max-Age=2591999; Expires=Mon, 25 Jan 2027 17:47:30 GMT`; `sy-api.log` contained no cookie/CSRF/password strings.
+  - Real-browser walk (`playwright-cli`, headless Chromium against `web` on `:5173` + `platform` on `:4100` + Postgres on `:54329`): seeded `localStorage['shipyards.session.v1']` wiped on boot; `/register` created `m1-founder@shipyards.local` → landed on `/onboarding`; onboarding created `Northwind Labs` (CSRF-protected `POST /api/v1/orgs`) → landed on `/app`; reload kept `Maya Chen` signed in; `document.cookie` had `sy_csrf` and NOT `sy_session`; `localStorage` and `sessionStorage` empty; sign out cleared cookies and navigating to `/app` redirected to `/signin`; `fetch('/api/v1/me', {credentials:'same-origin'})` returned `401` (`unauthenticated`, no user data); wrong-password login rendered `Email or password is incorrect.` / `invalid_credentials · ref 92a4e699` and stayed signed out; correct password signed back in to `/app`. Screenshots saved in `.playwright-cli/m1-01-register-onboarding.png` through `m1-06-signed-in-again.png`.
+  - `npm --prefix platform run bench` (re-run on container CPU, 16 connections, 4 s each, stub AI) → exited 1 with **0 errors and 0 non-2xx responses** across all 8 endpoints (`health` p97.5=34.0 ms, `me`=25.0 ms, `yards list`=38.0 ms, `yard detail`=35.0 ms, `logbook page`=33.0 ms, `approvals list`=28.0 ms, `create deliverable`=62.0 ms, `draft agent run`=67.0 ms); even unauthenticated `health` exceeded 20 ms and was slower than `me`, showing container CPU baseline rather than auth overhead.
+- **Not verified:** production HTTPS/TLS termination (`Secure` flag verified via `X-Forwarded-Proto: https` header in automated test only); cross-origin CORS (not built); browsers other than headless Chromium; the remaining console screens (Yard, Deliverables, AI draft, Approvals, Evidence, Logbook, Members — slice M1.2); same-hardware re-bench against the original latency targets; automated `web/tests` (directory does not exist).
+- **Stubbed:** none.
+- **Review:** not recorded.
+- **Recorded:** `docs/12-frontend.md`, `docs/13-backend-api.md`, `docs/14-data-security.md`, `docs/15-quality-verification.md`, `docs/17-decisions.md`, `platform/docs/ARCHITECTURE.md` (D4 line only), and this entry. Unrelated issues noticed and not fixed in M1.1: `platform/scripts/db.ts` hardcodes `@embedded-postgres/darwin-x64/native/bin` for `PG_BIN` (breaks `npm run db:stop` on Linux); `web/package.json` `test` script points to missing `web/tests`; sidebar bottom `AI gateway` label wraps onto 2 lines beside `gemini · gemini-3.1-flash-lite`; React StrictMode double-mounts the boot `/api/v1/me` probe in dev (two expected `401` console entries while signed out).
+- **For the owner:** review M1.1 (no independent review recorded); answer OD-1, OD-2, OD-128, OD-129, OD-130 when ready; next slice is M1.2 (full built-spine browser walk).
 
 ---
 
@@ -185,22 +207,22 @@ Rules: run every verification you claim in this session; never mark a slice done
 
 ## 6. Running gaps — not verified, not built
 
-Current as of 2026-12-26 after docs-batch-5. Each line stays open until a newer entry proves it closed.
+Current as of 2026-12-26 after slice M1.1. Each line stays open until a newer entry proves it closed.
 
 | Gap | State | Closes when | Decision |
 |---|---|---|---|
 | Real Gemini run | Not verified (no `GEMINI_API_KEY`) | A recorded run with `provider: gemini` | OD-117 |
 | GitHub check with token | Not verified | A recorded private-repo check with `GITHUB_TOKEN` | OD-117 |
-| `web/` console in a browser | Never run; no tests; not built | First browser proof + tests | OD-11, OD-82, OD-85 |
-| Platform multi-instance / real latency | Not verified (single process, local) | Deploy + bench against real deployment | OD-103, OD-92 |
-| Backend tests re-run | Not re-run during docs Batches 4–5 (last full run earlier, verified then) | Next `cd platform && npm test` run | — |
+| `web/` console in a browser | **Partial (M1.1 verified auth/session on local HTTP, Chromium)**; Yard/Deliverables/Approvals/Evidence/Logbook/Members not walked; no `web/tests` | M1.2 spine walk + automated tests | OD-11, OD-85 |
+| Platform multi-instance / real latency | Not verified (single process, local); M1.1 container bench missed p97.5 targets (0 errors) | Same-hardware re-bench + deploy bench | OD-103, OD-92 |
+| Backend tests re-run | **Closed in M1.1** — `npm --prefix platform test` 28/28 pass (2026-12-26) | — | — |
 | 500 path, headers, full role matrix, most rate-limit buckets untested | Not verified | Dedicated tests | OD-106 |
 | CI, lint, coverage, console perf budgets, staging, flake policy, evidence archive | Do not exist | Roadmap M1 slice 1.4 + gate P | OD-118–OD-124 |
-| Security posture (TLS, cookies/CSRF, backups, secret manager, scanning) | Local-dev only; no production posture | Gate P closed | OD-82, OD-109–OD-111, OD-116 |
+| Security posture (TLS, CORS, backups, secret manager, scanning) | Same-origin cookie + CSRF (D16) built & verified on local HTTP; TLS/CORS/backups/secrets/scanning still unbuilt | Gate P closed | OD-101, OD-109–OD-111, OD-116 |
 | Real retention/deletion/erasure path | Does not exist; `events` append-only | Design + implementation | OD-112 |
 | Independent review of any slice or doc batch | Not recorded | Review model decided; first review recorded | OD-125 |
 | Owner acceptance of the docs set | No explicit accept/redirect recorded after Batch 5; owner moved on to "build next" and the first prompt | Owner review note | — |
-| `platform/docs/ARCHITECTURE.md` stale claims (D4 cookies, D7 24 h, §7 `userId`) | Left untouched for its owner | Owner or a delegated fix | OD-82, OD-91, OD-98 |
+| `platform/docs/ARCHITECTURE.md` stale claims (D7 24 h, §7 `userId`) | D4 cookie line updated in M1.1; D7 and §7 left untouched | Owner or a delegated fix | OD-91, OD-98 |
 
 ## 7. Owner checkpoints and acceptance
 

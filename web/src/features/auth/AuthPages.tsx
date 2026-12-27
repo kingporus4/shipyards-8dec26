@@ -113,13 +113,21 @@ function AuthFrame({ children }: { children: ReactNode }) {
   );
 }
 
-function FormAlert({ title, children }: { title: string; children?: ReactNode }) {
+function FormAlert({ title, error, children }: { title: string; error?: ApiError; children?: ReactNode }) {
   return (
     <div role="alert" className="flex items-start gap-2.5 rounded-[6px] border border-danger/30 bg-danger/[0.08] px-3 py-2.5">
       <AlertTriangle className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden="true" />
       <div className="min-w-0 text-[12.5px] leading-relaxed">
         <p className="font-medium text-fg">{title}</p>
-        {children && <p className="mt-0.5 text-fg-muted">{children}</p>}
+        {(error || children) && (
+          <p className="mt-0.5 break-words text-fg-muted">{error ? error.message : children}</p>
+        )}
+        {error && (
+          <p className="mt-1 font-mono text-[11px] text-fg-subtle">
+            {error.code}
+            {error.requestId ? ` · ref ${error.requestId.slice(0, 8)}` : ''}
+          </p>
+        )}
       </div>
     </div>
   );
@@ -147,7 +155,7 @@ export function SignInPage() {
   const { navigate } = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<{ email?: string; password?: string; form?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string; password?: string; form?: ApiError | string }>({});
   const [submitting, setSubmitting] = useState(false);
 
   if (session && !meLoading) {
@@ -170,10 +178,8 @@ export function SignInPage() {
       const res = await signIn(cleanEmail, password);
       navigate(res.organizations.length > 0 ? '/app' : '/onboarding');
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'invalid_credentials') {
-        setErrors({ form: 'That email and password don’t match an account.' });
-      } else if (err instanceof ApiError && err.status === 429) {
-        setErrors({ form: 'Too many attempts. Wait a minute, then try again.' });
+      if (err instanceof ApiError) {
+        setErrors({ form: err });
       } else {
         setErrors({ form: errorMessage(err) });
       }
@@ -192,7 +198,11 @@ export function SignInPage() {
         </p>
 
         <form onSubmit={onSubmit} noValidate className="mt-7 space-y-4">
-          {errors.form && <FormAlert title="Couldn’t sign you in">{errors.form}</FormAlert>}
+          {errors.form && (
+            <FormAlert title="Couldn’t sign you in" error={errors.form instanceof ApiError ? errors.form : undefined}>
+              {typeof errors.form === 'string' ? errors.form : undefined}
+            </FormAlert>
+          )}
 
           <Field label="Email" htmlFor="signin-email" error={errors.email}>
             <Input
@@ -247,7 +257,7 @@ export function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string; form?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string; form?: ApiError | string }>({});
   const [submitting, setSubmitting] = useState(false);
 
   if (session && !meLoading) {
@@ -271,13 +281,13 @@ export function RegisterPage() {
       navigate(res.organizations.length > 0 ? '/app' : '/onboarding');
     } catch (err) {
       if (err instanceof ApiError && err.code === 'email_taken') {
-        setErrors({ email: 'An account already exists for this email. Sign in instead.' });
-      } else if (err instanceof ApiError && err.status === 429) {
-        setErrors({ form: 'Too many attempts. Wait a minute, then try again.' });
-      } else {
+        setErrors({ email: `${err.message} Sign in instead.`, form: err });
+      } else if (err instanceof ApiError) {
         const fields = validationErrors(err);
-        if (Object.keys(fields).length > 0) setErrors(fields);
-        else setErrors({ form: errorMessage(err) });
+        if (Object.keys(fields).length > 0) setErrors({ ...fields, form: err });
+        else setErrors({ form: err });
+      } else {
+        setErrors({ form: errorMessage(err) });
       }
     } finally {
       setSubmitting(false);
@@ -294,7 +304,11 @@ export function RegisterPage() {
         </p>
 
         <form onSubmit={onSubmit} noValidate className="mt-7 space-y-4">
-          {errors.form && <FormAlert title="Couldn’t create your account">{errors.form}</FormAlert>}
+          {errors.form && (
+            <FormAlert title="Couldn’t create your account" error={errors.form instanceof ApiError ? errors.form : undefined}>
+              {typeof errors.form === 'string' ? errors.form : undefined}
+            </FormAlert>
+          )}
 
           <Field label="Full name" htmlFor="register-name" error={errors.name}>
             <Input
@@ -356,16 +370,17 @@ export function RegisterPage() {
 // ---------------------------------------------------------------------------
 
 export function OnboardingPage() {
-  const { session, me, activeOrg, refreshMe, setActiveOrg, signOut } = useAuth();
+  const { session, me, meLoading, activeOrg, refreshMe, setActiveOrg, signOut } = useAuth();
   const { navigate } = useRouter();
   const toast = useToast();
 
   const [name, setName] = useState('');
   const [slug, setSlug] = useState('');
   const [slugTouched, setSlugTouched] = useState(false);
-  const [errors, setErrors] = useState<{ name?: string; slug?: string; form?: string }>({});
+  const [errors, setErrors] = useState<{ name?: string; slug?: string; form?: ApiError | string }>({});
   const [submitting, setSubmitting] = useState(false);
 
+  if (meLoading && !session) return null;
   if (!session) return <Navigate to="/signin" replace />;
 
   const effectiveSlug = slugTouched ? slug : (suggestSlug(name) || slug);
@@ -383,18 +398,20 @@ export function OnboardingPage() {
 
     setSubmitting(true);
     try {
-      const { organization } = await api.createOrg(session!.token, { name: cleanName, slug: cleanSlug });
+      const { organization } = await api.createOrg({ name: cleanName, slug: cleanSlug });
       await refreshMe();
       setActiveOrg(organization.id);
       toast.success('Organization created', `“${organization.name}” is ready. Create your first yard next.`);
       navigate('/app');
     } catch (err) {
       if (err instanceof ApiError && err.code === 'slug_taken') {
-        setErrors({ slug: 'That slug is already taken. Try a variation.' });
-      } else {
+        setErrors({ slug: 'That slug is already taken. Try a variation.', form: err });
+      } else if (err instanceof ApiError) {
         const fields = validationErrors(err);
-        if (Object.keys(fields).length > 0) setErrors(fields);
-        else setErrors({ form: errorMessage(err) });
+        if (Object.keys(fields).length > 0) setErrors({ ...fields, form: err });
+        else setErrors({ form: err });
+      } else {
+        setErrors({ form: errorMessage(err) });
       }
     } finally {
       setSubmitting(false);
@@ -413,7 +430,11 @@ export function OnboardingPage() {
         </p>
 
         <form onSubmit={onSubmit} noValidate className="mt-7 space-y-4">
-          {errors.form && <FormAlert title="Couldn’t create the organization">{errors.form}</FormAlert>}
+          {errors.form && (
+            <FormAlert title="Couldn’t create the organization" error={errors.form instanceof ApiError ? errors.form : undefined}>
+              {typeof errors.form === 'string' ? errors.form : undefined}
+            </FormAlert>
+          )}
 
           <Field label="Organization name" htmlFor="org-name" error={errors.name}>
             <Input

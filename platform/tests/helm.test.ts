@@ -191,4 +191,147 @@ describe('Helm — accounts, sessions, organizations, membership', () => {
     assert.equal(malformed.status, 400);
     assert.equal(malformed.body.error.code, 'validation_failed');
   });
+
+  test('cookie auth (D16): HttpOnly attributes, Secure switching, CSRF enforcement, logout clearing, and bearer precedence', async () => {
+    const parseSetCookies = (headers: Headers) => {
+      const list = headers.getSetCookie();
+      const map = new Map<string, string>();
+      for (const raw of list) {
+        const name = raw.split('=')[0]!.trim();
+        map.set(name, raw);
+      }
+      return map;
+    };
+    const cookieValue = (raw: string) => decodeURIComponent(raw.slice(raw.indexOf('=') + 1).split(';')[0]!);
+
+    // 1. Register sets sy_session (HttpOnly) and sy_csrf (JS-readable) matching session TTL & expiresAt.
+    const email = `cookie-${Date.now()}@test.local`;
+    const reg = await app.api('POST', '/api/v1/auth/register', {
+      body: { email, name: 'Cookie User', password: 'password-1234' },
+    });
+    assert.equal(reg.status, 201);
+    const regCookies = parseSetCookies(reg.headers);
+    const regSessionRaw = regCookies.get('sy_session');
+    const regCsrfRaw = regCookies.get('sy_csrf');
+    assert.ok(regSessionRaw, 'sy_session cookie must be set on register');
+    assert.ok(regCsrfRaw, 'sy_csrf cookie must be set on register');
+    assert.match(regSessionRaw, /;\s*HttpOnly\b/i);
+    assert.match(regSessionRaw, /;\s*SameSite=Lax\b/i);
+    assert.match(regSessionRaw, /;\s*Path=\//i);
+    assert.doesNotMatch(regSessionRaw, /;\s*Secure\b/i, 'plain local http must omit Secure');
+    assert.doesNotMatch(regCsrfRaw, /;\s*HttpOnly\b/i, 'sy_csrf must be readable by console JS');
+    assert.match(regCsrfRaw, /;\s*SameSite=Lax\b/i);
+    assert.match(regCsrfRaw, /;\s*Path=\//i);
+    const regSessionVal = cookieValue(regSessionRaw);
+    const regCsrfVal = cookieValue(regCsrfRaw);
+    assert.equal(regSessionVal, reg.body.token);
+    assert.notEqual(regCsrfVal, regSessionVal, 'CSRF token must never equal the session token');
+    const maxAgeMatch = /Max-Age=(\d+)/i.exec(regSessionRaw);
+    assert.ok(maxAgeMatch, 'Max-Age must be present');
+    const maxAge = Number(maxAgeMatch[1]);
+    const expectedTtl = 30 * 24 * 60 * 60;
+    assert.ok(maxAge <= expectedTtl && maxAge >= expectedTtl - 60, `unexpected Max-Age: ${maxAge}`);
+    const expiresMatch = /Expires=([^;]+)/i.exec(regSessionRaw);
+    assert.ok(expiresMatch, 'Expires must be present');
+    const cookieExpiresMs = Date.parse(expiresMatch[1]!);
+    const bodyExpiresMs = Date.parse(reg.body.expiresAt);
+    assert.ok(Math.abs(cookieExpiresMs - bodyExpiresMs) < 2_000, 'cookie Expires must match response expiresAt');
+
+    // 2. Login over HTTPS (X-Forwarded-Proto: https) sets Secure on both cookies.
+    const loginHttps = await app.api('POST', '/api/v1/auth/login', {
+      headers: { 'x-forwarded-proto': 'https' },
+      body: { email, password: 'password-1234' },
+    });
+    assert.equal(loginHttps.status, 200);
+    const loginCookies = parseSetCookies(loginHttps.headers);
+    const sessionRaw = loginCookies.get('sy_session')!;
+    const csrfRaw = loginCookies.get('sy_csrf')!;
+    assert.match(sessionRaw, /;\s*HttpOnly\b/i);
+    assert.match(sessionRaw, /;\s*Secure\b/i);
+    assert.match(csrfRaw, /;\s*Secure\b/i);
+    const sessionVal = cookieValue(sessionRaw);
+    const csrfVal = cookieValue(csrfRaw);
+    const cookieHeader = `sy_session=${encodeURIComponent(sessionVal)}; sy_csrf=${encodeURIComponent(csrfVal)}`;
+
+    // 3. Cookie-only authenticated GET /api/v1/me succeeds.
+    const me = await app.api('GET', '/api/v1/me', { headers: { cookie: cookieHeader } });
+    assert.equal(me.status, 200);
+    assert.equal(me.body.user.email, email);
+
+    // 4. Cookie-authenticated mutation without CSRF token → 403 csrf_invalid + x-request-id.
+    const orgSlug = `cookie-org-${Date.now()}`;
+    const noCsrf = await app.api('POST', '/api/v1/orgs', {
+      headers: { cookie: cookieHeader },
+      body: { name: 'Cookie Org', slug: orgSlug },
+    });
+    assert.equal(noCsrf.status, 403);
+    assert.equal(noCsrf.body.error.code, 'csrf_invalid');
+    assert.ok(noCsrf.headers.get('x-request-id'));
+
+    // 5. Wrong CSRF token (including another session's token) → 403 csrf_invalid.
+    const wrongCsrf = await app.api('POST', '/api/v1/orgs', {
+      headers: { cookie: cookieHeader, 'x-csrf-token': regCsrfVal },
+      body: { name: 'Cookie Org', slug: orgSlug },
+    });
+    assert.equal(wrongCsrf.status, 403);
+    assert.equal(wrongCsrf.body.error.code, 'csrf_invalid');
+
+    // 6. Valid CSRF token → succeeds.
+    const withCsrf = await app.api('POST', '/api/v1/orgs', {
+      headers: { cookie: cookieHeader, 'x-csrf-token': csrfVal },
+      body: { name: 'Cookie Org', slug: orgSlug },
+    });
+    assert.equal(withCsrf.status, 201);
+    assert.equal(withCsrf.body.organization.slug, orgSlug);
+
+    // 7. Bearer regression: valid Bearer needs NO CSRF even when a session cookie is present.
+    const bearerOrgSlug = `bearer-org-${Date.now()}`;
+    const bearerWithCookie = await app.api('POST', '/api/v1/orgs', {
+      token: reg.body.token,
+      headers: { cookie: cookieHeader },
+      body: { name: 'Bearer Org', slug: bearerOrgSlug },
+    });
+    assert.equal(bearerWithCookie.status, 201);
+
+    // 8. Present-but-invalid Bearer ALWAYS → 401 even when a valid session cookie is present (protected and public).
+    const invalidBearerProtected = await app.api('GET', '/api/v1/me', {
+      token: 'invalid-bearer-token',
+      headers: { cookie: cookieHeader },
+    });
+    assert.equal(invalidBearerProtected.status, 401);
+    assert.equal(invalidBearerProtected.body.error.code, 'unauthenticated');
+
+    const invalidBearerPublic = await app.api('GET', '/api/v1/meta', {
+      token: 'invalid-bearer-token',
+      headers: { cookie: cookieHeader },
+    });
+    assert.equal(invalidBearerPublic.status, 401);
+    assert.equal(invalidBearerPublic.body.error.code, 'unauthenticated');
+
+    // 9. Cookie logout without CSRF is refused; with CSRF clears cookies and revokes the session.
+    const logoutNoCsrf = await app.api('POST', '/api/v1/auth/logout', {
+      headers: { cookie: cookieHeader },
+    });
+    assert.equal(logoutNoCsrf.status, 403);
+    assert.equal(logoutNoCsrf.body.error.code, 'csrf_invalid');
+
+    const logoutOk = await app.api('POST', '/api/v1/auth/logout', {
+      headers: { cookie: cookieHeader, 'x-csrf-token': csrfVal },
+    });
+    assert.equal(logoutOk.status, 200);
+    assert.equal(logoutOk.body.ok, true);
+    const cleared = parseSetCookies(logoutOk.headers);
+    assert.match(cleared.get('sy_session') ?? '', /Max-Age=0/i);
+    assert.match(cleared.get('sy_csrf') ?? '', /Max-Age=0/i);
+
+    const afterLogout = await app.api('GET', '/api/v1/me', { headers: { cookie: cookieHeader } });
+    assert.equal(afterLogout.status, 401);
+
+    // 10. A stale/revoked session cookie does NOT block logging in again on public /auth/login.
+    const relogin = await app.api('POST', '/api/v1/auth/login', {
+      headers: { cookie: cookieHeader },
+      body: { email, password: 'password-1234' },
+    });
+    assert.equal(relogin.status, 200);
+  });
 });

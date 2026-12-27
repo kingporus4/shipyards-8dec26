@@ -37,7 +37,6 @@ interface DeliverableDetailProps {
   canBuild: boolean;
   agents: Agent[];
   aiAvailable: boolean;
-  token: string;
   onLocalChange(updated: Deliverable): void;
   onChanged(): void;
 }
@@ -49,7 +48,6 @@ export function DeliverableDetail({
   canBuild,
   agents,
   aiAvailable,
-  token,
   onLocalChange,
   onChanged,
 }: DeliverableDetailProps) {
@@ -71,7 +69,7 @@ export function DeliverableDetail({
     if (busy) return;
     setBusy('status');
     try {
-      const { deliverable: updated } = await api.changeDeliverableStatus(token, d.id, to, d.version);
+      const { deliverable: updated } = await api.changeDeliverableStatus(d.id, to, d.version);
       onLocalChange(updated);
       if (to === 'verified') toast.success('Deliverable verified', 'Evidence is on record and the gate is closed.');
       else toast.success(`Moved to ${STATUS_LABEL[to]}`, STATUS_HINT[to]);
@@ -97,7 +95,7 @@ export function DeliverableDetail({
     if (!canAudit || busy) return;
     setBusy('audit');
     try {
-      const res = await api.startAgentRun(token, yardId, {
+      const res = await api.startAgentRun(yardId, {
         mode: 'audit-deliverable',
         deliverableId: d.id,
         agentSlug: auditAgent?.slug,
@@ -128,7 +126,7 @@ export function DeliverableDetail({
     setBusy(stage.id);
     setStageError(null);
     try {
-      const { stage: updatedStage } = await api.setStageCompleted(token, stage.id, !stage.completed);
+      const { stage: updatedStage } = await api.setStageCompleted(stage.id, !stage.completed);
       const updated: Deliverable = {
         ...d,
         stages: d.stages.map((s) => (s.id === updatedStage.id ? updatedStage : s)),
@@ -285,7 +283,6 @@ export function DeliverableDetail({
           {editing ? (
             <ContractEditor
               deliverable={d}
-              token={token}
               onCancel={() => setEditing(false)}
               onSaved={(updated) => {
                 setEditing(false);
@@ -488,13 +485,12 @@ function ContractItem({ label, value }: { label: string; value: string }) {
 
 interface ContractEditorProps {
   deliverable: Deliverable;
-  token: string;
   onCancel(): void;
   onSaved(updated: Deliverable): void;
   onReload(): void;
 }
 
-function ContractEditor({ deliverable, token, onCancel, onSaved, onReload }: ContractEditorProps) {
+function ContractEditor({ deliverable, onCancel, onSaved, onReload }: ContractEditorProps) {
   const ids = useFieldIds('contract');
   const [title, setTitle] = useState(deliverable.title);
   const [domainConstraint, setDomainConstraint] = useState(deliverable.contract.domainConstraint);
@@ -536,7 +532,7 @@ function ContractEditor({ deliverable, token, onCancel, onSaved, onReload }: Con
     setError(null);
     setConflict(false);
     try {
-      const { deliverable: updated } = await api.updateDeliverable(token, deliverable.id, deliverable.version, patch);
+      const { deliverable: updated } = await api.updateDeliverable(deliverable.id, deliverable.version, patch);
       onSaved(updated);
     } catch (err) {
       const e2 = toApiError(err);

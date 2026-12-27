@@ -22,7 +22,7 @@ export function OverviewPage() {
   const orgName = activeOrg?.name ?? 'Workspace';
   const canBuild = roleAtLeast(activeOrg?.role, 'builder');
 
-  const res = useResource(orgId ? `yards:${orgId}:${revision}` : null, (t) => api.listYards(t, orgId!));
+  const res = useResource(orgId ? `yards:${orgId}:${revision}` : null, () => api.listYards(orgId!));
   const yards = res.data?.yards ?? null;
 
   return (

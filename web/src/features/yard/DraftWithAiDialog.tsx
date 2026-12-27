@@ -65,7 +65,7 @@ export function DraftWithAiDialog({
     setFormError(null);
     setSubmitting(true);
     try {
-      const res = await api.startAgentRun(session.token, yardId, {
+      const res = await api.startAgentRun(yardId, {
         mode: 'draft-deliverable',
         prompt: clean,
         ...(effectiveAgent ? { agentSlug: effectiveAgent } : {}),

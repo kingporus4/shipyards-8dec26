@@ -37,16 +37,16 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [newYardOpen, setNewYardOpen] = useState(false);
 
   const orgId = activeOrg?.id ?? null;
-  const token = session?.token ?? null;
+  const hasSession = Boolean(session);
 
-  const yardsRes = useResource<{ yards: YardWithMomentum[] }>(orgId ? `yards:${orgId}:${revision}` : null, (t) =>
-    api.listYards(t, orgId!)
+  const yardsRes = useResource<{ yards: YardWithMomentum[] }>(orgId ? `yards:${orgId}:${revision}` : null, () =>
+    api.listYards(orgId!)
   );
-  const pendingRes = useResource<{ approvals: Array<{ id: string }> }>(orgId ? `pending:${orgId}:${revision}` : null, (t) =>
-    api.listApprovals(t, orgId!, { status: 'pending' })
+  const pendingRes = useResource<{ approvals: Array<{ id: string }> }>(orgId ? `pending:${orgId}:${revision}` : null, () =>
+    api.listApprovals(orgId!, { status: 'pending' })
   );
-  const healthRes = useResource(token ? 'health' : null, () => api.health());
-  const metaRes = useResource(token ? 'meta' : null, () => api.meta());
+  const healthRes = useResource(hasSession ? 'health' : null, () => api.health());
+  const metaRes = useResource(hasSession ? 'meta' : null, () => api.meta());
 
   useEffect(() => {
     setMobileOpen(false);

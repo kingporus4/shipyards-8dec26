@@ -70,6 +70,7 @@ export function ErrorState({
         <p className="text-[13px] font-medium text-fg">{errorTitle(error)}</p>
         <p className="mt-0.5 break-words text-[12.5px] leading-relaxed text-fg-muted">
           {error.message}
+          <span className="ml-1.5 font-mono text-[11px] text-fg-subtle">{error.code}</span>
           {error.requestId ? <span className="ml-1.5 font-mono text-[11px] text-fg-subtle">ref {error.requestId.slice(0, 8)}</span> : null}
         </p>
         {onRetry && (

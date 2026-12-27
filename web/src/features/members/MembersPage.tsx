@@ -25,14 +25,13 @@ export function MembersPage() {
   const toast = useToast();
   const ids = useFieldIds('invite-email');
 
-  const token = session?.token ?? '';
   const orgId = activeOrg?.id ?? '';
   const orgName = activeOrg?.name ?? 'Workspace';
   const role: OrgRole = activeOrg?.role ?? 'reviewer';
   const canManage = roleAtLeast(role, 'admin');
   const myUserId = me?.user.id ?? session?.user.id ?? '';
 
-  const membersRes = useResource(orgId ? `members:${orgId}` : null, (t) => api.listMembers(t, orgId));
+  const membersRes = useResource(orgId ? `members:${orgId}` : null, () => api.listMembers(orgId));
   const members = membersRes.data?.members ?? null;
 
   const [email, setEmail] = useState('');
@@ -54,7 +53,7 @@ export function MembersPage() {
     setFormError(null);
     setAdding(true);
     try {
-      const res = await api.addMember(token, orgId, { email: clean, role: newRole });
+      const res = await api.addMember(orgId, { email: clean, role: newRole });
       if (res.change === 'added') {
         toast.success('Member added', `${res.member.name} joined as ${res.member.role}.`);
       } else if (res.change === 'role_changed') {
@@ -84,7 +83,7 @@ export function MembersPage() {
     if (busyId) return;
     setBusyId(member.userId);
     try {
-      const res = await api.addMember(token, orgId, { email: member.email, role: nextRole });
+      const res = await api.addMember(orgId, { email: member.email, role: nextRole });
       if (res.change === 'role_changed') {
         toast.success('Role updated', `${res.member.name} is now ${res.member.role}.`);
       } else {

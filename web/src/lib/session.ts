@@ -1,52 +1,37 @@
-import type { User } from './types.ts';
+const LEGACY_STORAGE_KEY = 'shipyards.session.v1';
+export const CSRF_COOKIE_NAME = 'sy_csrf';
 
-const STORAGE_KEY = 'shipyards.session.v1';
-
-export interface StoredSession {
-  token: string;
-  user: User;
-  expiresAt: string;
-  activeOrgId: string | null;
+/**
+ * Remove any pre-D16 bearer token left in localStorage by older console builds.
+ * Session tokens are never stored in browser storage; the server manages the
+ * HttpOnly `sy_session` cookie.
+ */
+export function clearLegacyStoredSession(): void {
+  try {
+    window.localStorage.removeItem(LEGACY_STORAGE_KEY);
+  } catch {
+    // Storage may be unavailable (private mode, blocked cookies).
+  }
 }
 
-export function loadSession(now: number = Date.now()): StoredSession | null {
+/**
+ * Read the JS-readable, session-bound CSRF cookie set alongside `sy_session`.
+ * Returns null when signed out or when the cookie is not present.
+ */
+export function getCsrfToken(): string | null {
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw = document.cookie;
     if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<StoredSession>;
-    if (typeof parsed.token !== 'string' || parsed.token.length < 16) return null;
-    const user = parsed.user as Partial<User> | undefined;
-    if (!user || typeof user.id !== 'string' || typeof user.email !== 'string' || typeof user.name !== 'string') {
-      return null;
+    for (const part of raw.split(';')) {
+      const eq = part.indexOf('=');
+      if (eq <= 0) continue;
+      const name = part.slice(0, eq).trim();
+      if (name !== CSRF_COOKIE_NAME) continue;
+      const val = part.slice(eq + 1).trim();
+      return val ? decodeURIComponent(val) : null;
     }
-    const expiresAt = typeof parsed.expiresAt === 'string' ? parsed.expiresAt : '';
-    if (expiresAt && Date.parse(expiresAt) < now) {
-      window.localStorage.removeItem(STORAGE_KEY);
-      return null;
-    }
-    return {
-      token: parsed.token,
-      user: { id: user.id, email: user.email, name: user.name },
-      expiresAt,
-      activeOrgId: typeof parsed.activeOrgId === 'string' ? parsed.activeOrgId : null,
-    };
+    return null;
   } catch {
     return null;
-  }
-}
-
-export function saveSession(session: StoredSession): void {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(session));
-  } catch {
-    // Storage may be unavailable (private mode, quota) — the in-memory session still works.
-  }
-}
-
-export function clearSession(): void {
-  try {
-    window.localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    // ignore
   }
 }

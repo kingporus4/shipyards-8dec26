@@ -1,6 +1,6 @@
 # 13 — Craft · Backend & API: The Contract and the Machine Behind It
 
-> **Orientation.** *The HTTP contract of the ShipYards platform — the request pipeline every route passes through, the error envelope and every code in use, validation and concurrency rules, the complete endpoint reference of what exists, the process and its configuration — and the standard any new route must meet.* **Built and verified:** the whole platform backend in `platform/` (Express 5, PostgreSQL 17, `/api/v1`), 24 routes across Helm, Keel, Foundry, Evidence, Logbook and Ops; 27 automated tests in 5 suites; a benchmark script. **Planned:** authentication transport for browsers (cookies), webhooks/events out, idempotency expiry, distributed rate limiting, an API description file. Design decisions D1–D15 are in `platform/docs/ARCHITECTURE.md`.
+> **Orientation.** *The HTTP contract of the ShipYards platform — the request pipeline every route passes through, the error envelope and every code in use, validation and concurrency rules, the complete endpoint reference of what exists, the process and its configuration — and the standard any new route must meet.* **Built and verified:** the platform backend in `platform/` (Express 5, PostgreSQL 17, `/api/v1`), 24 routes across Helm, Keel, Foundry, Evidence, Logbook and Ops; cookie + CSRF session auth alongside `Authorization: Bearer` (D16); 28 automated tests in 5 suites; a benchmark script. **Planned:** CORS for cross-origin clients, webhooks/events out, idempotency expiry, distributed rate limiting, an API description file. Design decisions D1–D15 are in `platform/docs/ARCHITECTURE.md`; D16 is in `docs/17-decisions.md` §5.
 >
 > Read after `docs/12-frontend.md`. System rules: `docs/04-system.md` §3, §6, §7. Data and security: `docs/14-data-security.md`. Layer behaviours: `docs/05-layer-1-helm-talent.md`, `docs/06-layer-2-keel.md`, `docs/07-layer-3-yard.md`, `docs/08-layer-4-foundry.md`, `docs/09-layer-5-slipway.md`.
 
@@ -45,7 +45,7 @@ Every screen, every agent action and every future integration talks to the platf
 
 ### 3.2 Invariants
 
-- **INV-API-1 — Auth is resolved once, by the pipeline.** An `Authorization: Bearer <token>` header that is present but invalid → `401` on any route, including public ones. A route with `auth !== false` requires a valid session → `401 unauthenticated`. Authenticated routes run with `ctx.auth = {userId, email, name}`. *Enforced by:* `Api.handle` lines 85–98. *Tests:* `helm.test.ts` (login/session), all suites exercise 401 paths.
+- **INV-API-1 — Auth and CSRF are resolved once, by the pipeline.** `Authorization: Bearer <token>` is checked first: if present and invalid → `401 unauthenticated` on any route, including public ones (never falls back to a cookie). Otherwise the `sy_session` cookie is checked: valid → `authSource = 'cookie'`; invalid on a protected route → `401 unauthenticated`; invalid on a public route (`auth: false`) → ignored so a stale cookie cannot block login/register. On cookie-authenticated non-safe methods (`POST`, `PATCH`, `PUT`, `DELETE`), header `x-csrf-token` must match the session's HMAC-derived CSRF token in constant time, else `403 csrf_invalid`. Bearer-authenticated requests are not subject to CSRF. A route with `auth !== false` requires a valid session → `401 unauthenticated`. Authenticated routes run with `ctx.auth = {userId, email, name}`. *Enforced by:* `Api.handle` (`platform/src/http/route.ts`) and `platform/src/http/cookies.ts`. *Tests:* `helm.test.ts` (login/session + D16 cookie/CSRF/bearer precedence), all suites exercise 401 paths.
 - **INV-API-2 — Every write is one transaction.** Mutating routes run inside `BEGIN…COMMIT` (default `tx = method !== 'GET'` unless a route opts out); the domain change, its Logbook event(s) and any idempotency record commit together or not at all. *Enforced by:* `Api.handle` + `withTransaction`. *Tested:* `spine.test.ts` (append-only Logbook, collapsed idempotent duplicates).
 - **INV-API-3 — Role checks use one ladder.** `owner (4) > admin (3) > supervisor (2) > builder (1) > reviewer (0)`; `assertOrgRole(db, orgId, userId, min)` answers `404 not_found` "Organization" if the org is missing, `403 forbidden` "You are not a member of this organization." if the caller has no membership, `403 forbidden` "This action requires the ${min} role or higher." otherwise. *Enforced by:* `platform/src/modules/helm/rbac.ts`. *Tests:* `helm.test.ts` (membership RBAC, non-member 403), `keel.test.ts` (reviewers read not mutate, outsiders rejected), `evidence.test.ts` (reviewer cannot trigger a check).
 - **INV-API-4 — Input is validated strictly.** Every body and path parameter is parsed with Zod (`strictObject` = `.strict()`, unknown keys rejected); invalid input → `400 validation_failed` with `details: [{path, message}]`; malformed JSON → `400 invalid_json`; over 1 MB → `413 payload_too_large`; a malformed UUID in a path or PostgreSQL `22P02` → `400 invalid_request`. *Enforced by:* `http/errors.ts`, `http/validate.ts`. *Tests:* every suite.
@@ -65,7 +65,7 @@ Every screen, every agent action and every future integration talks to the platf
 2. **Security headers** (global, `middleware.ts` `securityHeaders`): `x-content-type-options: nosniff`, `x-frame-options: DENY`, `referrer-policy: no-referrer`, `cache-control: no-store`.
 3. **Request log** (global, unless `LOG_REQUESTS=false`): one JSON line `{level:'info', msg:'request', requestId, method, path: req.originalUrl, status, ms}` on response finish.
 4. **JSON body** — `express.json({limit: '1mb'})`; parse failure → `400 invalid_json`; too large → `413 payload_too_large`.
-5. **Auth** — `Authorization: Bearer <token>` → session lookup (token hashed, not expired, not revoked); an invalid presented token → `401 unauthenticated` "Session is missing, expired or revoked."; a route needing auth with no token → `401 unauthenticated` "Authentication required.".
+5. **Auth & CSRF** — `Authorization: Bearer <token>` takes precedence (invalid bearer always → `401`, no CSRF required). Else checks `sy_session` cookie (token hashed, not expired, not revoked); stale cookie on a public route is treated as unauthenticated; missing/invalid session on a protected route → `401 unauthenticated`. If `authSource === 'cookie'` and method is not `GET`/`HEAD`/`OPTIONS`, validates `x-csrf-token` against `HMAC-SHA256(rawSessionToken, 'shipyards-csrf-v1')` via `timingSafeEqual` → `403 csrf_invalid` on mismatch/missing.
 6. **Rate limit** — only on routes that declare it; see INV-API-9.
 7. **Transaction** — `BEGIN` unless `tx: false` (or a GET with no override).
 8. **Idempotency** — only on routes marked `idempotent`; see INV-API-7.
@@ -93,6 +93,7 @@ Success responses are the resource objects named in §7. Every error response is
 | 400 | `invalid_repo` | GitHub repo slug/URL cannot be parsed | `Enter a valid GitHub repository (owner/repo).` |
 | 401 | `unauthenticated` | No session on a protected route; invalid/expired/revoked bearer token; idempotency key without auth | `Authentication required.` / `Session is missing, expired or revoked.` |
 | 401 | `invalid_credentials` | Wrong email or password on login | `Email or password is incorrect.` |
+| 403 | `csrf_invalid` | Cookie-authenticated non-safe request missing or carrying an invalid `x-csrf-token` header | `Missing or invalid CSRF token.` |
 | 403 | `forbidden` | Not a member; role below the required level; self-decision of an approval by a supervisor/builder/reviewer | `You are not a member of this organization.` / `This action requires the ${min} role or higher.` / `You cannot decide your own approval request.` |
 | 404 | `not_found` | Missing or invisible resource (`${what} not found.`), unknown route (`Route not found.`) | `Yard not found.` |
 | 409 | `conflict` | Same `Idempotency-Key` concurrently in progress | `A concurrent request with the same Idempotency-Key is in progress.` |
@@ -125,7 +126,7 @@ Two codes exist in service code but are unreachable through HTTP because the rou
 - **ETag / If-Match** — only Deliverables are versioned today. `ETag: "v<n>"` on create, PATCH, status change. `parseIfMatch` accepts optional `W/`, quoted or bare value, optional leading `v`, positive integer; anything else is treated as no version.
 - **Slugs** — Organization: schema length 3–48 and `SLUG_RE = /^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])?$/` with no `--`; invalid → `400 invalid_request` "Slug must be 3–48 lowercase letters, digits or single hyphens.". Yard: explicit bad slug → `400 invalid_request` "Yard slug must be 2–48 lowercase letters, digits or hyphens."; omitted → derived from the name with a suffix on collision. Collisions → `409 slug_taken`.
 - **Timestamps** — ISO-8601 UTC strings; ids are UUIDv4 strings.
-- **Auth** — opaque bearer tokens; only the SHA-256 hash is stored (`sessions.token_hash`); TTL `SESSION_TTL_DAYS` (default 30); logout revokes.
+- **Auth** — opaque 32-byte random tokens; only the SHA-256 hash is stored (`sessions.token_hash`); TTL `SESSION_TTL_DAYS` (default 30); logout revokes and clears cookies. Transport (D16): `Authorization: Bearer` header for API clients, or `sy_session` (`HttpOnly; SameSite=Lax; Path=/`) + `sy_csrf` (JS-readable HMAC-SHA256 bound to the session token; echoed in `x-csrf-token` on mutations) for browsers; `Secure` is governed by `COOKIE_SECURE` (`auto` checks `req.secure` or first `X-Forwarded-Proto === 'https'`).
 
 ## 7. What exists today — endpoint reference
 
@@ -142,9 +143,9 @@ Base: `/api/v1` unless noted. "Role" is the minimum organization role for the ca
 
 | Method & path | Role | Request | Success | Refusals (selection) |
 |---|---|---|---|---|
-| `POST /auth/register` | public | `{email, name 1–120, password 8–200}` | `201 {user, token, tokenType:'Bearer', expiresAt}` | `400 validation_failed`, `409 email_taken`, `429` (30/min per IP) |
-| `POST /auth/login` | public | `{email, password}` | `200 {user, token, tokenType, expiresAt}` | `401 invalid_credentials`, `400`, `429` |
-| `POST /auth/logout` | any | — | `200 {ok:true}` | `401` |
+| `POST /auth/register` | public | `{email, name 1–120, password 8–200}` | `201 {user, token, tokenType:'Bearer', expiresAt}` + `Set-Cookie: sy_session` (`HttpOnly`), `sy_csrf` | `400 validation_failed`, `409 email_taken`, `429` (30/min per IP) |
+| `POST /auth/login` | public | `{email, password}` | `200 {user, token, tokenType, expiresAt}` + `Set-Cookie: sy_session` (`HttpOnly`), `sy_csrf` | `401 invalid_credentials`, `400`, `429` |
+| `POST /auth/logout` | any | — | `200 {ok:true}` + clears `sy_session` and `sy_csrf` | `401`, `403 csrf_invalid` (cookie auth) |
 | `GET /me` | any | — | `200 {user:{id,email,name}, organizations}` | `401` |
 | `POST /orgs` | any (idempotent) | `{name 2–120, slug 3–48}` | `201 {organization}` — caller becomes `owner` | `409 slug_taken`, `400`, `422 idempotency_key_reuse` |
 | `GET /orgs/:orgId/members` | reviewer | — | `200 {members}` | `403`, `404 not_found` |
@@ -203,7 +204,8 @@ A failed provider call or a model output that fails schema validation is recorde
 |---|---|---|
 | `PORT` | `4100` | HTTP port |
 | `DATABASE_URL` | `postgres://shipyards:shipyards@127.0.0.1:54329/shipyards` | PostgreSQL connection |
-| `SESSION_TTL_DAYS` | `30` | Session lifetime |
+| `SESSION_TTL_DAYS` | `30` | Session and cookie lifetime |
+| `COOKIE_SECURE` | `auto` | `auto` sets `Secure` when `req.secure` or first `X-Forwarded-Proto` is `https`; `true`/`false` force it |
 | `AI_PROVIDER` | `gemini` (only the exact value `stub` selects the stub) | Provider gateway mode |
 | `GEMINI_API_KEY` | unset | Enables real AI; unset → `503 ai_not_configured` on runs |
 | `GEMINI_MODEL` | `gemini-3.1-flash-lite` | Model name |
@@ -219,7 +221,7 @@ Constants: `PLATFORM_NAME = 'ShipYards Platform'`, `PLATFORM_VERSION = '0.1.0'`.
 
 - **No API description file** — no OpenAPI/Swagger document is generated or maintained; this doc and the source are the contract.
 - **No API version negotiation or deprecation policy** — `/api/v1` is a path prefix only.
-- **No cookie session, no CORS configuration, no CSRF protection.** D4 says opaque bearer tokens; cookies are "added with the frontend wiring" and are not built. A browser on another origin cannot call the API today; the Vite proxy avoids the need in development.
+- **No CORS configuration.** Same-origin cookie + CSRF (D16) is built and verified on local HTTP (`sy_session`, `sy_csrf`, `x-csrf-token`); a browser on another origin still cannot call the API today (Vite proxies `/api` same-origin in development; cross-origin transport is open under OD-101/OD-109).
 - **No webhooks, no server-sent events, no WebSocket, no outbound event delivery** of any kind. The Logbook is the only event output and is pull-only.
 - **Idempotency keys never expire.** `ARCHITECTURE.md` D7/§5 and `docs/04-system.md` §6–§7 say "24 h window"; the code (`http/route.ts` SELECT by `user_id, key` with no time filter) does not enforce any expiry and `idempotency_keys` has no cleanup job. The row persists indefinitely. (Corrected in `docs/04-system.md` on 2026-12-26; expiry is an open decision.)
 - **Request logs do not carry `userId`.** `ARCHITECTURE.md` §7 lists it; `middleware.ts` logs only `requestId, method, path, status, ms`. (Recorded here; `platform/` documentation is left for its owner.)
@@ -263,26 +265,26 @@ Constants: `PLATFORM_NAME = 'ShipYards Platform'`, `PLATFORM_VERSION = '0.1.0'`.
 ## 13. How we prove it
 
 - **Typecheck — verified 2026-12-26:** `cd platform && npm run typecheck` (`tsc --noEmit`, TypeScript 7.1.2) → exit 0, no output.
-- **Tests — verified 2026-12-26:** `cd platform && npm test` runs `tsx --test --test-concurrency=1 tests/*.test.ts` against a real `shipyards_test` PostgreSQL database, truncating tables between tests. 5 suites, 27 tests:
-  - `helm.test.ts` (4) — register duplicate 409 / weak password 400; login, `/me`, logout; org creation slug rules and idempotency; membership RBAC, self-role guard, last-owner guard, non-member 403.
+- **Tests — verified 2026-12-26 (M1.1):** `npm --prefix platform test` runs `tsx --test --test-concurrency=1 tests/*.test.ts` against a real `shipyards_test` PostgreSQL database, truncating tables between tests. 5 suites, 28 tests, 0 failures:
+  - `helm.test.ts` (5) — register duplicate 409 / weak password 400; login, `/me`, logout; org creation slug rules and idempotency; membership RBAC, self-role guard, last-owner guard, non-member 403; D16 cookie auth (`HttpOnly` attributes, `Max-Age`/`Expires` match, `X-Forwarded-Proto: https` `Secure` switching, cookie-only `GET /me`, CSRF missing/wrong-session/valid on `POST /orgs`, bearer-with-cookie needing no CSRF, invalid bearer with valid cookie returning 401 on protected and public routes, logout CSRF/clear/revoke, stale cookie not blocking re-login).
   - `keel.test.ts` (5) — Yard slugs and momentum; Deliverable contract, ordered stages, positions, momentum, stage toggle; optimistic concurrency (If-Match required, stale 409, version bumps); lifecycle forward-only and `verified` requires linked passing evidence; RBAC (reviewers read not mutate, outsiders rejected, unknown ids 404).
   - `foundry.test.ts` (8) — agent registry; draft run → pending approval and nothing lands until a supervisor approves; a supervisor cannot approve their own request but an owner can; rejecting leaves the Yard untouched and decided approvals are final; audit is needs-work until stages complete then pass, and passing evidence unlocks verification; run validation is 4xx and never 500; AI not configured is `503 ai_not_configured` with no run row; agent runs are rate limited per user.
   - `evidence.test.ts` (6) — repo parsing and snapshot, invalid slug 400 never recorded, live check records evidence + event, 404 still recorded `not_found`, list order and logbook events, reviewer cannot trigger.
   - `spine.test.ts` (4) — health and meta report real state; the full spine idea → org → Yard → draft → approval → build → audit → verified → evidence → Logbook; Idempotency-Key replay, reuse 422, concurrent collapse; Logbook append-only at the database level (trigger raises `check_violation`).
-- **Bench — run 2026-12-26** (`scripts/bench.ts`, 16 connections, 4 s per endpoint, stub AI, child server on a free port; targets: reads p97.5 < 20 ms, mutations < 50 ms):
+- **Bench — re-run 2026-12-26 (M1.1, container environment — missed latency gates):** `npm --prefix platform run bench` (16 connections, 4 s per endpoint, stub AI, child server on a free port; targets: reads p97.5 ≤ 20 ms, mutations ≤ 50 ms) exited 1 with **0 errors and 0 non-2xx responses** across all 8 endpoints:
 
-  | Endpoint | Throughput | p97.5 |
+  | Endpoint | Earlier local baseline (p97.5) | M1.1 container run (rps / p50 / p97.5 / p99) |
   |---|---|---|
-  | `GET /api/health` | 2 653 rps | 12 ms |
-  | `GET /api/v1/me` | 3 717 rps | 8 ms |
-  | `GET /orgs/:id/yards` | 1 648 rps | 15 ms |
-  | `GET /yards/:id` | 1 683 rps | 13 ms |
-  | `GET /yards/:id/logbook` | 1 806 rps | 13 ms |
-  | `GET /orgs/:id/approvals` | 3 168 rps | 9 ms |
-  | `POST /yards/:id/deliverables` | 1 326 rps | 25 ms |
-  | `POST /yards/:id/agent-runs` (draft, stub) | 686 rps | 41 ms |
+  | `GET /api/health` | 2 653 rps / 12 ms | 899 rps / 15.0 ms / 34.0 ms / 40.0 ms (FAIL ≤20 ms) |
+  | `GET /api/v1/me` | 3 717 rps / 8 ms | 1 095 rps / 13.0 ms / 25.0 ms / 31.0 ms (FAIL ≤20 ms) |
+  | `GET /orgs/:id/yards` | 1 648 rps / 15 ms | 645 rps / 23.0 ms / 38.0 ms / 43.0 ms (FAIL ≤20 ms) |
+  | `GET /yards/:id` | 1 683 rps / 13 ms | 663 rps / 23.0 ms / 35.0 ms / 38.0 ms (FAIL ≤20 ms) |
+  | `GET /yards/:id/logbook` | 1 806 rps / 13 ms | 730 rps / 21.0 ms / 33.0 ms / 38.0 ms (FAIL ≤20 ms) |
+  | `GET /orgs/:id/approvals` | 3 168 rps / 9 ms | 918 rps / 16.0 ms / 28.0 ms / 33.0 ms (FAIL ≤20 ms) |
+  | `POST /yards/:id/deliverables` | 1 326 rps / 25 ms | 491 rps / 29.0 ms / 62.0 ms / 74.0 ms (FAIL ≤50 ms) |
+  | `POST /yards/:id/agent-runs` (draft, stub) | 686 rps / 41 ms | 315 rps / 49.0 ms / 67.0 ms / 72.0 ms (FAIL ≤50 ms) |
 
-  The script exits non-zero if any target is missed. These are single-process numbers on one machine against a local embedded database — a baseline, not a capacity guarantee.
+  Even unauthenticated `GET /api/health` (no cookie/CSRF code path) exceeded 20 ms (`34.0 ms`) and was slower than authenticated `GET /api/v1/me` (`25.0 ms`), indicating container CPU baseline rather than auth regression, though a same-machine re-bench is still needed to re-confirm the original hardware baseline.
 - **Not verified:** a real Gemini call and a real GitHub call with a token (needs keys; a smoke test is an owner checkpoint); behaviour under more than one server instance (rate limit and idempotency in multi-process deployment); the 500 path.
 
 ## 14. Open decisions

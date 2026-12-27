@@ -9,16 +9,15 @@ import { PageHeader } from '../../components/ui/PageHeader.tsx';
 import { ApprovalsTab } from '../yard/ApprovalsTab.tsx';
 
 export function ApprovalsPage() {
-  const { session, activeOrg } = useAuth();
+  const { activeOrg } = useAuth();
   const { bump } = useRevision();
-  const token = session?.token ?? '';
   const orgId = activeOrg?.id ?? '';
   const orgName = activeOrg?.name ?? 'Workspace';
   const role = activeOrg?.role ?? 'reviewer';
 
-  const approvalsRes = useResource(orgId ? `approvals:${orgId}:all` : null, (t) => api.listApprovals(t, orgId));
-  const membersRes = useResource(orgId ? `members:${orgId}` : null, (t) => api.listMembers(t, orgId));
-  const yardsRes = useResource(orgId ? `yards:${orgId}` : null, (t) => api.listYards(t, orgId));
+  const approvalsRes = useResource(orgId ? `approvals:${orgId}:all` : null, () => api.listApprovals(orgId));
+  const membersRes = useResource(orgId ? `members:${orgId}` : null, () => api.listMembers(orgId));
+  const yardsRes = useResource(orgId ? `yards:${orgId}` : null, () => api.listYards(orgId));
 
   const approvals = approvalsRes.data?.approvals ?? [];
   const pending = approvals.filter((a) => a.status === 'pending').length;
@@ -53,7 +52,6 @@ export function ApprovalsPage() {
         error={approvalsRes.error}
         onRetry={approvalsRes.reload}
         role={role}
-        token={token}
         members={membersRes.data?.members ?? []}
         yardLabels={yardLabels}
         onDecided={() => {

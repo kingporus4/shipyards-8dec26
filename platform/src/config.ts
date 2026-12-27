@@ -4,11 +4,13 @@ export const PLATFORM_NAME = 'ShipYards Platform';
 export const PLATFORM_VERSION = '0.1.0';
 
 export type AiProviderMode = 'gemini' | 'stub';
+export type CookieSecureMode = 'auto' | 'true' | 'false';
 
 export interface Config {
   port: number;
   databaseUrl: string;
   sessionTtlDays: number;
+  cookieSecure: CookieSecureMode;
   aiProvider: AiProviderMode;
   geminiApiKey: string | null;
   geminiModel: string;
@@ -26,6 +28,13 @@ function readInt(env: NodeJS.ProcessEnv, name: string, fallback: number): number
   return Number.isFinite(parsed) && parsed > 0 ? parsed : fallback;
 }
 
+function readCookieSecure(env: NodeJS.ProcessEnv): CookieSecureMode {
+  const raw = env.COOKIE_SECURE?.trim().toLowerCase();
+  if (raw === 'true' || raw === '1') return 'true';
+  if (raw === 'false' || raw === '0') return 'false';
+  return 'auto';
+}
+
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
   const aiProvider = env.AI_PROVIDER === 'stub' ? 'stub' : 'gemini';
   return {
@@ -33,6 +42,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
     databaseUrl:
       env.DATABASE_URL ?? 'postgres://shipyards:shipyards@127.0.0.1:54329/shipyards',
     sessionTtlDays: readInt(env, 'SESSION_TTL_DAYS', 30),
+    cookieSecure: readCookieSecure(env),
     aiProvider,
     geminiApiKey: env.GEMINI_API_KEY?.trim() || null,
     geminiModel: env.GEMINI_MODEL?.trim() || 'gemini-3.1-flash-lite',

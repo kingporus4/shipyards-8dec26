@@ -24,7 +24,7 @@ export function LogbookTab({ yardId, members }: { yardId: string; members: Membe
   const { session } = useAuth();
   const { revision } = useRevision();
   const toast = useToast();
-  const token = session?.token ?? '';
+  const userId = session?.user.id ?? null;
 
   const [events, setEvents] = useState<LogbookEvent[]>([]);
   const [nextBefore, setNextBefore] = useState<number | null>(null);
@@ -34,11 +34,12 @@ export function LogbookTab({ yardId, members }: { yardId: string; members: Membe
   const seq = useRef(0);
 
   const loadFirst = useCallback(() => {
+    if (!userId) return;
     const mine = ++seq.current;
     setLoading(true);
     setError(null);
     api
-      .listLogbook(token, yardId, { limit: PAGE_SIZE })
+      .listLogbook(yardId, { limit: PAGE_SIZE })
       .then((page) => {
         if (mine !== seq.current) return;
         setEvents(page.events);
@@ -50,7 +51,7 @@ export function LogbookTab({ yardId, members }: { yardId: string; members: Membe
         setError(toApiError(err));
         setLoading(false);
       });
-  }, [token, yardId]);
+  }, [userId, yardId]);
 
   useEffect(() => {
     loadFirst();
@@ -64,7 +65,7 @@ export function LogbookTab({ yardId, members }: { yardId: string; members: Membe
     const mine = seq.current;
     setLoadingMore(true);
     try {
-      const page = await api.listLogbook(token, yardId, { limit: PAGE_SIZE, before: nextBefore });
+      const page = await api.listLogbook(yardId, { limit: PAGE_SIZE, before: nextBefore });
       if (mine !== seq.current) return;
       setEvents((prev) => {
         const seen = new Set(prev.map((e) => e.id));

@@ -91,6 +91,7 @@ export async function setupTestApp(overrides?: {
     port: 0,
     databaseUrl: TEST_DB_URL,
     sessionTtlDays: 30,
+    cookieSecure: 'auto',
     aiProvider: 'stub',
     geminiApiKey: null,
     geminiModel: 'gemini-3.1-flash-lite',

@@ -20,6 +20,8 @@ export const errors = {
     new AppError(401, 'unauthenticated', message),
   forbidden: (message = 'You do not have permission to perform this action.') =>
     new AppError(403, 'forbidden', message),
+  csrfInvalid: (message = 'Missing or invalid CSRF token.') =>
+    new AppError(403, 'csrf_invalid', message),
   notFound: (what = 'Resource') => new AppError(404, 'not_found', `${what} not found.`),
   conflict: (message: string) => new AppError(409, 'conflict', message),
   unprocessable: (code: string, message: string, details?: unknown) =>

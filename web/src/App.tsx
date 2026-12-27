@@ -69,24 +69,32 @@ function Routes() {
 }
 
 function RootRedirect() {
-  const { session } = useAuth();
+  const { session, meLoading } = useAuth();
+  if (meLoading) {
+    return (
+      <div role="status" className="flex min-h-dvh items-center justify-center bg-ink text-fg-muted">
+        <Spinner className="size-5" />
+        <span className="sr-only">Checking your session…</span>
+      </div>
+    );
+  }
   return <Navigate to={session ? '/app' : '/signin'} replace />;
 }
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { session, me, meLoading, meError, refreshMe, signOut } = useAuth();
 
-  if (!session) return <Navigate to="/signin" replace />;
+  if (meLoading && !me) {
+    return (
+      <div role="status" className="flex min-h-dvh items-center justify-center bg-ink text-fg-muted">
+        <Spinner className="size-5" />
+        <span className="sr-only">Loading your workspace…</span>
+      </div>
+    );
+  }
 
-  if (!me) {
-    if (meLoading) {
-      return (
-        <div role="status" className="flex min-h-dvh items-center justify-center bg-ink text-fg-muted">
-          <Spinner className="size-5" />
-          <span className="sr-only">Loading your workspace…</span>
-        </div>
-      );
-    }
+  if (!session || !me) {
+    if (!meError) return <Navigate to="/signin" replace />;
     return (
       <div className="grid-backdrop relative flex min-h-dvh items-center justify-center px-6">
         <div className="w-full max-w-sm animate-fade-up text-center">
@@ -95,7 +103,11 @@ function RequireAuth({ children }: { children: ReactNode }) {
           </div>
           <h1 className="mt-4 text-[18px] font-semibold tracking-[-0.02em] text-fg">Couldn’t load your workspace</h1>
           <p className="mt-1.5 text-[13px] leading-relaxed text-fg-muted">
-            {meError ?? 'The ShipYards platform did not answer.'}
+            {meError.message}
+          </p>
+          <p className="mt-1 font-mono text-[11px] text-fg-subtle">
+            {meError.code}
+            {meError.requestId ? ` · ref ${meError.requestId.slice(0, 8)}` : ''}
           </p>
           <div className="mt-5 flex items-center justify-center gap-2">
             <Button

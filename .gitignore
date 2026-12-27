@@ -1,8 +1,8 @@
-.DS_Store
 node_modules/
+build/
 dist/
-.pgdata/
-.env
-.env.*
-!.env.example
+coverage/
+.DS_Store
 *.log
+.env*
+!.env.example
