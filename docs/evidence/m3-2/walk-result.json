@@ -1,0 +1,732 @@
+{
+  "slice": "M3.2 — Approval gate depth",
+  "startedAt": "2026-12-30T08:54:44.692Z",
+  "finishedAt": "2026-12-30T08:55:07.424Z",
+  "status": "passed",
+  "notes": {
+    "aiProvider": "stub",
+    "aiStubDelayMs": 2500,
+    "runWorkerPollMs": 100,
+    "database": "fresh shipyards_m32 migrated 0001–0009",
+    "env": "AI_PROVIDER=stub AI_STUB_DELAY_MS=2500 RUN_WORKER_POLL_MS=100 RUN_WORKER_CONCURRENCY=4",
+    "noMockedApi": true,
+    "seededViaApi": "Compliance digest advanced scoped → executing → both stages completed → checks_passing through the public API as Ada Builder (not clicked through the UI); everything else was done through the console"
+  },
+  "steps": [
+    {
+      "at": "2026-12-30T08:54:45.627Z",
+      "name": "fresh database migrated",
+      "stdout": "Applied migrations: 0001_init.sql, 0002_keel_trust.sql, 0003_yard_scope_ownership.sql, 0004_yard_workspace.sql, 0005_notifications.sql, 0006_handover.sql, 0007_allocation.sql, 0008_run_lifecycle.sql, 0009_approval_gate_depth.sql"
+    },
+    {
+      "at": "2026-12-30T08:54:46.262Z",
+      "name": "platform API started",
+      "pid": 9866,
+      "aiStubDelayMs": 2500,
+      "runWorkerPollMs": 100
+    },
+    {
+      "at": "2026-12-30T08:54:46.661Z",
+      "name": "web dev server started",
+      "pid": 9869,
+      "url": "http://localhost:5173"
+    },
+    {
+      "at": "2026-12-30T08:54:46.966Z",
+      "name": "seeded identities, org, yard and two deliverables through the real API",
+      "orgId": "6733ec0e-77ab-462f-a8a3-c4c9271f3f6a",
+      "yardId": "d9efc03a-4b9f-4cc9-a009-2d076a265396",
+      "berthId": "fa436f64-2760-421e-94ab-2994e37e4690",
+      "digestId": "04da3e7f-2c7b-4ac6-a7c3-b5b0abc75c0d",
+      "digestStatus": "checks_passing",
+      "users": {
+        "owner": {
+          "userId": "cf8d76d7-b657-4415-9315-5918d4eeafb3",
+          "email": "grace.owner@shipyards.local"
+        },
+        "supervisor": {
+          "userId": "bd95f0b8-c41b-43b6-a87e-c9310ba1ff60",
+          "email": "sam.supervisor@shipyards.local"
+        },
+        "assignee": {
+          "userId": "d42a3393-d584-4f87-9c99-6c435c2887e1",
+          "email": "tessa.decider@shipyards.local"
+        },
+        "builder": {
+          "userId": "905a41c2-6750-419c-850f-e0e8e952d497",
+          "email": "ada.builder@shipyards.local"
+        },
+        "reviewer": {
+          "userId": "6b5baea1-e2fc-42bd-b509-9834ae1b6c3b",
+          "email": "ray.reviewer@shipyards.local"
+        }
+      }
+    },
+    {
+      "at": "2026-12-30T08:54:48.411Z",
+      "name": "screenshot 01-builder-propose.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-30T08:54:48.609Z",
+      "name": "screenshot 02-proposal-running.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-30T08:54:51.581Z",
+      "name": "screenshot 03-proposal-sent.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-30T08:54:51.590Z",
+      "name": "transition run finished",
+      "runId": "7130a728-cfbc-47f7-856e-14e9438e3c85",
+      "approvalId": "9fe5f302-d7a8-4af9-8757-4a75dc605cb8",
+      "wallMs": 2504
+    },
+    {
+      "at": "2026-12-30T08:54:52.677Z",
+      "name": "screenshot 04-supervisor-autonomy-approvals.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-30T08:54:52.878Z",
+      "name": "screenshot 05-assigned-lock.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-30T08:54:52.878Z",
+      "name": "approval assigned to Tessa Decider",
+      "approvalId": "9fe5f302-d7a8-4af9-8757-4a75dc605cb8"
+    },
+    {
+      "at": "2026-12-30T08:54:53.995Z",
+      "name": "screenshot 06-assignee-ready.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-30T08:54:54.141Z",
+      "name": "screenshot 07-assignee-approved.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-30T08:54:54.493Z",
+      "name": "screenshot 08-yard-executing.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-30T08:54:54.945Z",
+      "name": "screenshot 09-logbook-approval.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-30T08:54:58.544Z",
+      "name": "screenshot 10-draft-gate-approval.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-30T08:54:58.548Z",
+      "name": "draft run finished",
+      "runId": "597bf1ef-8a6a-4e2c-8f9a-9ff7a25a9239",
+      "approvalId": "bb75b65d-094b-4a47-8b73-2330cf675857",
+      "wallMs": 2502
+    },
+    {
+      "at": "2026-12-30T08:54:58.953Z",
+      "name": "screenshot 11-draft-approved.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-30T08:54:59.536Z",
+      "name": "screenshot 12-gate-propose.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-30T08:54:59.805Z",
+      "name": "screenshot 13-gate-proposal-running.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-30T08:55:02.615Z",
+      "name": "gate transition run finished",
+      "runId": "68a28500-5891-45df-b841-0471b97e2d38",
+      "approvalId": "e17e1058-d79d-4bfc-9394-01b23c9336ab",
+      "wallMs": 2502
+    },
+    {
+      "at": "2026-12-30T08:55:05.803Z",
+      "name": "screenshot 14-gate-audit-passed.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-30T08:55:05.833Z",
+      "name": "audit run finished",
+      "runId": "d7f86618-62bd-4d55-8d66-0047a2edcea4",
+      "wallMs": 2502,
+      "verdict": "pass"
+    },
+    {
+      "at": "2026-12-30T08:55:07.397Z",
+      "name": "screenshot 15-mobile-approvals.png",
+      "fullPage": true
+    }
+  ],
+  "checks": {
+    "fresh database shipyards_m32 migrated 0001_init.sql through 0009_approval_gate_depth.sql": true,
+    "seed: 5 accounts, org Harbor Collective, yard Launch Deck, Berth scheduler (scoped) and Compliance digest (checks_passing) through the real API": true,
+    "login as Ada Builder lands on /app and the yard shows Launch Deck": true,
+    "scoped Berth scheduler shows Propose with AI next to Start executing": true,
+    "Propose with AI POST returns 202 with a queued run row (startedAt null)": true,
+    "while the proposal run is in flight the move bar shows Cancel proposal and disables Start executing": true,
+    "proposal finishes with the Proposal sent for approval toast and the buttons return to normal": true,
+    "transition run succeeded on transition-planner and produced a pending status_transition approval scoped → executing": true,
+    "the gate holds: Berth scheduler is still scoped while the proposal waits": true,
+    "GET /api/v1/autonomy is authenticated and lists the three task classes with their autonomy": true,
+    "org Approvals page shows the autonomy strip (Draft and Propose need approval; Audit is autonomous)": true,
+    "supervisor sees the transition card with Proposed move, Scoped → Executing, rationale, assign control and Approve & move deliverable": true,
+    "supervisor can see Approve & move deliverable while the approval is unassigned": true,
+    "assign select offers Anyone (pool) plus only the eligible deciders (owner and supervisors)": true,
+    "assigning to Tessa shows the toast, chips Assigned · Tessa Decider, lock copy and Reassign — no Approve button for Sam": true,
+    "probes: non-assignee supervisor is refused (forbidden, assigned to another decider)": true,
+    "probes: builder is refused ({forbidden}) for deciding and assigning": true,
+    "probes: assigning to an ineligible member or an unknown user is 422 assignee_not_eligible": true,
+    "probes: assignedTo=me lists the approval for Tessa only": true,
+    "assignee Tessa sees Approve & move deliverable enabled, the Assigned · Tessa Decider chip, and no lock copy": true,
+    "Tessa approving shows the Status change approved toast (\"Berth scheduler\" moved to Executing) and the card reads Approved & applied by Tessa Decider · assigned to Tessa Decider": true,
+    "approving the transition moved Berth scheduler to executing (version bumped) and applied the approval": true,
+    "decided is final: deciding or assigning again is 409 already_decided": true,
+    "Ada’s yard list now shows Berth scheduler as Executing": true,
+    "Logbook records Approval requested, Approval assigned, Status change approved · Moved Scoped → Executing and the transition-planner run": true,
+    "draft POST returns 202 queued and the dialog finishes with Draft ready for review": true,
+    "after drafting, the yard lands on Approvals as Ada: pending deliverable_draft card with the builder lock copy": true,
+    "draft run produced a pending deliverable_draft approval (requiring approval always creates one)": true,
+    "Sam approves the draft: Draft approved toast, deliverable created in the yard, decided list shows both kinds": true,
+    "the approved draft became a scoped deliverable whose sourceRunId is the draft run": true,
+    "checks_passing Compliance digest shows the Verification gate with Propose with AI, Run audit and Verify deliverable": true,
+    "the gate shows the live Proposal run running paragraph and Cancel proposal while the run is in flight": true,
+    "gate proposal waits as a pending status_transition checks_passing → verified and the toast says Moving to Verified is waiting in Approvals": true,
+    "Run audit finishes with Audit passed, the gate becomes Satisfied with evidence linked and Verify deliverable enabled": true,
+    "the audit run (autonomous task class) succeeded with passing evidence and created no approval": true,
+    "the audit did not move Compliance digest: still checks_passing while the verify proposal waits": true,
+    "mobile 390×844: org Approvals shows the pending Checks passing → Verified proposal with no horizontal overflow": true
+  },
+  "failures": [],
+  "screenshots": [
+    "01-builder-propose.png",
+    "02-proposal-running.png",
+    "03-proposal-sent.png",
+    "04-supervisor-autonomy-approvals.png",
+    "05-assigned-lock.png",
+    "06-assignee-ready.png",
+    "07-assignee-approved.png",
+    "08-yard-executing.png",
+    "09-logbook-approval.png",
+    "10-draft-gate-approval.png",
+    "11-draft-approved.png",
+    "12-gate-propose.png",
+    "13-gate-proposal-running.png",
+    "14-gate-audit-passed.png",
+    "15-mobile-approvals.png"
+  ],
+  "seed": {
+    "orgId": "6733ec0e-77ab-462f-a8a3-c4c9271f3f6a",
+    "yardId": "d9efc03a-4b9f-4cc9-a009-2d076a265396",
+    "berthId": "fa436f64-2760-421e-94ab-2994e37e4690",
+    "digestId": "04da3e7f-2c7b-4ac6-a7c3-b5b0abc75c0d",
+    "users": {
+      "owner": {
+        "userId": "cf8d76d7-b657-4415-9315-5918d4eeafb3",
+        "email": "grace.owner@shipyards.local"
+      },
+      "supervisor": {
+        "userId": "bd95f0b8-c41b-43b6-a87e-c9310ba1ff60",
+        "email": "sam.supervisor@shipyards.local"
+      },
+      "assignee": {
+        "userId": "d42a3393-d584-4f87-9c99-6c435c2887e1",
+        "email": "tessa.decider@shipyards.local"
+      },
+      "builder": {
+        "userId": "905a41c2-6750-419c-850f-e0e8e952d497",
+        "email": "ada.builder@shipyards.local"
+      },
+      "reviewer": {
+        "userId": "6b5baea1-e2fc-42bd-b509-9834ae1b6c3b",
+        "email": "ray.reviewer@shipyards.local"
+      }
+    }
+  },
+  "runs": {
+    "transition": {
+      "id": "7130a728-cfbc-47f7-856e-14e9438e3c85",
+      "mode": "transition-deliverable",
+      "agentSlug": "transition-planner",
+      "status": "succeeded",
+      "errorCode": null,
+      "startedAt": "2026-12-30T08:54:48.435Z",
+      "finishedAt": "2026-12-30T08:54:50.939Z",
+      "wallMs": 2504,
+      "approvalId": "9fe5f302-d7a8-4af9-8757-4a75dc605cb8"
+    },
+    "draft": {
+      "id": "597bf1ef-8a6a-4e2c-8f9a-9ff7a25a9239",
+      "mode": "draft-deliverable",
+      "agentSlug": "solution-architect",
+      "status": "succeeded",
+      "startedAt": "2026-12-30T08:54:55.543Z",
+      "finishedAt": "2026-12-30T08:54:58.045Z",
+      "wallMs": 2502,
+      "approvalId": "bb75b65d-094b-4a47-8b73-2330cf675857",
+      "kind": "deliverable_draft",
+      "title": "Draft: A berth conflict monitor that flags double-booked slots before arrival."
+    },
+    "gateTransition": {
+      "id": "68a28500-5891-45df-b841-0471b97e2d38",
+      "mode": "transition-deliverable",
+      "agentSlug": "transition-planner",
+      "status": "succeeded",
+      "startedAt": "2026-12-30T08:54:59.580Z",
+      "finishedAt": "2026-12-30T08:55:02.082Z",
+      "wallMs": 2502,
+      "approvalId": "e17e1058-d79d-4bfc-9394-01b23c9336ab",
+      "from": "checks_passing",
+      "to": "verified"
+    },
+    "audit": {
+      "id": "d7f86618-62bd-4d55-8d66-0047a2edcea4",
+      "mode": "audit-deliverable",
+      "agentSlug": "deliverable-auditor",
+      "status": "succeeded",
+      "startedAt": "2026-12-30T08:55:02.668Z",
+      "finishedAt": "2026-12-30T08:55:05.170Z",
+      "wallMs": 2502,
+      "approval": null,
+      "evidenceVerdict": "pass",
+      "evidenceId": "f923d22b-eb77-423d-a50a-9dd465c040fa"
+    }
+  },
+  "timings": {
+    "proposePostWallMs": 40,
+    "proposePostStatus": 202,
+    "approveDecisionWallMs": 95,
+    "draftPostWallMs": 342,
+    "draftPostStatus": 202,
+    "gateProposePostWallMs": 77,
+    "auditPostWallMs": 95
+  },
+  "ui": {
+    "yardHeading": "Launch Deck",
+    "proposalRunningButtons": [
+      "Cancel proposal",
+      "Start executing"
+    ],
+    "proposalSentToast": "Showing 2 of 2 deliverables | Proposal sent for approval\n\nMoving to Executing is waiting in Approvals for a supervisor’s decision.",
+    "autonomyStrip": "AGENT AUTONOMY NEEDS APPROVAL Draft a Deliverable AUTONOMOUS Audit a Deliverable NEEDS APPROVAL Propose a status transition",
+    "supervisorCard": "STATUS TRANSITION LAUNCH DECK just now Berth scheduler Requested by Ada Builder · run 7130a728 PROPOSED MOVE SCOPED EXECUTING Current status is \"scoped\"; the next lifecycle step is \"executing\". OPEN TO ANY DECIDER Assign decider Anyone (pool) Grace Owner Sam Supervisor Tessa Decider Assign Noteoptional why — recorded in the logbook Approving moves the deliverable; rejecting leaves its status unchanged. Reject Approve & move deliverable",
+    "assignToast": "Approval assigned\n\nTessa Decider is now the only decider until it is reassigned or returned to the pool.",
+    "assignedCard": "STATUS TRANSITION ASSIGNED · TESSA DECIDER LAUNCH DECK just now Berth scheduler Requested by Ada Builder · run 7130a728 PROPOSED MOVE SCOPED EXECUTING Current status is \"scoped\"; the next lifecycle step is \"executing\". ASSIGNED TO TESSA DECIDER Assign decider Anyone (pool) Grace Owner Sam Supervisor Tessa Decider Reassign Assigned to Tessa Decider — only the assigned decider can decide it. A supervisor can reassign it or return it to the pool.",
+    "assigneeCard": "STATUS TRANSITION ASSIGNED · TESSA DECIDER LAUNCH DECK just now Berth scheduler Requested by Ada Builder · run 7130a728 PROPOSED MOVE SCOPED EXECUTING Current status is \"scoped\"; the next lifecycle step is \"executing\". ASSIGNED TO TESSA DECIDER Assign decider Anyone (pool) Grace Owner Sam Supervisor Tessa Decider Reassign Noteoptional why — recorded in the logbook Approving moves the deliverable; rejecting leaves its status unchanged. Reject Approve & move deliverable",
+    "statusChangeToast": "Status change approved\n\n“Berth scheduler” moved to Executing.",
+    "decidedTransitionCard": "STATUS TRANSITION APPROVED & APPLIED LAUNCH DECK just now Berth scheduler Requested by Ada Builder · run 7130a728 PROPOSED MOVE SCOPED EXECUTING Current status is \"scoped\"; the next lifecycle step is \"executing\". Approved & applied by Tessa Decider · Dec 30, 2026, 14:24 · assigned to Tessa Decider",
+    "yardAfterMove": "#01 · V2 Executing Berth scheduler 0/2 stages",
+    "logbookAfterTransition": "Every recorded action in this yard, newest first. Refresh TODAY Status change approved 14:24 Moved Scoped → Executing Tessa Decider Deliverable moved to Executing 14:24 Scoped → Executing · v2 Tessa Decider Approval assigned 14:24 Assigned to one decider Sam Supervisor Approval requested 14:24 Status transition: \"Berth scheduler\" scoped → executing Ada Builder Agent run finished 14:24 Status transition · transition-planner · stub/stub-1 transition-planner · agent Agent run started 14:24 Status transition · transition-planner · stub/stub-1 transition-planner · agent Deliverable moved to Checks passing 14:24 Executing → Checks passing · v3 Ada Builder Stage completed 14:24 Digest format Ada Builder Stage completed 14:24 Collect rules Ada Builder Deliverable moved to Executing 14:24 Scoped → Executing · v2 Ada Builder Deliverable created 14:24 “Compliance digest” · Scoped · 2 stages Ada Builder Deliverable created 14:24 “Berth scheduler” · Scoped · 2 stages Ada Builder Yard opened 14:24 Launch Deck · launch-deck Grace Owner BEGINNING OF THIS YARD’S HISTORY",
+    "draftReadyToast": "Draft ready for review\n\nAn approval request is waiting for a supervisor, admin or owner.",
+    "builderApprovalsTab": "WAITING FOR A DECISION1 DELIVERABLE DRAFT just now Draft: A berth conflict monitor that flags double-booked slots before arrival. Requested by Ada Builder · run 597bf1ef PROPOSED CONTRACT DOMAIN CONSTRAINT Stay inside the Yard scope described in the brief. ARCHITECTURAL BOUNDARY No changes outside the module named in the brief. DEFINITION OF DONE Every stage completed and an audit verdict of pass recorded. PROPOSED STAGES 1 Scope confirmed 2 Implementation 3 Checks pass Only supervisors, admins and owners can decide approvals. DECIDED STATUS TRANSITION APPROVED & APPLIED just now Berth scheduler Requested by Ada Builder · run 7130a728 PROPOSED MOVE SCOPED EXECUTING Current status is \"scoped\"; the next lifecycle step is \"executing\". Approved & applied by Tessa Decider · Dec 30, 2026, 14:24 · assigned to Tessa Decider",
+    "draftApprovedToast": "Draft approved\n\n“Draft: A berth conflict monitor that flags double-booked slots before arrival.” was created in the yard.",
+    "samAllApprovals": "ShipYards CONSOLE ORGANIZATION Harbor Collective SUPERVISOR harbor-collective Yards Approvals Logbook Notifications Members YARDS New Launch Deck 29% Platform online db 1.2 ms AI gateway stub · stub-1 Updates Live updates: Live SS Sam Supervisor sam.supervisor@shipyards.local HARBOR COLLECTIVE Approvals Every agent proposal across the organization — a drafted deliverable or a proposed status move — waits here until a supervisor, admin or owner decides. Nothing an agent proposes lands without a human. Refresh AGENT AUTONOMY NEEDS APPROVAL Draft a Deliverable AUTONOMOUS Audit a Deliverable NEEDS APPROVAL Propose a status transition Nothing is waiting for a decision. DECIDED DELIVERABLE DRAFT APPROVED & APPLIED LAUNCH DECK just now Draft: A berth conflict monitor that flags double-booked slots before arrival. Requested by Ada Builder · run 597bf1ef PROPOSED CONTRACT DOMAIN CONSTRAINT Stay inside the Yard scope described in the brief. ARCHITECTURAL BOUNDARY No changes outside the module named in the brief. DEFINITION OF DONE Every stage completed and an audit verdict of pass recorded. PROPOSED STAGES 1 Scope confirmed 2 Implementation 3 Checks pass Approved & applied by Sam Supervisor · Dec 30, 2026, 14:24 STATUS TRANSITION APPROVED & APPLIED LAUNCH DECK just now Berth scheduler Requested by Ada Builder · run 7130a728 PROPOSED MOVE SCOPED EXECUTING Current status is \"scoped\"; the next lifecycle step is \"executing\". Approved & applied by Tessa Decider · Dec 30, 2026, 14:24 · assigned to Tessa Decider Draft approved “Draft: A berth conflict monitor that flags double-booked slots before arrival.” was created in the yard.",
+    "gateBefore": "DELIVERABLE 02 Compliance digest Checks passing AWAITING EVIDENCE v3 Checks are recorded — waiting for evidence and sign-off. Scoped Executing 3 Checks passing 4 Verified Verification gate WAITING FOR EVIDENCE A deliverable can only move to Verified with evidence on record: a passing AI audit linked to this deliverable, or a manual sign-off. Run audit Propose with AI Verify deliverable CONTRACT Edit contract DOMAIN CONSTRAINT Within the Launch Deck yard only ARCHITECTURAL BOUNDARY This deliverable’s own module DEFINITION OF DONE All stages complete, audited and verified STAGES 2/2 Edit stages Collect rules just now Digest format just now OWNERSHIP Owner Unassigned Grace Owner (owner) Sam Supervisor (supervisor) Tessa Decider (supervisor) Ada Builder (builder) Ray Reviewer (reviewer) A responsibility label pointing at an organization member — it grants no permissions. REVIEW STATE AWAITIN",
+    "gateRunningStatus": "Proposal run running — the agent is working outside this request. The move waits in Approvals once it is proposed.",
+    "gateProposalSentToast": "Showing 3 of 3 deliverables | Proposal sent for approval\n\nMoving to Verified is waiting in Approvals for a supervisor’s decision.",
+    "auditPassedToast": "Showing 3 of 3 deliverables | Proposal sent for approval\n\nMoving to Verified is waiting in Approvals for a supervisor’s decision.\n\nAudit passed\n\nPassing evidence is linked — this deliverable can now be verified.",
+    "gateAfterAudit": "DELIVERABLE 02 Compliance digest Checks passing EVIDENCE ON RECORD v3 Checks are recorded — waiting for evidence and sign-off. Scoped Executing 3 Checks passing 4 Verified Verification gate SATISFIED All stages are complete and backed by a passing AI audit on record. Verifying closes and freezes this deliverable. Propose with AI Verify deliverable CONTRACT Edit contract DOMAIN CONSTRAINT Within the Launch Deck yard only ARCHITECTURAL BOUNDARY This deliverable’s own module DEFINITION OF DONE All stages complete, audited and verified STAGES 2/2 Edit stages Collect rules just now Digest format just now OWNERSHIP Owner Unassigned Grace Owner (owner) Sam Supervisor (supervisor) Tessa Decider (supervisor) Ada Builder (builder) Ray Reviewer (reviewer) A responsibility label pointing at an organization member — it grants no permissions. REVIEW STATE EVIDENCE ON RECORD Derived from the lifecycle and recorded evidence — not a separate status and never edited by hand. DEPENDENCIES 0 waiting · 0 b",
+    "linkedEvidence": "LINKED EVIDENCE 1 record AUDIT · PASS Compliance digest just now All stages are complete. requested by Ada Builder",
+    "mobileMetrics": {
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "bodyScrollWidth": 390
+    }
+  },
+  "probes": {
+    "anonymous autonomy": {
+      "status": 401,
+      "code": "unauthenticated",
+      "message": "Authentication required.",
+      "details": null
+    },
+    "builder autonomy rows": {
+      "status": 200,
+      "modes": [
+        "draft-deliverable:approval_required",
+        "audit-deliverable:autonomous",
+        "transition-deliverable:approval_required"
+      ]
+    },
+    "assigned approval: Sam (supervisor, not assignee) decides": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "This approval is assigned to another decider.",
+      "details": null
+    },
+    "assigned approval: builder decides": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "This action requires the supervisor role or higher.",
+      "details": null
+    },
+    "assigned approval: builder assigns": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "This action requires the supervisor role or higher.",
+      "details": null
+    },
+    "assigned approval: assign to an unknown user": {
+      "status": 422,
+      "code": "assignee_not_eligible",
+      "message": "The assignee must be a supervisor, admin or owner in this organization.",
+      "details": {
+        "assigneeId": "11111111-1111-4111-8111-111111111111"
+      }
+    },
+    "assigned approval: assign to a builder (ineligible)": {
+      "status": 422,
+      "code": "assignee_not_eligible",
+      "message": "The assignee must be a supervisor, admin or owner in this organization.",
+      "details": {
+        "assigneeId": "905a41c2-6750-419c-850f-e0e8e952d497"
+      }
+    },
+    "assignedTo=me: Tessa": {
+      "count": 1,
+      "ids": [
+        "9fe5f302-d7a8-4af9-8757-4a75dc605cb8"
+      ],
+      "mine": true
+    },
+    "assignedTo=me: Sam": {
+      "count": 0,
+      "mine": false
+    },
+    "decide again after applied": {
+      "status": 409,
+      "code": "already_decided",
+      "message": "This approval is already applied.",
+      "details": {
+        "status": "applied"
+      }
+    },
+    "assign after applied": {
+      "status": 409,
+      "code": "already_decided",
+      "message": "This approval is already applied.",
+      "details": {
+        "status": "applied"
+      }
+    }
+  },
+  "db": {
+    "agentRuns": [
+      {
+        "id": "d7f86618-62bd-4d55-8d66-0047a2edcea4",
+        "mode": "audit-deliverable",
+        "agentSlug": "deliverable-auditor",
+        "status": "succeeded",
+        "errorCode": null,
+        "requestedBy": "905a41c2-6750-419c-850f-e0e8e952d497",
+        "startedAt": "2026-12-30T08:55:02.668Z",
+        "finishedAt": "2026-12-30T08:55:05.170Z",
+        "wallMs": 2502
+      },
+      {
+        "id": "68a28500-5891-45df-b841-0471b97e2d38",
+        "mode": "transition-deliverable",
+        "agentSlug": "transition-planner",
+        "status": "succeeded",
+        "errorCode": null,
+        "requestedBy": "905a41c2-6750-419c-850f-e0e8e952d497",
+        "startedAt": "2026-12-30T08:54:59.580Z",
+        "finishedAt": "2026-12-30T08:55:02.082Z",
+        "wallMs": 2502
+      },
+      {
+        "id": "597bf1ef-8a6a-4e2c-8f9a-9ff7a25a9239",
+        "mode": "draft-deliverable",
+        "agentSlug": "solution-architect",
+        "status": "succeeded",
+        "errorCode": null,
+        "requestedBy": "905a41c2-6750-419c-850f-e0e8e952d497",
+        "startedAt": "2026-12-30T08:54:55.543Z",
+        "finishedAt": "2026-12-30T08:54:58.045Z",
+        "wallMs": 2502
+      },
+      {
+        "id": "7130a728-cfbc-47f7-856e-14e9438e3c85",
+        "mode": "transition-deliverable",
+        "agentSlug": "transition-planner",
+        "status": "succeeded",
+        "errorCode": null,
+        "requestedBy": "905a41c2-6750-419c-850f-e0e8e952d497",
+        "startedAt": "2026-12-30T08:54:48.435Z",
+        "finishedAt": "2026-12-30T08:54:50.939Z",
+        "wallMs": 2504
+      }
+    ],
+    "approvals": [
+      {
+        "id": "e17e1058-d79d-4bfc-9394-01b23c9336ab",
+        "kind": "status_transition",
+        "status": "pending",
+        "agentRunId": "68a28500-5891-45df-b841-0471b97e2d38",
+        "deliverableId": "04da3e7f-2c7b-4ac6-a7c3-b5b0abc75c0d",
+        "requestedBy": "905a41c2-6750-419c-850f-e0e8e952d497",
+        "decidedBy": null,
+        "assignedTo": null,
+        "assignedBy": null,
+        "summary": "Status transition: \"Compliance digest\" checks_passing → verified",
+        "proposal": {
+          "from": "checks_passing",
+          "to": "verified"
+        }
+      },
+      {
+        "id": "bb75b65d-094b-4a47-8b73-2330cf675857",
+        "kind": "deliverable_draft",
+        "status": "applied",
+        "agentRunId": "597bf1ef-8a6a-4e2c-8f9a-9ff7a25a9239",
+        "deliverableId": null,
+        "requestedBy": "905a41c2-6750-419c-850f-e0e8e952d497",
+        "decidedBy": "bd95f0b8-c41b-43b6-a87e-c9310ba1ff60",
+        "assignedTo": null,
+        "assignedBy": null,
+        "summary": "Draft deliverable: Draft: A berth conflict monitor that flags double-booked slots before arrival.",
+        "proposal": {
+          "title": "Draft: A berth conflict monitor that flags double-booked slots before arrival."
+        }
+      },
+      {
+        "id": "9fe5f302-d7a8-4af9-8757-4a75dc605cb8",
+        "kind": "status_transition",
+        "status": "applied",
+        "agentRunId": "7130a728-cfbc-47f7-856e-14e9438e3c85",
+        "deliverableId": "fa436f64-2760-421e-94ab-2994e37e4690",
+        "requestedBy": "905a41c2-6750-419c-850f-e0e8e952d497",
+        "decidedBy": "d42a3393-d584-4f87-9c99-6c435c2887e1",
+        "assignedTo": "d42a3393-d584-4f87-9c99-6c435c2887e1",
+        "assignedBy": "bd95f0b8-c41b-43b6-a87e-c9310ba1ff60",
+        "summary": "Status transition: \"Berth scheduler\" scoped → executing",
+        "proposal": {
+          "from": "scoped",
+          "to": "executing"
+        }
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "fa436f64-2760-421e-94ab-2994e37e4690",
+        "title": "Berth scheduler",
+        "status": "executing",
+        "version": 2,
+        "sourceRunId": null
+      },
+      {
+        "id": "04da3e7f-2c7b-4ac6-a7c3-b5b0abc75c0d",
+        "title": "Compliance digest",
+        "status": "checks_passing",
+        "version": 3,
+        "sourceRunId": null
+      },
+      {
+        "id": "baaac87b-d5d2-46c0-a355-a1f2781f67ab",
+        "title": "Draft: A berth conflict monitor that flags double-booked slots before arrival.",
+        "status": "scoped",
+        "version": 1,
+        "sourceRunId": "597bf1ef-8a6a-4e2c-8f9a-9ff7a25a9239"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "f923d22b-eb77-423d-a50a-9dd465c040fa",
+        "kind": "ai_audit",
+        "deliverableId": "04da3e7f-2c7b-4ac6-a7c3-b5b0abc75c0d",
+        "externalRef": "d7f86618-62bd-4d55-8d66-0047a2edcea4"
+      }
+    ],
+    "eventCount": 24,
+    "eventVerbsInOrder": [
+      "yard.created",
+      "deliverable.created",
+      "deliverable.created",
+      "deliverable.status_changed",
+      "stage.completed",
+      "stage.completed",
+      "deliverable.status_changed",
+      "agent_run.created",
+      "agent_run.succeeded",
+      "approval.requested",
+      "approval.assigned",
+      "deliverable.status_changed",
+      "approval.approved",
+      "agent_run.created",
+      "agent_run.succeeded",
+      "approval.requested",
+      "deliverable.created",
+      "approval.approved",
+      "agent_run.created",
+      "agent_run.succeeded",
+      "approval.requested",
+      "agent_run.created",
+      "agent_run.succeeded",
+      "evidence.recorded"
+    ],
+    "approvalEvents": [
+      {
+        "verb": "deliverable.status_changed",
+        "subjectId": "04da3e7f-2c7b-4ac6-a7c3-b5b0abc75c0d",
+        "actorAgentSlug": null,
+        "payload": {
+          "to": "executing",
+          "from": "scoped",
+          "version": 2
+        }
+      },
+      {
+        "verb": "deliverable.status_changed",
+        "subjectId": "04da3e7f-2c7b-4ac6-a7c3-b5b0abc75c0d",
+        "actorAgentSlug": null,
+        "payload": {
+          "to": "checks_passing",
+          "from": "executing",
+          "version": 3
+        }
+      },
+      {
+        "verb": "approval.requested",
+        "subjectId": "9fe5f302-d7a8-4af9-8757-4a75dc605cb8",
+        "actorAgentSlug": null,
+        "payload": {
+          "to": "executing",
+          "from": "scoped",
+          "kind": "status_transition",
+          "summary": "Status transition: \"Berth scheduler\" scoped → executing",
+          "agentRunId": "7130a728-cfbc-47f7-856e-14e9438e3c85",
+          "approvalId": "9fe5f302-d7a8-4af9-8757-4a75dc605cb8",
+          "deliverableId": "fa436f64-2760-421e-94ab-2994e37e4690"
+        }
+      },
+      {
+        "verb": "approval.assigned",
+        "subjectId": "9fe5f302-d7a8-4af9-8757-4a75dc605cb8",
+        "actorAgentSlug": null,
+        "payload": {
+          "assigneeId": "d42a3393-d584-4f87-9c99-6c435c2887e1",
+          "previousAssigneeId": null
+        }
+      },
+      {
+        "verb": "deliverable.status_changed",
+        "subjectId": "fa436f64-2760-421e-94ab-2994e37e4690",
+        "actorAgentSlug": null,
+        "payload": {
+          "to": "executing",
+          "from": "scoped",
+          "version": 2
+        }
+      },
+      {
+        "verb": "approval.approved",
+        "subjectId": "9fe5f302-d7a8-4af9-8757-4a75dc605cb8",
+        "actorAgentSlug": null,
+        "payload": {
+          "to": "executing",
+          "from": "scoped",
+          "kind": "status_transition",
+          "deliverableId": "fa436f64-2760-421e-94ab-2994e37e4690"
+        }
+      },
+      {
+        "verb": "approval.requested",
+        "subjectId": "bb75b65d-094b-4a47-8b73-2330cf675857",
+        "actorAgentSlug": null,
+        "payload": {
+          "summary": "Draft deliverable: Draft: A berth conflict monitor that flags double-booked slots before arrival.",
+          "agentRunId": "597bf1ef-8a6a-4e2c-8f9a-9ff7a25a9239",
+          "approvalId": "bb75b65d-094b-4a47-8b73-2330cf675857"
+        }
+      },
+      {
+        "verb": "approval.approved",
+        "subjectId": "bb75b65d-094b-4a47-8b73-2330cf675857",
+        "actorAgentSlug": null,
+        "payload": {
+          "deliverableId": "baaac87b-d5d2-46c0-a355-a1f2781f67ab"
+        }
+      },
+      {
+        "verb": "approval.requested",
+        "subjectId": "e17e1058-d79d-4bfc-9394-01b23c9336ab",
+        "actorAgentSlug": null,
+        "payload": {
+          "to": "verified",
+          "from": "checks_passing",
+          "kind": "status_transition",
+          "summary": "Status transition: \"Compliance digest\" checks_passing → verified",
+          "agentRunId": "68a28500-5891-45df-b841-0471b97e2d38",
+          "approvalId": "e17e1058-d79d-4bfc-9394-01b23c9336ab",
+          "deliverableId": "04da3e7f-2c7b-4ac6-a7c3-b5b0abc75c0d"
+        }
+      }
+    ]
+  },
+  "consoleErrors": [
+    {
+      "page": "builder",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-30T08:54:47.499Z"
+    },
+    {
+      "page": "builder",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-30T08:54:47.511Z"
+    },
+    {
+      "page": "supervisor",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-30T08:54:51.909Z"
+    },
+    {
+      "page": "supervisor",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-30T08:54:51.909Z"
+    },
+    {
+      "page": "assignee",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-30T08:54:53.245Z"
+    },
+    {
+      "page": "assignee",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-30T08:54:53.249Z"
+    },
+    {
+      "page": "mobile",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-30T08:55:06.389Z"
+    },
+    {
+      "page": "mobile",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-30T08:55:06.397Z"
+    }
+  ],
+  "unexpectedConsoleErrors": [],
+  "pageErrors": [],
+  "consoleMessageCount": 47
+}

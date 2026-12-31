@@ -1,0 +1,814 @@
+{
+  "slice": "M3.1 — Run lifecycle",
+  "startedAt": "2026-12-28T15:49:22.402Z",
+  "finishedAt": "2026-12-28T15:49:41.957Z",
+  "status": "passed",
+  "notes": {
+    "stubDelayMs": 2500,
+    "timeoutMs": 400,
+    "phase1": "AI_PROVIDER=stub AI_STUB_DELAY_MS=2500 AI_RUN_TIMEOUT_MS=60000 RUN_WORKER_POLL_MS=200",
+    "phase2": "platform restarted: AI_RUN_TIMEOUT_MS=400 AI_STUB_DELAY_MS=2500 (SIGKILL crash test between phases)"
+  },
+  "steps": [
+    {
+      "at": "2026-12-28T15:49:22.814Z",
+      "name": "fresh database migrated",
+      "stdout": "Applied migrations: 0001_init.sql, 0002_keel_trust.sql, 0003_yard_scope_ownership.sql, 0004_yard_workspace.sql, 0005_notifications.sql, 0006_handover.sql, 0007_allocation.sql, 0008_run_lifecycle.sql"
+    },
+    {
+      "at": "2026-12-28T15:49:23.456Z",
+      "name": "platform API started",
+      "pid": 57923,
+      "aiStubDelayMs": 2500,
+      "aiRunTimeoutMs": 60000
+    },
+    {
+      "at": "2026-12-28T15:49:23.952Z",
+      "name": "web dev server started",
+      "pid": 57926,
+      "url": "http://localhost:5173"
+    },
+    {
+      "at": "2026-12-28T15:49:24.212Z",
+      "name": "seeded identities, org, yard and one deliverable through the real API",
+      "orgId": "62df887b-e7a7-40aa-b7ee-b988c6049b11",
+      "yardId": "50e5b623-d72a-40d3-8fbf-e49c8ef30cf4",
+      "seedDeliverableId": "bd5e5c1b-a7b0-4c12-911c-496563d190e5",
+      "users": {
+        "owner": {
+          "userId": "50ec9812-e367-4aba-8ef8-49c012677d1d",
+          "email": "grace.owner@shipyards.local"
+        },
+        "supervisor": {
+          "userId": "8d0e0cfe-5cc8-4d6e-8946-002c365c8e79",
+          "email": "sam.supervisor@shipyards.local"
+        },
+        "builder": {
+          "userId": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3",
+          "email": "ada.builder@shipyards.local"
+        },
+        "reviewer": {
+          "userId": "72771fef-e00b-48d7-b9b0-5d92d6a5e986",
+          "email": "ray.reviewer@shipyards.local"
+        },
+        "outsider": {
+          "userId": "7fda9a40-8628-4dac-a0e9-c51a08a9113b",
+          "email": "oscar.outsider@shipyards.local"
+        }
+      }
+    },
+    {
+      "at": "2026-12-28T15:49:25.625Z",
+      "name": "screenshot 01-builder-deliverables.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:49:26.314Z",
+      "name": "screenshot 02-draft-running.png",
+      "fullPage": false
+    },
+    {
+      "at": "2026-12-28T15:49:29.230Z",
+      "name": "screenshot 03-draft-approval-waiting.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:49:29.961Z",
+      "name": "screenshot 04-cancel-before.png",
+      "fullPage": false
+    },
+    {
+      "at": "2026-12-28T15:49:30.414Z",
+      "name": "screenshot 05-cancelled-dialog.png",
+      "fullPage": false
+    },
+    {
+      "at": "2026-12-28T15:49:30.755Z",
+      "name": "screenshot 06-logbook-cancelled.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:49:34.251Z",
+      "name": "screenshot 07-supervisor-approval-pending.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:49:34.463Z",
+      "name": "screenshot 08-supervisor-approved.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:49:35.149Z",
+      "name": "screenshot 09-audit-running.png",
+      "fullPage": false
+    },
+    {
+      "at": "2026-12-28T15:49:37.892Z",
+      "name": "screenshot 10-audit-evidence.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:49:37.980Z",
+      "name": "platform API stopped (SIGKILL)",
+      "exit": {
+        "code": null,
+        "sig": "SIGKILL"
+      }
+    },
+    {
+      "at": "2026-12-28T15:49:38.627Z",
+      "name": "platform API started",
+      "pid": 58009,
+      "aiStubDelayMs": 2500,
+      "aiRunTimeoutMs": 400
+    },
+    {
+      "at": "2026-12-28T15:49:40.279Z",
+      "name": "screenshot 11-timeout-dialog.png",
+      "fullPage": false
+    },
+    {
+      "at": "2026-12-28T15:49:40.640Z",
+      "name": "screenshot 12-logbook-timeout.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:49:41.824Z",
+      "name": "screenshot 13-mobile-logbook.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:49:41.931Z",
+      "name": "platform API stopped (SIGTERM)",
+      "exit": {
+        "code": 0,
+        "sig": null
+      }
+    }
+  ],
+  "checks": {
+    "fresh database shipyards_m31 migrated 0001_init.sql through 0008_run_lifecycle.sql": true,
+    "seed: 5 accounts, org Harbor Collective, yard Launch Deck, 1 seeded deliverable through the real API": true,
+    "login as Ada Builder lands on /app": true,
+    "Yard Launch Deck shows the seeded deliverable with the Draft with AI action": true,
+    "draft POST returns 202 with a queued run row (startedAt null) before any provider work": true,
+    "draft POST answered in 399 ms — far below the 2500 ms provider run time": true,
+    "dialog shows Run running with footer Run status: Running, a Cancel run button and disabled inputs": true,
+    "run completed after 3040 ms (provider time 2500 ms + polling) and the dialog closed with the Draft ready for review toast": true,
+    "draft run succeeded with an approval linked to the run and the expected proposal title": true,
+    "no deliverable landed from the draft — the approval gate holds": true,
+    "Approvals tab lists the pending draft approval titled Draft: A berth scheduling flow for arriving vessels": true,
+    "second draft POST returns 202 queued": true,
+    "second run is running in the dialog with Cancel run available": true,
+    "Cancel run returns 200 cancelled and the dialog says The run was cancelled — nothing was proposed.": true,
+    "cancelled run: status cancelled, errorCode cancelled, error Run cancelled., output null": true,
+    "pending approvals do not include the cancelled run and no approval exists for it": true,
+    "Logbook shows Agent run cancelled — stopped while running": true,
+    "after the provider window passed the cancelled run is still cancelled with no approval and no deliverable": true,
+    "supervisor sees the pending draft approval with Approve & create deliverable": true,
+    "supervisor approves the draft; toast Draft approved and the approval shows Approved & applied by Sam Supervisor": true,
+    "approved draft created the deliverable in the yard (sourceRunId = the draft run)": true,
+    "drafted deliverable advanced to executing, all 3 stages completed, then checks_passing through the public API": true,
+    "Run audit queues an audit-deliverable run (202) answered in 84 ms": true,
+    "verification gate shows \"Audit run running — the agent is working outside this request…\" with a Cancel audit button": true,
+    "audit run finished with toast Audit passed and linked evidence Audit · pass; gate is Satisfied and Verify deliverable is enabled": true,
+    "audit run GET returns succeeded with ai_audit evidence (externalRef = run id, pass, 0 gaps) and no approval": true,
+    "anonymous cancel → 401 unauthenticated": true,
+    "malformed run id (cancel / GET) → 400 validation_failed": true,
+    "unknown run id (cancel / GET) → 404 not_found Run not found.": true,
+    "reviewer (member, not requester, not supervisor) cancel → 403 Only the member who started this run or a supervisor can cancel it.": true,
+    "outsider cancel / GET → 403 You are not a member of this organization.": true,
+    "anonymous GET run → 401": true,
+    "reviewer GET run → 200 while still in flight (status running or queued)": true,
+    "supervisor cancels a run started by someone else → 200 cancelled (window 23 ms, inside the 2500 ms provider time)": true,
+    "cancelling a finished run → 409 run_finished This run has already finished (cancelled). with details {status: cancelled}": true,
+    "the cancelled probe run produced no approval and no deliverable": true,
+    "after SIGKILL the crashed run row is still running with no error code and no finished_at (orphaned)": true,
+    "on restart the orphaned run is reconciled: failed worker_lost with the fixed message, startedAt preserved, finishedAt set": true,
+    "dialog shows the timeout failure: The agent run failed (timed out): Timed out: the AI provider did not respond within 400 ms and the run was stopped.": true,
+    "after the failed run the form is usable again (no Cancel run, Draft deliverable enabled)": true,
+    "timeout run: failed timeout with the fixed message, aborted after 402 ms of provider time (limit 400 ms, provider delay 2500 ms), no approval": true,
+    "Logbook shows Agent run failed — Timed out, Agent run failed — Worker lost and Agent run cancelled": true,
+    "mobile 390×844 Logbook has no horizontal overflow": true,
+    "no page errors and no unexpected console errors": true,
+    "localStorage and sessionStorage stay empty; only sy_csrf and the HttpOnly sy_session cookie are set": true,
+    "DB: draft run events are agent_run.created then agent_run.succeeded (actor Ada Builder, agentSlug solution-architect)": true,
+    "DB: cancelled run events are agent_run.created then agent_run.cancelled with wasRunning true and no approval row": true,
+    "DB: supervisor-cancelled probe run events record wasRunning true with actor Sam Supervisor": true,
+    "DB: crash run events are agent_run.created then agent_run.failed with errorCode worker_lost (actor Ada Builder, agentSlug solution-architect)": true,
+    "DB: timeout run events are agent_run.created then agent_run.failed with errorCode timeout and no approval row": true,
+    "DB: audit run events are agent_run.created then agent_run.succeeded, plus one evidence.recorded event (subject evidence, payload agentRunId = run id, verdict pass)": true,
+    "DB: the only approval row is the applied draft approval for the draft run — none reference the cancelled, failed or audit runs": true,
+    "deliverable detail text shows the linked AI audit evidence (Audit · pass, requested by Ada Builder)": true
+  },
+  "failures": [],
+  "screenshots": [
+    "01-builder-deliverables.png",
+    "02-draft-running.png",
+    "03-draft-approval-waiting.png",
+    "04-cancel-before.png",
+    "05-cancelled-dialog.png",
+    "06-logbook-cancelled.png",
+    "07-supervisor-approval-pending.png",
+    "08-supervisor-approved.png",
+    "09-audit-running.png",
+    "10-audit-evidence.png",
+    "11-timeout-dialog.png",
+    "12-logbook-timeout.png",
+    "13-mobile-logbook.png"
+  ],
+  "seed": {
+    "orgId": "62df887b-e7a7-40aa-b7ee-b988c6049b11",
+    "yardId": "50e5b623-d72a-40d3-8fbf-e49c8ef30cf4",
+    "seedDeliverableId": "bd5e5c1b-a7b0-4c12-911c-496563d190e5",
+    "draftedDeliverableId": "b1c27ab1-0ffc-45ec-9eeb-9303a7c3a4d2",
+    "users": {
+      "owner": {
+        "userId": "50ec9812-e367-4aba-8ef8-49c012677d1d",
+        "email": "grace.owner@shipyards.local"
+      },
+      "supervisor": {
+        "userId": "8d0e0cfe-5cc8-4d6e-8946-002c365c8e79",
+        "email": "sam.supervisor@shipyards.local"
+      },
+      "builder": {
+        "userId": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3",
+        "email": "ada.builder@shipyards.local"
+      },
+      "reviewer": {
+        "userId": "72771fef-e00b-48d7-b9b0-5d92d6a5e986",
+        "email": "ray.reviewer@shipyards.local"
+      },
+      "outsider": {
+        "userId": "7fda9a40-8628-4dac-a0e9-c51a08a9113b",
+        "email": "oscar.outsider@shipyards.local"
+      }
+    }
+  },
+  "runs": {
+    "draft": {
+      "id": "68902675-c8ad-4b92-93d3-94c164f10d0e",
+      "status": "succeeded",
+      "errorCode": null,
+      "startedAt": "2026-12-28T15:49:26.078Z",
+      "finishedAt": "2026-12-28T15:49:28.586Z",
+      "approvalId": "a89579f0-944a-44a7-b2fc-c1e9d90b9b5b",
+      "title": "Draft: A berth scheduling flow for arriving vessels",
+      "deliverableId": "b1c27ab1-0ffc-45ec-9eeb-9303a7c3a4d2",
+      "statusAtAudit": "checks_passing"
+    },
+    "cancelled": {
+      "id": "392c7fdb-752d-4f98-b3e7-e61f8dfe332d",
+      "postStatus": 202,
+      "status": "cancelled",
+      "errorCode": "cancelled",
+      "startedAt": "2026-12-28T15:49:29.744Z",
+      "finishedAt": "2026-12-28T15:49:30.029Z"
+    },
+    "audit": {
+      "id": "8acbd8b4-77fd-42a4-94aa-15ed9c44f63c",
+      "postStatus": 202,
+      "mode": "audit-deliverable",
+      "agentSlug": "deliverable-auditor",
+      "status": "succeeded",
+      "errorCode": null,
+      "evidenceId": "420aea2c-abc1-4854-a4a0-a80156e416a1"
+    },
+    "probe": {
+      "id": "e011f7e4-086a-4fa5-af40-94d6a0f9d376",
+      "status": "cancelled"
+    },
+    "crash": {
+      "id": "05496de7-4a53-451d-9f64-e749e1f4f629",
+      "status": "failed",
+      "errorCode": "worker_lost",
+      "error": "The worker stopped before this run finished. Start a new run.",
+      "startedAtPreserved": true
+    },
+    "timeout": {
+      "id": "2edb318a-a602-4cf4-bdc5-4e2ac608beac",
+      "postStatus": 202,
+      "status": "failed",
+      "errorCode": "timeout",
+      "error": "Timed out: the AI provider did not respond within 400 ms and the run was stopped."
+    }
+  },
+  "timings": {
+    "draftPostWallMs": 399,
+    "draftInitialStatus": "queued",
+    "draftRunWallMs": 3040,
+    "cancelPostWallMs": 116,
+    "auditPostWallMs": 84,
+    "auditRunWallMs": 2503,
+    "probePostWallMs": 5,
+    "probeWindowMs": 23,
+    "timeoutDialogMs": 815,
+    "timeoutRunMs": 402
+  },
+  "ui": {
+    "yardHeading": "Launch Deck",
+    "draftRunningFooter": "Run status: Running",
+    "draftRunningNotice": "Run running The agent is working outside this request. You can keep this dialog open, close it, or cancel the run — nothing lands until a supervisor approves.",
+    "draftReadyToast": "Draft ready for review An approval request is waiting for a supervisor, admin or owner.",
+    "approvalsAfterDraft": "WAITING FOR A DECISION1 DELIVERABLE DRAFT just now Draft: A berth scheduling flow for arriving vessels Requested by Ada Builder · run 68902675 PROPOSED CONTRACT DOMAIN CONSTRAINT Stay inside the Yard scope described in the brief. ARCHITECTURAL BOUNDARY No changes outside the module named in the brief. DEFINITION OF DONE Every stage completed and an audit verdict of pass recorded. PROPOSED STAGES 1 Scope confirmed 2 Implementation 3 Checks pass Only supervisors, admins and owners can decide appro",
+    "cancelBeforeFooter": "Run status: Running",
+    "cancelledDialogError": "The run was cancelled — nothing was proposed.",
+    "logbookCancelled": "Every recorded action in this yard, newest first. Refresh TODAY Agent run cancelled 21:19 Deliverable draft · solution-architect · stopped while running solution-architect · agent Agent run started 21:19 Deliverable draft · solution-architect · stub/stub-1 solution-architect · agent Approval requested 21:19 Draft deliverable: Draft: A berth scheduling flow for arriving vessels Ada Builder Agent run finished 21:19 Deliverable draft · solution-architect · stub/stub-1 solution-architect · agent Agent run started 21:19 Deliverable draft · solution-architect · stub/stub-1 solution-architect · agent Deliverable created 21:19 “Berth scheduler” · Scoped · 2 stages Ada Builder Yard opened 21:19 Launch Deck · launch-deck Grace Owner BEGINNING OF THIS YARD’S HISTORY",
+    "supervisorApproved": "Nothing is waiting for a decision. DECIDED DELIVERABLE DRAFT APPROVED & APPLIED just now Draft: A berth scheduling flow for arriving vessels Requested by Ada Builder · run 68902675 PROPOSED CONTRACT DOMAIN CONSTRAINT Stay inside the Yard scope described in the brief. ARCHITECTURAL BOUNDARY No changes outside the module named in the brief. DEFINITION OF DONE Every stage completed and an audit verdict of pass recorded. PROPOSED STAGES 1 Scope confirmed 2 Implementation 3 Checks pass Approved & applied by Sam Supervisor · Dec 28, 2026, 21:19",
+    "auditRunningStatus": "Audit run running — the agent is working outside this request. Evidence appears here when it finishes.",
+    "auditEvidenceToast": "Audit passed Passing evidence is linked — this deliverable can now be verified.",
+    "deliverableDetail": "#01 · V1 Scoped Berth scheduler 0/2 stages #02 · V3 Checks passing Draft: A berth scheduling flow for arriving vessels 3/3 stages Showing 2 of 2 deliverables DELIVERABLE 02 Draft: A berth scheduling flow for arriving vessels Checks passing EVIDENCE ON RECORD v3 Checks are recorded — waiting for evidence and sign-off. Scoped Executing 3 Checks passing 4 Verified Verification gate SATISFIED All stages are complete and backed by a passing AI audit on record. Verifying closes and freezes this deliverable. Verify deliverable CONTRACT Edit contract DOMAIN CONSTRAINT Stay inside the Yard scope described in the brief. ARCHITECTURAL BOUNDARY No changes outside the module named in the brief. DEFINITION OF DONE Every stage completed and an audit verdict of pass recorded. STAGES 3/3 Edit stages Scope confirmed just now Implementation just now Checks pass just now OWNERSHIP Owner Unassigned Grace Owner (owner) Sam Supervisor (supervisor) Ada Builder (builder) Ray Reviewer (reviewer) A responsibility label pointing at an organization member — it grants no permissions. REVIEW STATE EVIDENCE ON RECORD Derived from the lifecycle and recorded evidence — not a separate status and never edited by hand. DEPENDENCIES 0 waiting · 0 blocking DEPENDS ON Nothing — this deliverable is not waiting on another. Choose a deliverable… Berth scheduler (Scoped) Add BLOCKS Nothing depends on this deliverable. Dependencies are informative: a deliverable reads as blocked while something it depends on is not yet verified, but they never gate lifecycle moves. LINKED EVIDENCE 1 record AUDIT · PASS Draft: A berth scheduling flow for arriving vessels just now All stages are complete. requested by Ada Builder Created Dec 28, 2026 · updated just now · drafted by agent run 68902675 Archive deliverable",
+    "timeoutDialogError": "The agent run failed (timed out): Timed out: the AI provider did not respond within 400 ms and the run was stopped.",
+    "logbookFinal": "Every recorded action in this yard, newest first. Refresh TODAY Agent run failed — Timed out 21:19 Deliverable draft · Timed out: the AI provider did not respond within 400 ms and the run was stopped. solution-architect · agent Agent run started 21:19 Deliverable draft · solution-architect · stub/stub-1 solution-architect · agent Agent run failed — Worker lost 21:19 Deliverable draft · The worker stopped before this run finished. Start a new run. solution-architect · agent Agent run started 21:19 Deliverable draft · solution-architect · stub/stub-1 solution-architect · agent Agent run cancelled 21:19 Deliverable draft · solution-architect · stopped while running solution-architect · agent Agent run started 21:19 Deliverable draft · solution-architect · stub/stub-1 solution-architect · agent Audit evidence recorded 21:19 Verdict: pass deliverable-auditor · agent Agent run finished 21:19 Deliverable audit · deliverable-auditor · stub/stub-1 deliverable-auditor · agent Agent run started 21:19 Deliverable audit · deliverable-auditor · stub/stub-1 deliverable-auditor · agent Deliverable moved to Checks passing 21:19 Executing → Checks passing · v3 Ada Builder Stage completed 21:19 Checks pass Ada Builder Stage completed 21:19 Implementation Ada Builder Stage completed 21:19 Scope confirmed Ada Builder Deliverable moved to Executing 21:19 Scoped → Executing · v2 Ada Builder Approval granted 21:19 Draft applied to the yard Sam Supervisor Deliverable created 21:19 “Draft: A berth scheduling flow for arriving vessels” · Scoped · 3 stages Sam Supervisor Agent run cancelled 21:19 Deliverable draft · solution-architect · stopped while running solution-architect · agent Agent run started 21:19 Deliverable draft · solution-architect · stub/stub-1 solution-architect · agent Approval requested 21:19 Draft deliverable: Draft: A berth scheduling flow for arriving vessels Ada Builder Agent run finished 21:19 Deliverable draft · solution-architect · stub/stub-1 solution-architect · agent Agent run started 21:19 Deliverable draft · solution-architect · stub/stub-1 solution-architect · agent Deliverable created 21:19 “Berth scheduler” · Scoped · 2 stages Ada Builder Yard opened 21:19 Launch Deck · launch-deck Grace Owner BEGINNING OF THIS YARD’S HISTORY",
+    "mobileMetrics": {
+      "scrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "innerWidth": 390
+    }
+  },
+  "probes": {
+    "anonymous cancel": {
+      "status": 401,
+      "code": "unauthenticated",
+      "message": "Authentication required.",
+      "details": null
+    },
+    "malformed cancel": {
+      "status": 400,
+      "code": "validation_failed",
+      "message": "Request failed validation.",
+      "details": [
+        {
+          "path": "",
+          "message": "Must be a valid UUID."
+        }
+      ]
+    },
+    "unknown run cancel": {
+      "status": 404,
+      "code": "not_found",
+      "message": "Run not found.",
+      "details": null
+    },
+    "reviewer cancels a run started by Ada Builder": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "Only the member who started this run or a supervisor can cancel it.",
+      "details": null
+    },
+    "outsider cancel": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "You are not a member of this organization.",
+      "details": null
+    },
+    "anonymous GET run": {
+      "status": 401,
+      "code": "unauthenticated",
+      "message": "Authentication required.",
+      "details": null
+    },
+    "malformed GET run": {
+      "status": 400,
+      "code": "validation_failed",
+      "message": "Request failed validation.",
+      "details": [
+        {
+          "path": "",
+          "message": "Must be a valid UUID."
+        }
+      ]
+    },
+    "unknown run GET": {
+      "status": 404,
+      "code": "not_found",
+      "message": "Run not found.",
+      "details": null
+    },
+    "outsider GET run": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "You are not a member of this organization.",
+      "details": null
+    },
+    "reviewer GET run": {
+      "status": 200,
+      "code": null,
+      "message": null,
+      "details": null,
+      "statusField": "running"
+    },
+    "supervisor cancels a run started by Ada Builder": {
+      "status": 200,
+      "code": null,
+      "message": null,
+      "details": null
+    },
+    "cancel an already cancelled run": {
+      "status": 409,
+      "code": "run_finished",
+      "message": "This run has already finished (cancelled).",
+      "details": {
+        "status": "cancelled"
+      }
+    }
+  },
+  "db": {
+    "agentRuns": [
+      {
+        "id": "68902675-c8ad-4b92-93d3-94c164f10d0e",
+        "mode": "draft-deliverable",
+        "agentSlug": "solution-architect",
+        "status": "succeeded",
+        "errorCode": null,
+        "error": null,
+        "hasOutput": true,
+        "startedAt": "2026-12-28T15:49:26.078Z",
+        "finishedAt": "2026-12-28T15:49:28.586Z",
+        "wallMs": 2508,
+        "requestedBy": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3"
+      },
+      {
+        "id": "392c7fdb-752d-4f98-b3e7-e61f8dfe332d",
+        "mode": "draft-deliverable",
+        "agentSlug": "solution-architect",
+        "status": "cancelled",
+        "errorCode": "cancelled",
+        "error": "Run cancelled.",
+        "hasOutput": false,
+        "startedAt": "2026-12-28T15:49:29.744Z",
+        "finishedAt": "2026-12-28T15:49:30.029Z",
+        "wallMs": 285,
+        "requestedBy": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3"
+      },
+      {
+        "id": "8acbd8b4-77fd-42a4-94aa-15ed9c44f63c",
+        "mode": "audit-deliverable",
+        "agentSlug": "deliverable-auditor",
+        "status": "succeeded",
+        "errorCode": null,
+        "error": null,
+        "hasOutput": true,
+        "startedAt": "2026-12-28T15:49:34.812Z",
+        "finishedAt": "2026-12-28T15:49:37.315Z",
+        "wallMs": 2502,
+        "requestedBy": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3"
+      },
+      {
+        "id": "e011f7e4-086a-4fa5-af40-94d6a0f9d376",
+        "mode": "draft-deliverable",
+        "agentSlug": "solution-architect",
+        "status": "cancelled",
+        "errorCode": "cancelled",
+        "error": "Run cancelled.",
+        "hasOutput": false,
+        "startedAt": "2026-12-28T15:49:37.901Z",
+        "finishedAt": "2026-12-28T15:49:37.914Z",
+        "wallMs": 13,
+        "requestedBy": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3"
+      },
+      {
+        "id": "05496de7-4a53-451d-9f64-e749e1f4f629",
+        "mode": "draft-deliverable",
+        "agentSlug": "solution-architect",
+        "status": "failed",
+        "errorCode": "worker_lost",
+        "error": "The worker stopped before this run finished. Start a new run.",
+        "hasOutput": false,
+        "startedAt": "2026-12-28T15:49:37.929Z",
+        "finishedAt": "2026-12-28T15:49:38.560Z",
+        "wallMs": 631,
+        "requestedBy": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3"
+      },
+      {
+        "id": "2edb318a-a602-4cf4-bdc5-4e2ac608beac",
+        "mode": "draft-deliverable",
+        "agentSlug": "solution-architect",
+        "status": "failed",
+        "errorCode": "timeout",
+        "error": "Timed out: the AI provider did not respond within 400 ms and the run was stopped.",
+        "hasOutput": false,
+        "startedAt": "2026-12-28T15:49:39.287Z",
+        "finishedAt": "2026-12-28T15:49:39.689Z",
+        "wallMs": 402,
+        "requestedBy": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3"
+      }
+    ],
+    "approvals": [
+      {
+        "id": "a89579f0-944a-44a7-b2fc-c1e9d90b9b5b",
+        "kind": "deliverable_draft",
+        "status": "applied",
+        "agentRunId": "68902675-c8ad-4b92-93d3-94c164f10d0e",
+        "decidedBy": "8d0e0cfe-5cc8-4d6e-8946-002c365c8e79"
+      }
+    ],
+    "evidence": [
+      {
+        "id": "420aea2c-abc1-4854-a4a0-a80156e416a1",
+        "kind": "ai_audit",
+        "deliverableId": "b1c27ab1-0ffc-45ec-9eeb-9303a7c3a4d2",
+        "externalRef": "8acbd8b4-77fd-42a4-94aa-15ed9c44f63c",
+        "verdict": "pass",
+        "gaps": []
+      }
+    ],
+    "eventsByRun": {
+      "68902675-c8ad-4b92-93d3-94c164f10d0e": [
+        {
+          "id": "7",
+          "verb": "agent_run.created",
+          "actorUserId": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3",
+          "actorAgentSlug": "solution-architect",
+          "payload": {
+            "mode": "draft-deliverable",
+            "model": "stub-1",
+            "provider": "stub",
+            "agentSlug": "solution-architect"
+          }
+        },
+        {
+          "id": "8",
+          "verb": "agent_run.succeeded",
+          "actorUserId": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3",
+          "actorAgentSlug": "solution-architect",
+          "payload": {
+            "mode": "draft-deliverable",
+            "model": "stub-1",
+            "provider": "stub",
+            "agentSlug": "solution-architect"
+          }
+        }
+      ],
+      "392c7fdb-752d-4f98-b3e7-e61f8dfe332d": [
+        {
+          "id": "10",
+          "verb": "agent_run.created",
+          "actorUserId": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3",
+          "actorAgentSlug": "solution-architect",
+          "payload": {
+            "mode": "draft-deliverable",
+            "model": "stub-1",
+            "provider": "stub",
+            "agentSlug": "solution-architect"
+          }
+        },
+        {
+          "id": "11",
+          "verb": "agent_run.cancelled",
+          "actorUserId": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3",
+          "actorAgentSlug": "solution-architect",
+          "payload": {
+            "mode": "draft-deliverable",
+            "agentSlug": "solution-architect",
+            "errorCode": "cancelled",
+            "wasRunning": true
+          }
+        }
+      ],
+      "8acbd8b4-77fd-42a4-94aa-15ed9c44f63c": [
+        {
+          "id": "19",
+          "verb": "agent_run.created",
+          "actorUserId": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3",
+          "actorAgentSlug": "deliverable-auditor",
+          "payload": {
+            "mode": "audit-deliverable",
+            "model": "stub-1",
+            "provider": "stub",
+            "agentSlug": "deliverable-auditor"
+          }
+        },
+        {
+          "id": "20",
+          "verb": "agent_run.succeeded",
+          "actorUserId": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3",
+          "actorAgentSlug": "deliverable-auditor",
+          "payload": {
+            "mode": "audit-deliverable",
+            "model": "stub-1",
+            "provider": "stub",
+            "agentSlug": "deliverable-auditor"
+          }
+        }
+      ],
+      "e011f7e4-086a-4fa5-af40-94d6a0f9d376": [
+        {
+          "id": "22",
+          "verb": "agent_run.created",
+          "actorUserId": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3",
+          "actorAgentSlug": "solution-architect",
+          "payload": {
+            "mode": "draft-deliverable",
+            "model": "stub-1",
+            "provider": "stub",
+            "agentSlug": "solution-architect"
+          }
+        },
+        {
+          "id": "23",
+          "verb": "agent_run.cancelled",
+          "actorUserId": "8d0e0cfe-5cc8-4d6e-8946-002c365c8e79",
+          "actorAgentSlug": "solution-architect",
+          "payload": {
+            "mode": "draft-deliverable",
+            "agentSlug": "solution-architect",
+            "errorCode": "cancelled",
+            "wasRunning": true
+          }
+        }
+      ],
+      "05496de7-4a53-451d-9f64-e749e1f4f629": [
+        {
+          "id": "24",
+          "verb": "agent_run.created",
+          "actorUserId": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3",
+          "actorAgentSlug": "solution-architect",
+          "payload": {
+            "mode": "draft-deliverable",
+            "model": "stub-1",
+            "provider": "stub",
+            "agentSlug": "solution-architect"
+          }
+        },
+        {
+          "id": "25",
+          "verb": "agent_run.failed",
+          "actorUserId": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3",
+          "actorAgentSlug": "solution-architect",
+          "payload": {
+            "mode": "draft-deliverable",
+            "error": "The worker stopped before this run finished. Start a new run.",
+            "agentSlug": "solution-architect",
+            "errorCode": "worker_lost"
+          }
+        }
+      ],
+      "2edb318a-a602-4cf4-bdc5-4e2ac608beac": [
+        {
+          "id": "26",
+          "verb": "agent_run.created",
+          "actorUserId": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3",
+          "actorAgentSlug": "solution-architect",
+          "payload": {
+            "mode": "draft-deliverable",
+            "model": "stub-1",
+            "provider": "stub",
+            "agentSlug": "solution-architect"
+          }
+        },
+        {
+          "id": "27",
+          "verb": "agent_run.failed",
+          "actorUserId": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3",
+          "actorAgentSlug": "solution-architect",
+          "payload": {
+            "mode": "draft-deliverable",
+            "error": "Timed out: the AI provider did not respond within 400 ms and the run was stopped.",
+            "agentSlug": "solution-architect",
+            "errorCode": "timeout"
+          }
+        }
+      ]
+    },
+    "evidenceRecorded": [
+      {
+        "id": "21",
+        "subjectType": "evidence",
+        "subjectId": "420aea2c-abc1-4854-a4a0-a80156e416a1",
+        "actorUserId": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3",
+        "actorAgentSlug": "deliverable-auditor",
+        "payload": {
+          "kind": "ai_audit",
+          "verdict": "pass",
+          "agentRunId": "8acbd8b4-77fd-42a4-94aa-15ed9c44f63c",
+          "deliverableId": "b1c27ab1-0ffc-45ec-9eeb-9303a7c3a4d2",
+          "requestedByUserId": "35fcf286-a0ff-44d0-b7b4-6643b26f91d3"
+        }
+      }
+    ],
+    "eventCount": 27,
+    "eventVerbsInOrder": [
+      "organization.created",
+      "organization.member_added",
+      "organization.member_added",
+      "organization.member_added",
+      "yard.created",
+      "deliverable.created",
+      "agent_run.created",
+      "agent_run.succeeded",
+      "approval.requested",
+      "agent_run.created",
+      "agent_run.cancelled",
+      "deliverable.created",
+      "approval.approved",
+      "deliverable.status_changed",
+      "stage.completed",
+      "stage.completed",
+      "stage.completed",
+      "deliverable.status_changed",
+      "agent_run.created",
+      "agent_run.succeeded",
+      "evidence.recorded",
+      "agent_run.created",
+      "agent_run.cancelled",
+      "agent_run.created",
+      "agent_run.failed",
+      "agent_run.created",
+      "agent_run.failed"
+    ]
+  },
+  "storage": {
+    "localStorage": 0,
+    "sessionStorage": 0,
+    "cookies": [
+      {
+        "name": "sy_session",
+        "httpOnly": true,
+        "sameSite": "Lax"
+      },
+      {
+        "name": "sy_csrf",
+        "httpOnly": false,
+        "sameSite": "Lax"
+      }
+    ]
+  },
+  "consoleErrors": [
+    {
+      "page": "builder",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T15:49:24.726Z"
+    },
+    {
+      "page": "builder",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T15:49:24.736Z"
+    },
+    {
+      "page": "supervisor",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T15:49:33.482Z"
+    },
+    {
+      "page": "supervisor",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T15:49:33.485Z"
+    },
+    {
+      "page": "builder",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+      "at": "2026-12-28T15:49:38.168Z"
+    },
+    {
+      "page": "builder",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+      "at": "2026-12-28T15:49:38.169Z"
+    },
+    {
+      "page": "builder",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+      "at": "2026-12-28T15:49:38.169Z"
+    },
+    {
+      "page": "builder",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+      "at": "2026-12-28T15:49:38.169Z"
+    },
+    {
+      "page": "builder",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+      "at": "2026-12-28T15:49:38.170Z"
+    },
+    {
+      "page": "builder",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+      "at": "2026-12-28T15:49:38.170Z"
+    },
+    {
+      "page": "mobile",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T15:49:40.940Z"
+    },
+    {
+      "page": "mobile",
+      "type": "error",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T15:49:40.943Z"
+    }
+  ],
+  "unexpectedConsoleErrors": [],
+  "pageErrors": [],
+  "consoleMessageCount": 36
+}

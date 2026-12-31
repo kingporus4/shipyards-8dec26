@@ -1,0 +1,773 @@
+{
+  "runId": "647403",
+  "startedAt": "2026-12-30T10:47:27.403Z",
+  "finishedAt": "2026-12-30T10:47:38.568Z",
+  "entities": {
+    "orgId": "c4cbe3f9-6ecd-4a24-bb47-fa835f01e6bc",
+    "yardA": "00e3b79b-057c-4199-a05e-994002162911",
+    "yardB": "9455187b-c2eb-4bc7-897c-629dfe239c99",
+    "deliverableA": "cefef101-dc36-4b3f-957d-42bebfdc5f10",
+    "deliverableB": "0b3354cd-6af8-48fc-b18a-ce725ad9c52a",
+    "owner": {
+      "id": "74d587bc-d5dd-4fac-a1bb-8e24823d94fb",
+      "email": "grace.647403@m34.local"
+    },
+    "builder": {
+      "id": "cc9aac4d-80dd-4cfe-852f-d9507d8d88ac",
+      "email": "ada.647403@m34.local"
+    },
+    "outsider": {
+      "id": "efc23284-1c59-4d50-a422-1173e7ae13af",
+      "email": "otto.647403@m34.local"
+    }
+  },
+  "checks": [
+    {
+      "name": "builder sees 4 built-in agents installed with versions and tool scopes",
+      "pass": true,
+      "detail": "Installed in this Yard\n\n4 installed · 6 in the registry · installing and uninstalling require the admin role\n\nSolution Architect\nsolution-architect\nV1.0.0\nBUILDER\nDELIVERABLE DRAFT\nREAD THE YARD BRIEF\nREAD ACTIVE DELIVERABLES\n\nInstalled by Grace Owner 12/30/2026, 4:17:27 PM\n\nTransition Planner\ntransition-planner\nV1.1.0\nBUILDER\nSTATUS TRANSITION\nREAD THE YARD BRIEF\nREAD THE SUBJECT DELIVERABLE\nREAD"
+    },
+    {
+      "name": "builder sees the catalog: Evidence Auditor approved, Release Notes Drafter awaiting review, no install buttons",
+      "pass": true,
+      "detail": {
+        "builderInstallButtons": 0,
+        "builderUninstallButtons": 0
+      }
+    },
+    {
+      "name": "audit run record carries the agent and pinned version",
+      "pass": true,
+      "detail": "Audit context: Yard v1 · Deliverable v3 · Evidence ×0 · 484 B · no redactions · deliverable-auditor v1.0.0"
+    },
+    {
+      "name": "owner (admin) sees Install on the approved catalog agent and Uninstall on each install",
+      "pass": true,
+      "detail": {
+        "ownerInstallButtons": 1,
+        "ownerUninstallButtons": 4
+      }
+    },
+    {
+      "name": "Evidence Auditor installed in the Yard at v1.0.0",
+      "pass": true,
+      "detail": "by Grace Owner 12/30/2026, 4:17:27 PM\n\nUninstall\nEvidence Auditor\nevidence-auditor\nV1.0.0\nREVIEWER\nDELIVERABLE AUDIT\nREAD THE YARD BRIEF\nREAD THE SUBJECT DELIVERABLE\nREAD DELIVERABLE EVIDENCE VERDICTS\n\nInstalled by Grace Owner 12/30/2026, 4:17:32 PM\n\nUninstall"
+    },
+    {
+      "name": "install toast confirms the install",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "Logbook records the install event",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "deliverable-auditor uninstalled and moved to the catalog",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "after uninstall the run uses the installed catalog agent and records its version",
+      "pass": true,
+      "detail": "Audit context: Yard v1 · Deliverable v3 · Evidence ×1 · 585 B · no redactions · evidence-auditor v1.0.0"
+    },
+    {
+      "name": "with no audit agent installed Run audit is disabled with \"No audit agent available\"",
+      "pass": true,
+      "detail": {
+        "disabled3": true,
+        "title3": "No audit agent available"
+      }
+    },
+    {
+      "name": "mobile Agents tab has no horizontal overflow",
+      "pass": true,
+      "detail": {
+        "innerWidth": 390,
+        "scrollWidth": 390,
+        "bodyScrollWidth": 390
+      }
+    },
+    {
+      "name": "API: uninstalled built-in auditor is refused 422 agent_not_installed",
+      "pass": true,
+      "detail": {
+        "error": {
+          "code": "agent_not_installed",
+          "message": "Agent \"deliverable-auditor\" is not installed in this Yard. Install it in the Yard first.",
+          "details": {
+            "agentSlug": "deliverable-auditor",
+            "yardId": "00e3b79b-057c-4199-a05e-994002162911"
+          }
+        }
+      }
+    },
+    {
+      "name": "API: with no audit agent installed the default run is refused 422 no_agent_for_mode",
+      "pass": true,
+      "detail": {
+        "error": {
+          "code": "no_agent_for_mode",
+          "message": "No enabled agent serves mode \"audit-deliverable\"."
+        }
+      }
+    },
+    {
+      "name": "API: approved catalog agent acting in Yard B where it is not installed is refused 422 agent_not_installed",
+      "pass": true,
+      "detail": {
+        "error": {
+          "code": "agent_not_installed",
+          "message": "Agent \"evidence-auditor\" is not installed in this Yard. Install it in the Yard first.",
+          "details": {
+            "agentSlug": "evidence-auditor",
+            "yardId": "9455187b-c2eb-4bc7-897c-629dfe239c99"
+          }
+        }
+      }
+    },
+    {
+      "name": "API: pending catalog agent is refused 422 agent_not_approved",
+      "pass": true,
+      "detail": {
+        "error": {
+          "code": "agent_not_approved",
+          "message": "Agent \"release-notes-drafter\" has not been approved for use (review status: pending).",
+          "details": {
+            "agentSlug": "release-notes-drafter",
+            "reviewStatus": "pending"
+          }
+        }
+      }
+    },
+    {
+      "name": "API: pending catalog agent cannot be installed (409 agent_not_approved)",
+      "pass": true,
+      "detail": {
+        "error": {
+          "code": "agent_not_approved",
+          "message": "Agent \"release-notes-drafter\" has not been approved for install (review status: pending).",
+          "details": {
+            "agentSlug": "release-notes-drafter",
+            "reviewStatus": "pending"
+          }
+        }
+      }
+    },
+    {
+      "name": "API: builder cannot install or uninstall (403); outsider cannot list installs (403)",
+      "pass": true,
+      "detail": {
+        "builderInstall": 403,
+        "builderDelete": 403,
+        "outsiderList": 403
+      }
+    },
+    {
+      "name": "API: install with a narrowed tool grant is accepted (201)",
+      "pass": true,
+      "detail": {
+        "install": {
+          "agentSlug": "evidence-auditor",
+          "name": "Evidence Auditor",
+          "kind": "reviewer",
+          "defaultMode": "audit-deliverable",
+          "version": "1.0.0",
+          "currentVersion": "1.0.0",
+          "outdated": false,
+          "tools": [
+            "read:yard"
+          ],
+          "installedBy": "74d587bc-d5dd-4fac-a1bb-8e24823d94fb",
+          "installedAt": "2026-12-30T10:47:36.860Z"
+        },
+        "updated": false
+      }
+    },
+    {
+      "name": "API: run is refused 422 tool_not_granted when the grant misses contract tools",
+      "pass": true,
+      "detail": {
+        "error": {
+          "code": "tool_not_granted",
+          "message": "Agent \"evidence-auditor\" is not granted the tools this task needs: read:deliverable, read:evidence.",
+          "details": {
+            "agentSlug": "evidence-auditor",
+            "missing": [
+              "read:deliverable",
+              "read:evidence"
+            ],
+            "granted": [
+              "read:yard"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "API: widening the grant updates the install (200 updated)",
+      "pass": true,
+      "detail": {
+        "install": {
+          "agentSlug": "evidence-auditor",
+          "name": "Evidence Auditor",
+          "kind": "reviewer",
+          "defaultMode": "audit-deliverable",
+          "version": "1.0.0",
+          "currentVersion": "1.0.0",
+          "outdated": false,
+          "tools": [
+            "read:yard",
+            "read:deliverable",
+            "read:evidence"
+          ],
+          "installedBy": "74d587bc-d5dd-4fac-a1bb-8e24823d94fb",
+          "installedAt": "2026-12-30T10:47:36.866Z"
+        },
+        "updated": true
+      }
+    },
+    {
+      "name": "API: audit run queued with the installed version",
+      "pass": true,
+      "detail": {
+        "id": "126a617e-ba1c-4be3-9a94-88a5b701089d",
+        "yardId": "00e3b79b-057c-4199-a05e-994002162911",
+        "deliverableId": "cefef101-dc36-4b3f-957d-42bebfdc5f10",
+        "agentSlug": "evidence-auditor",
+        "agentVersion": "1.0.0",
+        "mode": "audit-deliverable",
+        "provider": "stub",
+        "model": "stub-1",
+        "status": "queued",
+        "input": {
+          "prompt": "Audit deliverable \"Invoice ledger\" against its Definition of Done.",
+          "context": {
+            "yard": {
+              "name": "Harbor Billing",
+              "productBrief": "Invoice ledger and export for independent brokers."
+            },
+            "evidence": [
+              {
+                "kind": "ai_audit",
+                "source": "foundry",
+                "verdict": "needs-work",
+                "observedAt": "2026-12-30T10:47:34.418Z"
+              },
+              {
+                "kind": "ai_audit",
+                "source": "foundry",
+                "verdict": "needs-work",
+                "observedAt": "2026-12-30T10:47:30.251Z"
+              }
+            ],
+            "deliverable": {
+              "title": "Invoice ledger",
+              "stages": [
+                {
+                  "title": "Ledger schema",
+                  "completed": false
+                },
+                {
+                  "title": "Export endpoint",
+                  "completed": false
+                }
+              ],
+              "status": "checks_passing",
+              "contract": {
+                "definitionOfDone": "Ledger stages complete and an audit verdict on record",
+                "domainConstraint": "Inside the billing module only",
+                "architecturalBoundary": "No schema changes outside billing"
+              }
+            }
+          }
+        },
+        "contextManifest": {
+          "mode": "audit-deliverable",
+          "sources": [
+            {
+              "kind": "yard",
+              "refs": [
+                {
+                  "id": "00e3b79b-057c-4199-a05e-994002162911",
+                  "version": 1
+                }
+              ],
+              "rows": 1,
+              "bytes": 93,
+              "label": "Yard brief",
+              "truncated": false
+            },
+            {
+              "kind": "deliverable",
+              "refs": [
+                {
+                  "id": "cefef101-dc36-4b3f-957d-42bebfdc5f10",
+                  "version": 3
+                }
+              ],
+              "rows": 1,
+              "bytes": 353,
+              "label": "Subject deliverable",
+              "truncated": false
+            },
+            {
+              "kind": "evidence",
+              "refs": [
+                {
+                  "id": "bf9b3383-109c-4fbb-a51e-fb7722acc674",
+                  "version": "2026-12-30T10:47:34.418Z"
+                },
+                {
+                  "id": "07542052-45f3-42c1-a026-07bb14488b72",
+                  "version": "2026-12-30T10:47:30.251Z"
+                }
+              ],
+              "rows": 2,
+              "bytes": 205,
+              "label": "Deliverable evidence verdicts",
+              "truncated": false
+            }
+          ],
+          "redactions": [],
+          "promptBytes": 66,
+          "contextBytes": 687,
+          "contractVersion": 1,
+          "maxContextBytes": 131072
+        },
+        "output": null,
+        "error": null,
+        "errorCode": null,
+        "tokensIn": null,
+        "tokensOut": null,
+        "requestedBy": "cc9aac4d-80dd-4cfe-852f-d9507d8d88ac",
+        "createdAt": "2026-12-30T10:47:36.870Z",
+        "startedAt": null,
+        "finishedAt": null
+      }
+    },
+    {
+      "name": "API: audit run succeeded with agentVersion on the run row",
+      "pass": true,
+      "detail": {
+        "status": "succeeded",
+        "agentSlug": "evidence-auditor",
+        "agentVersion": "1.0.0"
+      }
+    },
+    {
+      "name": "API: every run row of the Yard carries agent + version",
+      "pass": true,
+      "detail": [
+        "evidence-auditor@1.0.0:audit-deliverable:succeeded",
+        "evidence-auditor@1.0.0:audit-deliverable:succeeded",
+        "deliverable-auditor@1.0.0:audit-deliverable:succeeded"
+      ]
+    },
+    {
+      "name": "Logbook shows Agent installed, Agent install updated and Agent uninstalled",
+      "pass": true,
+      "detail": null
+    },
+    {
+      "name": "DB: Yard A ends with 4 installs (3 built-ins + evidence-auditor regranted with 3 tools) and no deliverable-auditor",
+      "pass": true,
+      "detail": [
+        {
+          "agent_slug": "evidence-auditor",
+          "version": "1.0.0",
+          "tools": [
+            "read:yard",
+            "read:deliverable",
+            "read:evidence"
+          ],
+          "source": "catalog"
+        },
+        {
+          "agent_slug": "solution-architect",
+          "version": "1.0.0",
+          "tools": [
+            "read:yard",
+            "read:deliverables"
+          ],
+          "source": "builtin"
+        },
+        {
+          "agent_slug": "spec-writer",
+          "version": "1.0.0",
+          "tools": [
+            "read:yard",
+            "read:deliverables"
+          ],
+          "source": "builtin"
+        },
+        {
+          "agent_slug": "transition-planner",
+          "version": "1.1.0",
+          "tools": [
+            "read:yard",
+            "read:deliverable",
+            "read:evidence"
+          ],
+          "source": "builtin"
+        }
+      ]
+    },
+    {
+      "name": "DB: Yard B has its 4 built-ins only and zero runs (refusals leave no row)",
+      "pass": true,
+      "detail": {
+        "dbInstallsB": [
+          {
+            "agent_slug": "deliverable-auditor",
+            "version": "1.0.0"
+          },
+          {
+            "agent_slug": "solution-architect",
+            "version": "1.0.0"
+          },
+          {
+            "agent_slug": "spec-writer",
+            "version": "1.0.0"
+          },
+          {
+            "agent_slug": "transition-planner",
+            "version": "1.1.0"
+          }
+        ],
+        "dbRunsB": 0,
+        "dbEventsB": []
+      }
+    },
+    {
+      "name": "DB: 3 runs in Yard A, all succeeded, all with agent_version 1.0.0",
+      "pass": true,
+      "detail": [
+        {
+          "id": "d7abd23c-68b3-480d-b023-a40060df0ce4",
+          "agent_slug": "deliverable-auditor",
+          "agent_version": "1.0.0",
+          "mode": "audit-deliverable",
+          "status": "succeeded"
+        },
+        {
+          "id": "e49c64fe-c585-4ba4-8f66-091c11140cc1",
+          "agent_slug": "evidence-auditor",
+          "agent_version": "1.0.0",
+          "mode": "audit-deliverable",
+          "status": "succeeded"
+        },
+        {
+          "id": "126a617e-ba1c-4be3-9a94-88a5b701089d",
+          "agent_slug": "evidence-auditor",
+          "agent_version": "1.0.0",
+          "mode": "audit-deliverable",
+          "status": "succeeded"
+        }
+      ]
+    },
+    {
+      "name": "DB: agent.installed ×2, agent.updated ×1, agent.uninstalled ×2 in Yard A Logbook",
+      "pass": true,
+      "detail": [
+        "agent.installed",
+        "agent.uninstalled",
+        "agent.uninstalled",
+        "agent.installed",
+        "agent.updated"
+      ]
+    }
+  ],
+  "consoleErrors": [
+    {
+      "page": "builder",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "url": "http://localhost:5173/signin"
+    },
+    {
+      "page": "builder",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "url": "http://localhost:5173/signin"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "url": "http://localhost:5173/signin"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "url": "http://localhost:5173/signin"
+    },
+    {
+      "page": "mobile",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "url": "http://localhost:5173/signin"
+    },
+    {
+      "page": "mobile",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "url": "http://localhost:5173/signin"
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "ui": {
+    "builderAgents": "Installed in this Yard\n\n4 installed · 6 in the registry · installing and uninstalling require the admin role\n\nSolution Architect\nsolution-architect\nV1.0.0\nBUILDER\nDELIVERABLE DRAFT\nREAD THE YARD BRIEF\nREAD ACTIVE DELIVERABLES\n\nInstalled by Grace Owner 12/30/2026, 4:17:27 PM\n\nTransition Planner\ntransition-planner\nV1.1.0\nBUILDER\nSTATUS TRANSITION\nREAD THE YARD BRIEF\nREAD THE SUBJECT DELIVERABLE\nREAD DELIVERABLE EVIDENCE VERDICTS\n\nInstalled by Grace Owner 12/30/2026, 4:17:27 PM\n\nSpec Writer\nspec-writer\nV1.0.0\nFOUNDER\nDELIVERABLE DRAFT\nREAD THE YARD BRIEF\nREAD ACTIVE DELIVERABLES\n\nInstalled by Grace Owner 12/30/2026, 4:17:27 PM\n\nDeliverable Auditor\ndeliverable-auditor\nV1.0.0\nREVIEWER\nDELIVERABLE AUDIT\nREAD THE YARD BRIEF\nREAD THE SUBJECT DELIVERABLE\nREAD DELIVERABLE EVIDENCE VERDICTS\n\nInstalled by Grace Owner 12/30/2026, 4:17:27 PM\n\nNot installed in this Yard\n\nOnly agents approved in the registry are installable.\n\nRelease Notes Drafter\nrelease-notes-drafter\nV0.9.0\nCATALOG\nAWAITING REVIEW\nDELIVERABLE DRAFT\nREAD THE YARD BRIEF\nREAD ACTIVE DELIVERABLES\n\nA catalog agent becomes installable only after the registry marks it approved.\n\nEvidence Auditor\nevidence-auditor\nV1.0.0\nCATALOG\nAPPROVED\nDELIVERABLE AUDIT\nREAD THE YARD BRIEF\nREAD THE SUBJECT DELIVERABLE\nREAD DELIVERABLE EVIDENCE VERDICTS",
+    "audit1Line": "Audit context: Yard v1 · Deliverable v3 · Evidence ×0 · 484 B · no redactions · deliverable-auditor v1.0.0",
+    "audit2Line": "Audit context: Yard v1 · Deliverable v3 · Evidence ×1 · 585 B · no redactions · evidence-auditor v1.0.0",
+    "afterInstall": "le-auditor\nV1.0.0\nREVIEWER\nDELIVERABLE AUDIT\nREAD THE YARD BRIEF\nREAD THE SUBJECT DELIVERABLE\nREAD DELIVERABLE EVIDENCE VERDICTS\n\nInstalled by Grace Owner 12/30/2026, 4:17:27 PM\n\nUninstall\nEvidence Auditor\nevidence-auditor\nV1.0.0\nREVIEWER\nDELIVERABLE AUDIT\nREAD THE YARD BRIEF\nREAD THE SUBJECT DELIVERABLE\nREAD DELIVERABLE EVIDENCE VERDICTS\n\nInstalled by Grace Owner 12/30/2026, 4:17:32 PM\n\nUninstall",
+    "afterUninstall": "Installed in this Yard\n\n4 installed · 6 in the registry\n\nSolution Architect\nsolution-architect\nV1.0.0\nBUILDER\nDELIVERABLE DRAFT\nREAD THE YARD BRIEF\nREAD ACTIVE DELIVERABLES\n\nInstalled by Grace Owner 12/30/2026, 4:17:27 PM\n\nUninstall\nTransition Planner\ntransition-planner\nV1.1.0\nBUILDER\nSTATUS TRANSITION\nREAD THE YARD BRIEF\nREAD THE SUBJECT DELIVERABLE\nREAD DELIVERABLE EVIDENCE VERDICTS\n\nInstalled by Grace Owner 12/30/2026, 4:17:27 PM\n\nUninstall\nSpec Writer\nspec-writer\nV1.0.0\nFOUNDER\nDELIVERABLE DRAFT\nREAD THE YARD BRIEF\nREAD ACTIVE DELIVERABLES\n\nInstalled by Grace Owner 12/30/2026, 4:17:27 PM\n\nUninstall\nEvidence Auditor\nevidence-auditor\nV1.0.0\nREVIEWER\nDELIVERABLE AUDIT\nREAD THE YARD BRIEF\nREAD THE SUBJECT DELIVERABLE\nREAD DELIVERABLE EVIDENCE VERDICTS\n\nInstalled by Grace Owner 12/30/2026, ",
+    "mobile": {
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "bodyScrollWidth": 390
+    },
+    "disabledRunAudit": {
+      "disabled": true,
+      "title": "No audit agent available"
+    }
+  },
+  "api": {
+    "noAgentRun": {
+      "error": {
+        "code": "agent_not_installed",
+        "message": "Agent \"deliverable-auditor\" is not installed in this Yard. Install it in the Yard first.",
+        "details": {
+          "agentSlug": "deliverable-auditor",
+          "yardId": "00e3b79b-057c-4199-a05e-994002162911"
+        }
+      }
+    },
+    "noSlugRun": {
+      "error": {
+        "code": "no_agent_for_mode",
+        "message": "No enabled agent serves mode \"audit-deliverable\"."
+      }
+    },
+    "otherYardRun": {
+      "error": {
+        "code": "agent_not_installed",
+        "message": "Agent \"evidence-auditor\" is not installed in this Yard. Install it in the Yard first.",
+        "details": {
+          "agentSlug": "evidence-auditor",
+          "yardId": "9455187b-c2eb-4bc7-897c-629dfe239c99"
+        }
+      }
+    },
+    "pendingRun": {
+      "error": {
+        "code": "agent_not_approved",
+        "message": "Agent \"release-notes-drafter\" has not been approved for use (review status: pending).",
+        "details": {
+          "agentSlug": "release-notes-drafter",
+          "reviewStatus": "pending"
+        }
+      }
+    },
+    "pendingInstall": {
+      "error": {
+        "code": "agent_not_approved",
+        "message": "Agent \"release-notes-drafter\" has not been approved for install (review status: pending).",
+        "details": {
+          "agentSlug": "release-notes-drafter",
+          "reviewStatus": "pending"
+        }
+      }
+    },
+    "toolRefused": {
+      "error": {
+        "code": "tool_not_granted",
+        "message": "Agent \"evidence-auditor\" is not granted the tools this task needs: read:deliverable, read:evidence.",
+        "details": {
+          "agentSlug": "evidence-auditor",
+          "missing": [
+            "read:deliverable",
+            "read:evidence"
+          ],
+          "granted": [
+            "read:yard"
+          ]
+        }
+      }
+    },
+    "regrant": {
+      "install": {
+        "agentSlug": "evidence-auditor",
+        "name": "Evidence Auditor",
+        "kind": "reviewer",
+        "defaultMode": "audit-deliverable",
+        "version": "1.0.0",
+        "currentVersion": "1.0.0",
+        "outdated": false,
+        "tools": [
+          "read:yard",
+          "read:deliverable",
+          "read:evidence"
+        ],
+        "installedBy": "74d587bc-d5dd-4fac-a1bb-8e24823d94fb",
+        "installedAt": "2026-12-30T10:47:36.866Z"
+      },
+      "updated": true
+    },
+    "versionRows": [
+      "evidence-auditor@1.0.0:audit-deliverable:succeeded",
+      "evidence-auditor@1.0.0:audit-deliverable:succeeded",
+      "deliverable-auditor@1.0.0:audit-deliverable:succeeded"
+    ]
+  },
+  "db": {
+    "installsA": [
+      {
+        "agent_slug": "evidence-auditor",
+        "version": "1.0.0",
+        "tools": [
+          "read:yard",
+          "read:deliverable",
+          "read:evidence"
+        ],
+        "source": "catalog"
+      },
+      {
+        "agent_slug": "solution-architect",
+        "version": "1.0.0",
+        "tools": [
+          "read:yard",
+          "read:deliverables"
+        ],
+        "source": "builtin"
+      },
+      {
+        "agent_slug": "spec-writer",
+        "version": "1.0.0",
+        "tools": [
+          "read:yard",
+          "read:deliverables"
+        ],
+        "source": "builtin"
+      },
+      {
+        "agent_slug": "transition-planner",
+        "version": "1.1.0",
+        "tools": [
+          "read:yard",
+          "read:deliverable",
+          "read:evidence"
+        ],
+        "source": "builtin"
+      }
+    ],
+    "installsB": [
+      {
+        "agent_slug": "deliverable-auditor",
+        "version": "1.0.0"
+      },
+      {
+        "agent_slug": "solution-architect",
+        "version": "1.0.0"
+      },
+      {
+        "agent_slug": "spec-writer",
+        "version": "1.0.0"
+      },
+      {
+        "agent_slug": "transition-planner",
+        "version": "1.1.0"
+      }
+    ],
+    "runsA": [
+      {
+        "id": "d7abd23c-68b3-480d-b023-a40060df0ce4",
+        "agent_slug": "deliverable-auditor",
+        "agent_version": "1.0.0",
+        "mode": "audit-deliverable",
+        "status": "succeeded"
+      },
+      {
+        "id": "e49c64fe-c585-4ba4-8f66-091c11140cc1",
+        "agent_slug": "evidence-auditor",
+        "agent_version": "1.0.0",
+        "mode": "audit-deliverable",
+        "status": "succeeded"
+      },
+      {
+        "id": "126a617e-ba1c-4be3-9a94-88a5b701089d",
+        "agent_slug": "evidence-auditor",
+        "agent_version": "1.0.0",
+        "mode": "audit-deliverable",
+        "status": "succeeded"
+      }
+    ],
+    "runsB": 0,
+    "eventsA": [
+      {
+        "verb": "agent.installed",
+        "payload": {
+          "tools": [
+            "read:yard",
+            "read:deliverable",
+            "read:evidence"
+          ],
+          "version": "1.0.0",
+          "agentSlug": "evidence-auditor"
+        }
+      },
+      {
+        "verb": "agent.uninstalled",
+        "payload": {
+          "version": "1.0.0",
+          "agentSlug": "deliverable-auditor"
+        }
+      },
+      {
+        "verb": "agent.uninstalled",
+        "payload": {
+          "version": "1.0.0",
+          "agentSlug": "evidence-auditor"
+        }
+      },
+      {
+        "verb": "agent.installed",
+        "payload": {
+          "tools": [
+            "read:yard"
+          ],
+          "version": "1.0.0",
+          "agentSlug": "evidence-auditor"
+        }
+      },
+      {
+        "verb": "agent.updated",
+        "payload": {
+          "tools": [
+            "read:yard",
+            "read:deliverable",
+            "read:evidence"
+          ],
+          "version": "1.0.0",
+          "agentSlug": "evidence-auditor",
+          "previousTools": [
+            "read:yard"
+          ],
+          "previousVersion": "1.0.0"
+        }
+      }
+    ],
+    "eventsB": []
+  },
+  "screenshots": [
+    "01-agents-tab-builder.png",
+    "02-audit-run-version.png",
+    "03-agents-tab-owner.png",
+    "04-evidence-auditor-installed.png",
+    "05-logbook-install-event.png",
+    "06-deliverable-auditor-uninstalled.png",
+    "07-evidence-auditor-run-version.png",
+    "08-no-audit-agent.png",
+    "09-mobile-agents-tab.png",
+    "10-logbook-agent-events.png"
+  ],
+  "pass": true
+}

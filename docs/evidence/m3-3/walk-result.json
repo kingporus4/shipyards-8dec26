@@ -1,0 +1,611 @@
+{
+  "runId": "458222",
+  "startedAt": "2026-12-30T10:27:38.524Z",
+  "finishedAt": "2026-12-30T10:27:51.617Z",
+  "environment": {
+    "api": "http://127.0.0.1:4100",
+    "web": "http://localhost:5173",
+    "db": "shipyards_m33",
+    "provider": "stub",
+    "stubDelayMs": 1200
+  },
+  "identities": {
+    "owner": {
+      "email": "grace.458222@m33.local"
+    },
+    "builder": {
+      "email": "ada.458222@m33.local"
+    }
+  },
+  "entities": {
+    "orgId": "198ce5d4-8cbd-46b5-a33e-69a81a050fe0",
+    "yardId": "46047510-7d4c-446f-a7e5-10a928ae0a1e",
+    "deliverableId": "96408802-657c-4db9-a17e-3905eba8d00c",
+    "deliverableVersion": 3,
+    "signoffId": "4344b28c-7e1f-43aa-a5b4-133c5f8fa48f"
+  },
+  "runs": {
+    "audit": {
+      "id": "f90141c1-d617-4830-972d-385d9955ed04",
+      "status": "succeeded",
+      "contextManifest": {
+        "mode": "audit-deliverable",
+        "sources": [
+          {
+            "kind": "yard",
+            "refs": [
+              {
+                "id": "46047510-7d4c-446f-a7e5-10a928ae0a1e",
+                "version": 2
+              }
+            ],
+            "rows": 1,
+            "bytes": 192,
+            "label": "Yard brief",
+            "truncated": false
+          },
+          {
+            "kind": "deliverable",
+            "refs": [
+              {
+                "id": "96408802-657c-4db9-a17e-3905eba8d00c",
+                "version": 3
+              }
+            ],
+            "rows": 1,
+            "bytes": 342,
+            "label": "Subject deliverable",
+            "truncated": false
+          },
+          {
+            "kind": "evidence",
+            "refs": [],
+            "rows": 0,
+            "bytes": 2,
+            "label": "Deliverable evidence verdicts",
+            "truncated": false
+          }
+        ],
+        "redactions": [
+          {
+            "kind": "bearer_token",
+            "count": 1
+          },
+          {
+            "kind": "secret_assignment",
+            "count": 2
+          },
+          {
+            "kind": "email",
+            "count": 1
+          }
+        ],
+        "promptBytes": 66,
+        "contextBytes": 572,
+        "contractVersion": 1,
+        "maxContextBytes": 131072
+      },
+      "prompt": "Audit deliverable \"Invoice ledger\" against its Definition of Done.",
+      "contextKeys": [
+        "yard",
+        "evidence",
+        "deliverable"
+      ]
+    },
+    "draft": {
+      "id": "8e3eb691-8c3e-408f-b7fc-687dd0197651",
+      "status": "succeeded",
+      "contextManifest": {
+        "mode": "draft-deliverable",
+        "sources": [
+          {
+            "kind": "yard",
+            "refs": [
+              {
+                "id": "46047510-7d4c-446f-a7e5-10a928ae0a1e",
+                "version": 2
+              }
+            ],
+            "rows": 1,
+            "bytes": 192,
+            "label": "Yard brief",
+            "truncated": false
+          },
+          {
+            "kind": "deliverables",
+            "refs": [
+              {
+                "id": "96408802-657c-4db9-a17e-3905eba8d00c",
+                "version": 3
+              }
+            ],
+            "rows": 1,
+            "bytes": 54,
+            "label": "Active deliverables",
+            "truncated": false
+          }
+        ],
+        "redactions": [
+          {
+            "kind": "bearer_token",
+            "count": 1
+          },
+          {
+            "kind": "secret_assignment",
+            "count": 2
+          },
+          {
+            "kind": "api_token",
+            "count": 1
+          },
+          {
+            "kind": "email",
+            "count": 2
+          }
+        ],
+        "promptBytes": 82,
+        "contextBytes": 271,
+        "contractVersion": 1,
+        "maxContextBytes": 131072
+      },
+      "prompt": "Draft an invoice ledger export for [REDACTED:email] using key [REDACTED:api_token]",
+      "contextKeys": [
+        "yard",
+        "deliverables"
+      ]
+    },
+    "followupAudit": {
+      "id": "dc2ffe38-a264-49a1-828d-51d64f4e5c7b",
+      "status": "succeeded",
+      "contextManifest": {
+        "mode": "audit-deliverable",
+        "sources": [
+          {
+            "kind": "yard",
+            "refs": [
+              {
+                "id": "46047510-7d4c-446f-a7e5-10a928ae0a1e",
+                "version": 2
+              }
+            ],
+            "rows": 1,
+            "bytes": 192,
+            "label": "Yard brief",
+            "truncated": false
+          },
+          {
+            "kind": "deliverable",
+            "refs": [
+              {
+                "id": "96408802-657c-4db9-a17e-3905eba8d00c",
+                "version": 3
+              }
+            ],
+            "rows": 1,
+            "bytes": 342,
+            "label": "Subject deliverable",
+            "truncated": false
+          },
+          {
+            "kind": "evidence",
+            "refs": [
+              {
+                "id": "4344b28c-7e1f-43aa-a5b4-133c5f8fa48f",
+                "version": "2026-12-30T10:27:50.308Z"
+              },
+              {
+                "id": "4c0d2062-ff3b-47e6-831f-78a74b8da239",
+                "version": "2026-12-30T10:27:42.047Z"
+              }
+            ],
+            "rows": 2,
+            "bytes": 202,
+            "label": "Deliverable evidence verdicts",
+            "truncated": false
+          }
+        ],
+        "redactions": [
+          {
+            "kind": "bearer_token",
+            "count": 1
+          },
+          {
+            "kind": "secret_assignment",
+            "count": 2
+          },
+          {
+            "kind": "email",
+            "count": 1
+          }
+        ],
+        "promptBytes": 66,
+        "contextBytes": 772,
+        "contractVersion": 1,
+        "maxContextBytes": 131072
+      },
+      "prompt": "Audit deliverable \"Invoice ledger\" against its Definition of Done.",
+      "contextKeys": [
+        "yard",
+        "evidence",
+        "deliverable"
+      ],
+      "evidence": [
+        {
+          "kind": "manual_signoff",
+          "source": "manual",
+          "verdict": null,
+          "observedAt": "2026-12-30T10:27:50.308Z"
+        },
+        {
+          "kind": "ai_audit",
+          "source": "foundry",
+          "verdict": "needs-work",
+          "observedAt": "2026-12-30T10:27:42.047Z"
+        }
+      ]
+    }
+  },
+  "ui": {
+    "auditContextText": "Audit context: Yard v2 · Deliverable v3 · Evidence ×0 · 572 B · Bearer tokens ×1, Secret assignments ×2, Email addresses ×1",
+    "panelSummary": "CONTEXT & DATA | 3 task-class contracts · 5 redaction rules · 10 isolated data classes · provider stub/stub-1 |  | Deliverable draft",
+    "decided": [
+      "DECIDED",
+      "DELIVERABLE DRAFT",
+      "APPROVED & APPLIED",
+      "HARBOR BILLING",
+      "just now",
+      "Draft: Draft an invoice ledger export for [REDACTED:email] using key [REDACTED:api_toke"
+    ]
+  },
+  "mobile": {
+    "scrollWidth": 390,
+    "clientWidth": 390,
+    "bodyScrollWidth": 390,
+    "panelRight": 370,
+    "panelLeft": 20,
+    "viewport": 390
+  },
+  "checks": [
+    {
+      "name": "GET /context-contracts: 200 for builder, 3 task-class contracts",
+      "pass": true,
+      "detail": "draft-deliverable, audit-deliverable, transition-deliverable"
+    },
+    {
+      "name": "context-contracts source kinds: draft [yard,deliverables], audit/transition [yard,deliverable,evidence]",
+      "pass": true
+    },
+    {
+      "name": "context-contracts declares isolated data, redaction rules and provider terms",
+      "pass": true,
+      "detail": "10 isolated · 5 rules · provider stub/stub-1"
+    },
+    {
+      "name": "GET /context-contracts anonymous → 401",
+      "pass": true,
+      "detail": "status 401"
+    },
+    {
+      "name": "outsider GET run → 403 without run body",
+      "pass": true,
+      "detail": "status 403"
+    },
+    {
+      "name": "audit run finished and recorded a manifest",
+      "pass": true,
+      "detail": "status succeeded, mode audit-deliverable"
+    },
+    {
+      "name": "audit manifest contextBytes/promptBytes match the stored input",
+      "pass": true,
+      "detail": "572 B / 66 B"
+    },
+    {
+      "name": "audit manifest records source refs with versions",
+      "pass": true,
+      "detail": "yard:1 rows · deliverable:1 rows · evidence:0 rows"
+    },
+    {
+      "name": "audit context ≤ contract limit",
+      "pass": true,
+      "detail": "572 ≤ 131072"
+    },
+    {
+      "name": "draft run finished and recorded a manifest",
+      "pass": true,
+      "detail": "status succeeded, mode draft-deliverable"
+    },
+    {
+      "name": "draft manifest contextBytes/promptBytes match the stored input",
+      "pass": true,
+      "detail": "271 B / 82 B"
+    },
+    {
+      "name": "draft manifest records source refs with versions",
+      "pass": true,
+      "detail": "yard:1 rows · deliverables:1 rows"
+    },
+    {
+      "name": "draft context ≤ contract limit",
+      "pass": true,
+      "detail": "271 ≤ 131072"
+    },
+    {
+      "name": "draft manifest refs: yard v2, deliverable v3",
+      "pass": true,
+      "detail": "[[{\"id\":\"46047510-7d4c-446f-a7e5-10a928ae0a1e\",\"version\":2}],[{\"id\":\"96408802-657c-4db9-a17e-3905eba8d00c\",\"version\":3}]]"
+    },
+    {
+      "name": "first audit manifest refs: yard v2, deliverable v3, evidence 0 rows",
+      "pass": true,
+      "detail": "[[{\"id\":\"46047510-7d4c-446f-a7e5-10a928ae0a1e\",\"version\":2}],[{\"id\":\"96408802-657c-4db9-a17e-3905eba8d00c\",\"version\":3}],[]]"
+    },
+    {
+      "name": "follow-up audit finished and recorded a manifest",
+      "pass": true,
+      "detail": "status succeeded"
+    },
+    {
+      "name": "follow-up audit context: evidence rows for manual_signoff (verdict null) + ai_audit (verdict needs-work)",
+      "pass": true,
+      "detail": "[{\"kind\":\"manual_signoff\",\"source\":\"manual\",\"verdict\":null,\"observedAt\":\"2026-12-30T10:27:50.308Z\"},{\"kind\":\"ai_audit\",\"source\":\"foundry\",\"verdict\":\"needs-work\",\"observedAt\":\"2026-12-30T10:27:42.047Z\"}]"
+    },
+    {
+      "name": "follow-up audit manifest evidence refs: 2 rows, id + observedAt version",
+      "pass": true,
+      "detail": "[{\"id\":\"4344b28c-7e1f-43aa-a5b4-133c5f8fa48f\",\"version\":\"2026-12-30T10:27:50.308Z\"},{\"id\":\"4c0d2062-ff3b-47e6-831f-78a74b8da239\",\"version\":\"2026-12-30T10:27:42.047Z\"}]"
+    },
+    {
+      "name": "follow-up audit input: no sign-off note, email, member name or raw secret",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "follow-up audit manifest redactions: email×1, bearer×1, secret×2",
+      "pass": true,
+      "detail": "{\"bearer_token\":1,\"secret_assignment\":2,\"email\":1}"
+    },
+    {
+      "name": "draft manifest redactions: email×2, bearer×1, secret×2, api_token×1",
+      "pass": true,
+      "detail": "{\"bearer_token\":1,\"secret_assignment\":2,\"api_token\":1,\"email\":2}"
+    },
+    {
+      "name": "audit manifest redactions: email×1, bearer×1, secret×2",
+      "pass": true,
+      "detail": "{\"bearer_token\":1,\"secret_assignment\":2,\"email\":1}"
+    },
+    {
+      "name": "draft input contains no raw secret",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "audit input contains no raw secret, member name/email or sign-off note",
+      "pass": true,
+      "detail": "clean"
+    },
+    {
+      "name": "draft stored prompt carries [REDACTED:email] + [REDACTED:api_token]",
+      "pass": true,
+      "detail": "Draft an invoice ledger export for [REDACTED:email] using key [REDACTED:api_token]"
+    },
+    {
+      "name": "declared-only keys: draft {yard, deliverables}; audit {yard, deliverable, evidence}",
+      "pass": true,
+      "detail": "yard,deliverables | yard,evidence,deliverable"
+    },
+    {
+      "name": "platform rows untouched: yard brief still raw at v2",
+      "pass": true,
+      "detail": "v2"
+    },
+    {
+      "name": "builder UI shows the audit context record",
+      "pass": true,
+      "detail": "Audit context: Yard v2 · Deliverable v3 · Evidence ×0 · 572 B · Bearer tokens ×1, Secret assignments ×2, Email addresses ×1"
+    },
+    {
+      "name": "owner sees context panel with contracts, redaction rules, isolated data, provider terms",
+      "pass": true,
+      "detail": "2786 chars"
+    },
+    {
+      "name": "detail shown: source fields, limits, max bytes",
+      "pass": true,
+      "detail": "fields + limits present"
+    },
+    {
+      "name": "owner approved the draft deliverable",
+      "pass": true,
+      "detail": "DECIDED | DELIVERABLE DRAFT | APPROVED & APPLIED"
+    },
+    {
+      "name": "mobile: no horizontal overflow with panel expanded",
+      "pass": true,
+      "detail": "{\"scrollWidth\":390,\"clientWidth\":390,\"bodyScrollWidth\":390,\"panelRight\":370,\"panelLeft\":20,\"viewport\":390}"
+    },
+    {
+      "name": "no external network requests from the console",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "name": "console errors limited to the signed-out boot /me 401",
+      "pass": true,
+      "detail": "only boot /me 401"
+    },
+    {
+      "name": "DB: every run row has a context_manifest",
+      "pass": true,
+      "detail": "3 runs, manifests 3"
+    },
+    {
+      "name": "DB: stored input_text never contains a raw secret",
+      "pass": true,
+      "detail": "scanned all run rows"
+    },
+    {
+      "name": "DB: approving the draft created a second active deliverable",
+      "pass": true,
+      "detail": "Invoice ledger | Draft: Draft an invoice ledger export for [REDACTED:email] using key [REDACTED:api_toke"
+    },
+    {
+      "name": "DB: yard row still stores the raw brief at v2",
+      "pass": true,
+      "detail": "v2"
+    }
+  ],
+  "screenshots": [
+    {
+      "name": "01-builder-yard-deliverable.png",
+      "file": "docs/evidence/m3-3/01-builder-yard-deliverable.png",
+      "bytes": 143002
+    },
+    {
+      "name": "02-audit-run-running.png",
+      "file": "docs/evidence/m3-3/02-audit-run-running.png",
+      "bytes": 148384
+    },
+    {
+      "name": "03-audit-context-record.png",
+      "file": "docs/evidence/m3-3/03-audit-context-record.png",
+      "bytes": 158908
+    },
+    {
+      "name": "04-draft-dialog-prompt.png",
+      "file": "docs/evidence/m3-3/04-draft-dialog-prompt.png",
+      "bytes": 166182
+    },
+    {
+      "name": "05-draft-ready-toast.png",
+      "file": "docs/evidence/m3-3/05-draft-ready-toast.png",
+      "bytes": 153927
+    },
+    {
+      "name": "06-approvals-context-panel-collapsed.png",
+      "file": "docs/evidence/m3-3/06-approvals-context-panel-collapsed.png",
+      "bytes": 135459
+    },
+    {
+      "name": "07-context-panel-expanded.png",
+      "file": "docs/evidence/m3-3/07-context-panel-expanded.png",
+      "bytes": 155628
+    },
+    {
+      "name": "08-draft-approved.png",
+      "file": "docs/evidence/m3-3/08-draft-approved.png",
+      "bytes": 169054
+    },
+    {
+      "name": "09-mobile-approvals-context.png",
+      "file": "docs/evidence/m3-3/09-mobile-approvals-context.png",
+      "bytes": 173673
+    }
+  ],
+  "consoleErrors": [
+    {
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "url": "http://localhost:5173/api/v1/me"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "url": "http://localhost:5173/api/v1/me"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "url": "http://localhost:5173/api/v1/me"
+    },
+    {
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "url": "http://localhost:5173/api/v1/me"
+    }
+  ],
+  "pageErrors": [],
+  "externalRequests": [],
+  "db": {
+    "runs": [
+      {
+        "id": "f90141c1-d617-4830-972d-385d9955ed04",
+        "mode": "audit-deliverable",
+        "status": "succeeded",
+        "hasManifest": true,
+        "contractVersion": "1",
+        "redactions": [
+          {
+            "kind": "bearer_token",
+            "count": 1
+          },
+          {
+            "kind": "secret_assignment",
+            "count": 2
+          },
+          {
+            "kind": "email",
+            "count": 1
+          }
+        ]
+      },
+      {
+        "id": "8e3eb691-8c3e-408f-b7fc-687dd0197651",
+        "mode": "draft-deliverable",
+        "status": "succeeded",
+        "hasManifest": true,
+        "contractVersion": "1",
+        "redactions": [
+          {
+            "kind": "bearer_token",
+            "count": 1
+          },
+          {
+            "kind": "secret_assignment",
+            "count": 2
+          },
+          {
+            "kind": "api_token",
+            "count": 1
+          },
+          {
+            "kind": "email",
+            "count": 2
+          }
+        ]
+      },
+      {
+        "id": "dc2ffe38-a264-49a1-828d-51d64f4e5c7b",
+        "mode": "audit-deliverable",
+        "status": "succeeded",
+        "hasManifest": true,
+        "contractVersion": "1",
+        "redactions": [
+          {
+            "kind": "bearer_token",
+            "count": 1
+          },
+          {
+            "kind": "secret_assignment",
+            "count": 2
+          },
+          {
+            "kind": "email",
+            "count": 1
+          }
+        ]
+      }
+    ],
+    "deliverables": [
+      {
+        "id": "96408802-657c-4db9-a17e-3905eba8d00c",
+        "title": "Invoice ledger",
+        "status": "checks_passing",
+        "version": 3
+      },
+      {
+        "id": "e9050fe9-3f08-420c-acea-af1efcd29933",
+        "title": "Draft: Draft an invoice ledger export for [REDACTED:email] using key [REDACTED:api_toke",
+        "status": "scoped",
+        "version": 1
+      }
+    ]
+  }
+}

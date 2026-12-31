@@ -1,0 +1,486 @@
+{
+  "runId": "843244",
+  "startedAt": "2026-12-31T08:30:43.244Z",
+  "finishedAt": "2026-12-31T08:30:59.918Z",
+  "entities": {
+    "runId": "843244",
+    "owner": {
+      "id": "71037c6b-c176-417e-907c-b3e38b0524eb",
+      "email": "grace.843244@m36.local"
+    },
+    "builder": {
+      "id": "2b779892-c087-4850-a8d7-99c8917d5240",
+      "email": "ada.843244@m36.local"
+    },
+    "reviewer": {
+      "id": "67445a15-c88d-48cd-b8a1-0ed1a7a1bb5e",
+      "email": "rita.843244@m36.local"
+    },
+    "outsider": {
+      "id": "dffb6e75-d06d-469b-ac4e-e3e09675b1b5",
+      "email": "otto.843244@m36.local"
+    },
+    "orgId": "aee87cd4-0600-4c4f-be37-f4ffa096dc65",
+    "orgBId": "7144f47c-c0bb-4a09-8443-e4191e21517c",
+    "otherOwner": {
+      "id": "b067a3e0-7f83-45ec-858b-0effcf740303",
+      "email": "bea.843244@m36.local"
+    },
+    "yardA": "80096d7a-e8df-47b6-974c-fb31382c27f4",
+    "yardB": "69e0548e-ecce-40b7-9734-e44165b09131",
+    "deliverableA": "25a75ef3-5574-4d6c-8c82-181f9f5858a2",
+    "sandboxYard": "31c311d5-4a72-452f-a6f3-02ec3807664e",
+    "qaRunId": "9c2fa8ff-af31-4c37-9348-d563727f0a76",
+    "riskRunId": "11564e70-bf5e-47bb-b402-d411f54cae62",
+    "docRunId": "86fb4ad5-e722-48ab-b14c-7aab2bb57a5f",
+    "qaEvidenceId": "5e5f7bd6-69ef-4be5-93b0-715259f60b81",
+    "riskEvidenceId": "42a8d3cb-3ac5-47d6-96ae-c167a3b251ce",
+    "qaEvaluationId": "8a5901bc-b74d-4dbb-b991-6eea6ff1a7a7",
+    "riskEvaluationId": "29462ab1-1488-4e6e-8172-2c8d9603e081",
+    "docEvaluationId": "b589ccaa-6a51-4224-9cdc-6fc2bba7fd94",
+    "approvalId": "c6ed93b1-8df9-45a5-a1b1-ea73a3e5bb24",
+    "documentId": "1eb801c1-b9fa-4909-93be-7e872c1f132e",
+    "evidenceKinds": [
+      "ai_risk_review",
+      "ai_test_plan"
+    ],
+    "evaluationIds": [
+      {
+        "id": "b589ccaa-6a51-4224-9cdc-6fc2bba7fd94",
+        "mode": "documentation-draft"
+      },
+      {
+        "id": "29462ab1-1488-4e6e-8172-2c8d9603e081",
+        "mode": "security-risk-review"
+      },
+      {
+        "id": "8a5901bc-b74d-4dbb-b991-6eea6ff1a7a7",
+        "mode": "qa-test-plan"
+      }
+    ]
+  },
+  "screenshots": [
+    "01-specialist-agents-builder.png",
+    "02-qa-test-plan-evidence.png",
+    "03-risk-review-evidence.png",
+    "04-document-draft-sent.png",
+    "05-builder-approvals-pending.png",
+    "06-owner-approvals-document-draft.png",
+    "07-owner-approval-applied.png",
+    "08-documents-runbook.png",
+    "09-document-detail.png",
+    "10-evaluations-tab.png",
+    "11-evidence-tab-advisory.png",
+    "12-agents-tab-roles.png",
+    "13-mobile-specialist-agents.png"
+  ],
+  "checks": [
+    {
+      "name": "Specialist agents panel (builder, Billing engine): QA Engineer, Security Reviewer, Documentation Engineer with actions v1.0.0",
+      "pass": true,
+      "detail": "SPECIALIST AGENTS QA test plans and security risk reviews are recorded as advisory evidence — they never satisfy the verification gate. A document draft waits in Approvals and creates a Document only when a decider approves it. QA Engineer v1.0.0 Writes a test plan from the deliverable’s contract and stages. Write test plan Security Reviewer v1.0.0 Reviews the deliverable for security and delivery risk. Run risk review Documentation Engineer v1.0.0 Drafts a runbook document; it waits in Approvals before anything is created. Draft document ADVISORY Results appear under Linked evidence; document drafts wait in Approvals."
+    },
+    {
+      "name": "UI \"Write test plan\": toast \"Test plan ready\" and a QA test plan evidence card (2 cases, case steps, Expected)",
+      "pass": true,
+      "detail": {
+        "toast": "Test plan ready 2 cases recorded as advisory evidence.",
+        "linked": "LINKED EVIDENCE 1 record QA TEST PLAN ADVISORY Billing engine just now Test plan for \"Billing engine\" covering 2 cases. 2 CASES 1.Verify: Design Exercise the outcome of stage \"Design\" against the contract. Record the observed result. Expected: The stage outcome satisfies its part of the definition of done (stage is complete). 2.Verify: Build Exercise the outcome of stage \"Build\" against the contract. Record the observed result. Expected: The stage outcome satisfies its part of the definition of done (stage is open). requested by Ada Builder"
+      }
+    },
+    {
+      "name": "UI \"Run risk review\": toast \"Risk review ready\" and a security risk review card (Risk · medium, finding for the open Build stage)",
+      "pass": true,
+      "detail": {
+        "toast": "Risk review ready Risk: medium · 1 finding recorded as advisory evidence.",
+        "linked": "LINKED EVIDENCE 2 records RISK · MEDIUM ADVISORY Billing engine just now 1 of 2 stages of \"Billing engine\" are still open. 1 FINDING Open stage: Build MEDIUM Stage \"Build\" is not complete, so its controls have not been exercised. Recommendation: Complete the stage and attach evidence before asking for verification. requested by Ada Builder QA TEST PLAN ADVISORY Billing engine just now Test plan for \"Billing engine\" covering 2 cases. 2 CASES 1.Verify: Design Exercise the outcome of stage \"Design\" against the contract. Record the observed result. Expected: The stage outcome satisfies its part of the definition of done (stage is complete). 2.Verify: Build Exercise the outcome of stage \"Build\" against the contract. Record the observed result. Expected: The stage outcome satisfies its part of the definition of done (stage is open). requested by Ada Builder"
+      }
+    },
+    {
+      "name": "UI \"Draft document\": toast \"Document draft sent for approval\" — waiting in Approvals before a Document is created",
+      "pass": true,
+      "detail": "Document draft sent for approval The draft is waiting in Approvals for a supervisor’s decision before a Document is created."
+    },
+    {
+      "name": "builder Approvals tab: pending Document draft with the proposed document (Runbook, for Billing engine) and \"Only supervisors, admins and owners can decide approvals.\"",
+      "pass": true,
+      "detail": "ShipYards CONSOLE ORGANIZATION Harbor Works BUILDER harbor-works-843244 Yards Approvals 1 Logbook Notifications Members YARDS New Harbor Sandbox 0% Harbor Billing 50% Platform online db 0.4 ms AI gateway stub · stub-1 Updates Live updates: Live AB Ada Builder ada.843244@m36.local Yards Harbor Billing Live updates: Live updates on YARD · /HARBOR-BILLING Harbor Billing Billing and invoicing for small freight brokers: an invoice ledger, per-broker statements and reconciliation. New deliverable Draft with AI In dry dock Being scoped and built. Nothing is live yet. v1 Edit details Mark launched Archive MOMENTUM 1 scoped 50% 1 of 2 steps complete VERIFIED 0 CHECKS 0 IN BUILD 0 SCOPED 1 Deliverables 1 Approvals 1 Evidence 2 Threads Documents Decisions Reviews Handover Allocation Agents 7 Evaluations 3 Logbook WAITING FOR A DECISION1 DOCUMENT DRAFT just now Runbook: Billing engine Requested by Ada Builder · run 86fb4ad5 PROPOSED DOCUMENT RUNBOOK for Billing engine # Billing engine Status: scoped ## Domain constraint Billing and reconciliation only — no ledger, no auth changes. ## Architectural boundary platform/src/modules/billing ## Definition of done Statements reconcile per broker and every stage is backed by a passing audit. ## Stages 1. Design — complete 2. Build — open Only supervisors, admins and owners can decide approvals. Test plan ready 2 cases recorded as advisory evidence. Risk review ready Risk: medium · 1 finding recorded as advisory evidence. Document draft sent for a"
+    },
+    {
+      "name": "three runs recorded through the console: qa-engineer/qa-test-plan, security-reviewer/security-risk-review, documentation-engineer/documentation-draft on stub/stub-1 v1.0.0",
+      "pass": true,
+      "detail": [
+        {
+          "id": "86fb4ad5-e722-48ab-b14c-7aab2bb57a5f",
+          "agentSlug": "documentation-engineer",
+          "agentVersion": "1.0.0",
+          "mode": "documentation-draft",
+          "status": "succeeded",
+          "provider": "stub",
+          "model": "stub-1"
+        },
+        {
+          "id": "11564e70-bf5e-47bb-b402-d411f54cae62",
+          "agentSlug": "security-reviewer",
+          "agentVersion": "1.0.0",
+          "mode": "security-risk-review",
+          "status": "succeeded",
+          "provider": "stub",
+          "model": "stub-1"
+        },
+        {
+          "id": "9c2fa8ff-af31-4c37-9348-d563727f0a76",
+          "agentSlug": "qa-engineer",
+          "agentVersion": "1.0.0",
+          "mode": "qa-test-plan",
+          "status": "succeeded",
+          "provider": "stub",
+          "model": "stub-1"
+        }
+      ]
+    },
+    {
+      "name": "run results: ai_test_plan evidence (2 cases), ai_risk_review evidence (medium, 1 finding), document_draft approval (pending) — no approval for the two evidence runs",
+      "pass": true,
+      "detail": {
+        "qa": {
+          "evidence": "ai_test_plan",
+          "cases": 2,
+          "approval": null
+        },
+        "risk": {
+          "evidence": "ai_risk_review",
+          "risk": "medium",
+          "findings": 1
+        },
+        "doc": {
+          "approval": "pending",
+          "kind": "document_draft",
+          "evaluation": "pending"
+        }
+      }
+    },
+    {
+      "name": "no Document exists in the Yard while the draft is pending",
+      "pass": true,
+      "detail": {
+        "count": 0
+      }
+    },
+    {
+      "name": "decide permissions: builder 403, reviewer 403, outsider 403, other-org owner 403, anonymous 401 — approval stays pending",
+      "pass": true,
+      "detail": {
+        "builder": 403,
+        "reviewer": 403,
+        "outsider": 403,
+        "otherOrg": 403,
+        "anon": 401
+      }
+    },
+    {
+      "name": "registry: anonymous 401, builder 200 with 9 agents incl. the 3 new roles (approved built-ins v1.0.0, tools read:yard/read:deliverable/read:evidence); Yard has 7 default installs incl. all 3",
+      "pass": true,
+      "detail": {
+        "agents": [
+          "documentation-engineer:builder:documentation-draft:1.0.0:approved",
+          "qa-engineer:builder:qa-test-plan:1.0.0:approved",
+          "solution-architect:builder:draft-deliverable:1.0.0:approved",
+          "transition-planner:builder:transition-deliverable:1.1.0:approved",
+          "release-notes-drafter:founder:draft-deliverable:0.9.0:pending",
+          "spec-writer:founder:draft-deliverable:1.0.0:approved",
+          "deliverable-auditor:reviewer:audit-deliverable:1.0.0:approved",
+          "evidence-auditor:reviewer:audit-deliverable:1.0.0:approved",
+          "security-reviewer:reviewer:security-risk-review:1.0.0:approved"
+        ],
+        "installs": [
+          "documentation-engineer@1.0.0",
+          "qa-engineer@1.0.0",
+          "solution-architect@1.0.0",
+          "transition-planner@1.1.0",
+          "spec-writer@1.0.0",
+          "deliverable-auditor@1.0.0",
+          "security-reviewer@1.0.0"
+        ]
+      }
+    },
+    {
+      "name": "enqueue refusals: wrong agent for mode 422 agent_mode_mismatch, unknown agent 422 agent_unavailable, reviewer 403, other-org owner 403, anonymous 401 — no extra run row",
+      "pass": true,
+      "detail": {
+        "mismatch": "422 agent_mode_mismatch Agent \"security-reviewer\" does not serve mode \"qa-test-plan\".",
+        "unknownAgent": "422 agent_unavailable Agent \"ghost-agent\" is not available.",
+        "reviewer": 403,
+        "otherOrg": 403,
+        "anon": 401,
+        "runs": 3
+      }
+    },
+    {
+      "name": "archived deliverable: all three specialist modes refused 422 deliverable_archived",
+      "pass": true,
+      "detail": [
+        {
+          "mode": "qa-test-plan",
+          "status": 422,
+          "code": "deliverable_archived"
+        },
+        {
+          "mode": "security-risk-review",
+          "status": 422,
+          "code": "deliverable_archived"
+        },
+        {
+          "mode": "documentation-draft",
+          "status": 422,
+          "code": "deliverable_archived"
+        }
+      ]
+    },
+    {
+      "name": "archived Yard: enqueue refused 422 yard_archived",
+      "pass": true,
+      "detail": "422 yard_archived This yard is archived and read-only. Restore the yard first."
+    },
+    {
+      "name": "tenancy: run read anon 401, outsider 403, other-org owner 403; other-org owner cannot list evaluations or runs of Harbor Works",
+      "pass": true,
+      "detail": {
+        "runAnon": 401,
+        "runOutsider": 403,
+        "runOtherOrg": 403,
+        "evalOtherOrg": 403,
+        "yardRunsOtherOrg": 403
+      }
+    },
+    {
+      "name": "owner /app/approvals: pending Document draft (Proposed document, Runbook, for Billing engine, runbook body, \"Approve & create document\") + autonomy strip with 6 task classes",
+      "pass": true,
+      "detail": "ShipYards CONSOLE ORGANIZATION Harbor Works OWNER harbor-works-843244 Yards Approvals 1 Logbook Notifications Members YARDS New Harbor Sandbox 0% Harbor Billing 50% Platform online db 0.4 ms AI gateway stub · stub-1 Updates Live updates: Live GO Grace Owner grace.843244@m36.local HARBOR WORKS Approvals Every agent proposal across the organization — a drafted deliverable or a proposed status move — waits here until a supervisor, admin or owner decides. Nothing an agent proposes lands without a human. 1 PENDING Refresh AGENT AUTONOMY NEEDS APPROVAL Draft a Deliverable AUTONOMOUS Audit a Deliverable NEEDS APPROVAL Propose a status transition AUTONOMOUS Write a QA test plan AUTONOMOUS Review security risk NEEDS APPROVAL Draft a document CONTEXT & DATA 6 task-class contracts · 5 redaction rules · 10 isolated data classes · provider stub/stub-1 WAITING FOR A DECISION1 DOCUMENT DRAFT HARBOR BILLING just now Runbook: Billing engine Requested by Ada Builder · run 86fb4ad5 PROPOSED DOCUMENT RUNBOOK for Billing engine # Billing engine Status: scoped ## Domain constraint Billing and reconciliation only — no ledger, no auth changes. ## Architectural boundary platform/src/modules/billing ## Definition of done Statements reconcile per broker and every stage is backed by a passing audit. ## Stages 1. Design — complete 2. Build — open OPEN TO ANY DECIDER Assign decider Anyone (pool) Grace Owner Assign Noteoptional why — recorded in the logbook Approving creates the document in Documents; rejecting leaves the yard unchanged. Reject Approve & create document"
+    },
+    {
+      "name": "owner approves the draft: toast \"Document created\" + “Runbook: Billing engine” was added to Documents.; approval applied with the document id",
+      "pass": true,
+      "detail": "ShipYards CONSOLE ORGANIZATION Harbor Works OWNER harbor-works-843244 Yards Approvals Logbook Notifications Members YARDS New Harbor Sandbox 0% Harbor Billing 50% Platform online db 0.4 ms AI gateway stub · stub-1 Updates Live updates: Live GO Grace Owner grace.843244@m36.local HARBOR WORKS Approvals Every agent proposal across the organization — a drafted deliverable or a proposed status move — waits here until a supervisor, admin or owner decides. Nothing an agent proposes lands without a human. Refresh AGENT AUTONOMY NEEDS APPROVAL Draft a Deliverable AUTONOMOUS Audit a Deliverable NEEDS APPROVAL Propose a status transition AUTONOMOUS Write a QA test plan AUTONOMOUS Review security risk NEEDS APPROVAL Draft a document CONTEXT & DATA 6 task-class contracts · 5 redaction rules · 10 isolated data classes · provider stub/stub-1 Nothing is waiting for a decision. DECIDED DOCUMENT DRAFT APPROVED & APPLIED HARBOR BILLING just now Runbook: Billing engine Requested by Ada Builder · run 86fb4ad5 PROPOSED DOCUMENT RUNBOOK for Billing engine # Billing engine Status: scoped ## Domain constraint Billing and reconciliation only — no ledger, no auth changes. ## Architectural boundary platform/src/modules/billing ## Definition of done Statements reconcile per broker and every stage is backed by a passing audit. ## Stages 1. Design — complete 2. Build — open Approved & applied by Grace Owner · Dec 31, 2026, 14:00 · document 1eb801c1 Document created “Runbook: Billing engine” was added to Documents."
+    },
+    {
+      "name": "Documents tab: the approved draft is now a Document — Runbook: Billing engine, chip Runbook, v1, 1 document",
+      "pass": true,
+      "detail": "ShipYards CONSOLE ORGANIZATION Harbor Works OWNER harbor-works-843244 Yards Approvals Logbook Notifications Members YARDS New Harbor Sandbox 0% Harbor Billing 50% Platform online db 0.4 ms AI gateway stub · stub-1 Updates Live updates: Live GO Grace Owner grace.843244@m36.local Yards Harbor Billing Live updates: Live updates on YARD · /HARBOR-BILLING Harbor Billing Billing and invoicing for small freight brokers: an invoice ledger, per-broker statements and reconciliation. New deliverable Draft with AI In dry dock Being scoped and built. Nothing is live yet. v1 Edit details Mark launched Archive MOMENTUM 1 scoped 50% 1 of 2 steps complete VERIFIED 0 CHECKS 0 IN BUILD 0 SCOPED 1 Deliverables 1 Approvals Evidence 2 Threads Documents Decisions Reviews Handover Allocation Agents 7 Evaluations 3 Logbook DOCUMENTS 1 document New document RUNBOOK V1 just now Runbook: Billing engine Updated by Grace Owner"
+    },
+    {
+      "name": "Document detail: body from the draft (Status: scoped, contract sections, stages \"1. Design — complete\", \"2. Build — open\"), version 1",
+      "pass": true,
+      "detail": "ShipYards CONSOLE ORGANIZATION Harbor Works OWNER harbor-works-843244 Yards Approvals Logbook Notifications Members YARDS New Harbor Sandbox 0% Harbor Billing 50% Platform online db 0.4 ms AI gateway stub · stub-1 Updates Live updates: Live GO Grace Owner grace.843244@m36.local Yards Harbor Billing Live updates: Live updates on YARD · /HARBOR-BILLING Harbor Billing Billing and invoicing for small freight brokers: an invoice ledger, per-broker statements and reconciliation. New deliverable Draft with AI In dry dock Being scoped and built. Nothing is live yet. v1 Edit details Mark launched Archive MOMENTUM 1 scoped 50% 1 of 2 steps complete VERIFIED 0 CHECKS 0 IN BUILD 0 SCOPED 1 Deliverables 1 Approvals Evidence 2 Threads Documents Decisions Reviews Handover Allocation Agents 7 Evaluations 3 Logbook All documents Edit document RUNBOOK V1 Runbook: Billing engine Created by Grace Owner · just now · Updated by Grace Owner · just now # Billing engine Status: scoped ## Domain constraint Billing and reconciliation only — no ledger, no auth changes. ## Architectural boundary platform/src/modules/billing ## Definition of done Statements reconcile per broker and every stage is backed by a passing audit. ## Stages 1. Design — complete 2. Build — open VERSION HISTORY V1 CURRENT Runbook: Billing engine · Runbook Grace Owner · just now View"
+    },
+    {
+      "name": "Evaluations tab: QA Engineer, Security Reviewer and Documentation Engineer rows; the document draft evaluation reads review applied; 3 recorded",
+      "pass": true,
+      "detail": "ShipYards CONSOLE ORGANIZATION Harbor Works OWNER harbor-works-843244 Yards Approvals Logbook Notifications Members YARDS New Harbor Sandbox 0% Harbor Billing 50% Platform online db 0.4 ms AI gateway stub · stub-1 Updates Live updates: Live GO Grace Owner grace.843244@m36.local Yards Harbor Billing Live updates: Live updates on YARD · /HARBOR-BILLING Harbor Billing Billing and invoicing for small freight brokers: an invoice ledger, per-broker statements and reconciliation. New deliverable Draft with AI In dry dock Being scoped and built. Nothing is live yet. v1 Edit details Mark launched Archive MOMENTUM 1 scoped 50% 1 of 2 steps complete VERIFIED 0 CHECKS 0 IN BUILD 0 SCOPED 1 Deliverables 1 Approvals Evidence 2 Threads Documents Decisions Reviews Handover Allocation Agents 7 Evaluations 3 Logbook Evaluations 3 recorded · evaluator rules-v1 · one row per finished run, isolated per organization and Yard Documentation Engineer documentation-engineer v1.0.0 DOCUMENTATION DRAFT 1 EVALUATIONS 1 SUCCEEDED Last 12/31/2026, 2:00:51 PM QA Engineer qa-engineer v1.0.0 QA TEST PLAN 1 EVALUATIONS 1 SUCCEEDED Last 12/31/2026, 2:00:47 PM Security Reviewer security-reviewer v1.0.0 SECURITY RISK REVIEW 1 EVALUATIONS 1 SUCCEEDED Last 12/31/2026, 2:00:49 PM Documentation Engineer documentation-engineer v1.0.0 DOCUMENTATION DRAFT STUB/STUB-1 SUCCEEDED REVIEW APPLIED TOKENS 0 IN · 0 OUT evaluator rules-v1 · 12/31/2026, 2:00:51 PM Security Reviewer security-reviewer v1.0.0 SECURITY RISK REVIEW STUB/STUB-1 SUCCEEDED TOKENS 0 IN · 0 OUT evaluator rules-v1 · 12/31/2026, 2:00:49 PM QA Engineer qa-engineer v1.0.0 QA TEST PLAN STUB/STUB-1 SUCCEEDED TOKENS 0 IN · 0 OUT evaluator rules-v1 · 12/31/2026, 2:00:47 PM Approved providers & routing Each task class uses the first approved, configured provider in its order. Active provider: stub. Google Gemini gemini EXTERNAL APPROVED NOT CONFIGURED UNAVAILABLE Requires GEMINI_API_KEY OpenAI openai EXTERNAL APPROVED NOT CONFIGURED UNAVAILABLE Requires O"
+    },
+    {
+      "name": "Evidence tab: 2 records — QA test plan (advisory, 2 cases, footer agent qa-engineer) and Security risk review (Risk · medium, advisory, footer agent security-reviewer)",
+      "pass": true,
+      "detail": "ShipYards CONSOLE ORGANIZATION Harbor Works OWNER harbor-works-843244 Yards Approvals Logbook Notifications Members YARDS New Harbor Sandbox 0% Harbor Billing 50% Platform online db 0.3 ms AI gateway stub · stub-1 Updates Live updates: Live GO Grace Owner grace.843244@m36.local Yards Harbor Billing Live updates: Live updates on YARD · /HARBOR-BILLING Harbor Billing Billing and invoicing for small freight brokers: an invoice ledger, per-broker statements and reconciliation. New deliverable Draft with AI In dry dock Being scoped and built. Nothing is live yet. v1 Edit details Mark launched Archive MOMENTUM 1 scoped 50% 1 of 2 steps complete VERIFIED 0 CHECKS 0 IN BUILD 0 SCOPED 1 Deliverables 1 Approvals Evidence 2 Threads Documents Decisions Reviews Handover Allocation Agents 7 Evaluations 3 Logbook MANUAL SIGN-OFF Records an owner or admin approval with a written rationale directly against a deliverable. Manual sign-off satisfies the evidence gate once every stage is complete. Deliverable Billing engine (Scoped) Sign-off note Recorded with your name, role (owner), and timestamp in the logbook. Record sign-off CHECK A GITHUB REPOSITORY Records a snapshot of a public repository — or a private one when the server token has access — including default branch, stars, open issues and latest commit, as evidence in this yard. Repository Check repository RECORDED EVIDENCE 2 records RISK · MEDIUM ADVISORY Billing engine just now 1 of 2 stages of \"Billing engine\" are still open. 1 FINDING Open stage: Build MEDIUM Stage \"Build\" is not complete, so its controls have not been exercised. Recommendation: Complete the stage and attach evidence before asking for verification. agent security-reviewer requested by Ada Builder model stub · stub-1 run 11564e70 QA TEST PLAN ADVISORY Billing en"
+    },
+    {
+      "name": "Agents tab: \"7 installed · 9 in the registry\", with QA Engineer, Security Reviewer, Documentation Engineer installed (v1.0.0, modes QA test plan / Security risk review / Documentation draft)",
+      "pass": true,
+      "detail": "ShipYards CONSOLE ORGANIZATION Harbor Works OWNER harbor-works-843244 Yards Approvals Logbook Notifications Members YARDS New Harbor Sandbox 0% Harbor Billing 50% Platform online db 0.3 ms AI gateway stub · stub-1 Updates Live updates: Live GO Grace Owner grace.843244@m36.local Yards Harbor Billing Live updates: Live updates on YARD · /HARBOR-BILLING Harbor Billing Billing and invoicing for small freight brokers: an invoice ledger, per-broker statements and reconciliation. New deliverable Draft with AI In dry dock Being scoped and built. Nothing is live yet. v1 Edit details Mark launched Archive MOMENTUM 1 scoped 50% 1 of 2 steps complete VERIFIED 0 CHECKS 0 IN BUILD 0 SCOPED 1 Deliverables 1 Approvals Evidence 2 Threads Documents Decisions Reviews Handover Allocation Agents 7 Evaluations 3 Logbook Installed in this Yard 7 installed · 9 in the registry Documentation Engineer documentation-engineer V1.0.0 BUILDER DOCUMENTATION DRAFT READ THE YARD BRIEF READ THE SUBJECT DELIVERABLE READ DELIVERABLE EVIDENCE VERDICTS Installed by Grace Owner 12/31/2026, 2:00:43 PM Uninstall QA Engineer qa-engineer V1.0.0 BUILDER QA TEST PLAN READ THE YARD BRIEF READ THE SUBJECT DELIVERABLE READ DELIVERABLE EVIDENCE VERDICTS Installed by Grace Owner 12/31/2026, 2:00:43 PM Uninstall Solution Architect solution-architect V1.0.0 BUILDER DELIVERABLE DRAFT READ THE YARD BRIEF READ ACTIVE DELIVERABLES Installed by Grace Owner 12/31/2026, 2:00:43 PM Uninstall Transition Planner transition-planner V1.1.0 BUILDER STATUS TRANSITION READ THE YARD BRIEF READ THE SUBJECT DELIVERABLE READ DELIVERABLE EVIDENCE VERDICTS Installed by Grace Owner 12/31/2026, 2:00:43 PM Uninstall Spec Writer spec-writer V1.0.0 FOUNDER DELIVERABLE DRAFT READ THE YARD BRIEF READ ACTIVE DELIVERABLES Installed by Grace Owner 12/3"
+    },
+    {
+      "name": "mobile 390×844: deliverable detail renders Specialist agents (QA Engineer, Security Reviewer, Documentation Engineer) with no horizontal overflow",
+      "pass": true,
+      "detail": {
+        "dims": {
+          "inner": 390,
+          "scroll": 390,
+          "body": 390
+        },
+        "text": "ShipYards OWNER GO Yards Harbor Billing Live updates: Live updates on YARD · /HARBOR-BILLING Harbor Billing Billing and invoicing for small freight brokers: an invoice ledger, per-broker statements and reconciliation. New deliverable Draft with AI In dry dock Being scoped and built. Nothing is live yet. v1 Edit details Mark launched Archive MOMENTUM 1 scoped 50% 1 of 2 steps complete VERIFIED 0 CHECKS 0 IN BUILD 0 SCOPED 1 Deliverables 1 Approvals Evidence 2 Threads Documents Decisions Reviews H"
+      }
+    },
+    {
+      "name": "approval applied: decidedBy Grace, documentId set, status applied; exactly one Document (runbook, v1, createdBy Grace, 1 version) with the draft body",
+      "pass": true,
+      "detail": {
+        "approval": {
+          "status": "applied",
+          "documentId": "1eb801c1-b9fa-4909-93be-7e872c1f132e",
+          "decidedBy": "71037c6b-c176-417e-907c-b3e38b0524eb"
+        },
+        "document": {
+          "id": "1eb801c1-b9fa-4909-93be-7e872c1f132e",
+          "title": "Runbook: Billing engine",
+          "kind": "runbook",
+          "version": 1,
+          "createdBy": "71037c6b-c176-417e-907c-b3e38b0524eb"
+        },
+        "versions": 1
+      }
+    },
+    {
+      "name": "evidence list: exactly ai_test_plan and ai_risk_review — both source foundry, externalRef = run id, advisory summaries with model/provider/requestedBy",
+      "pass": true,
+      "detail": [
+        {
+          "id": "42a8d3cb-3ac5-47d6-96ae-c167a3b251ce",
+          "kind": "ai_risk_review",
+          "source": "foundry",
+          "externalRef": "11564e70-bf5e-47bb-b402-d411f54cae62",
+          "deliverableId": "25a75ef3-5574-4d6c-8c82-181f9f5858a2"
+        },
+        {
+          "id": "5e5f7bd6-69ef-4be5-93b0-715259f60b81",
+          "kind": "ai_test_plan",
+          "source": "foundry",
+          "externalRef": "9c2fa8ff-af31-4c37-9348-d563727f0a76",
+          "deliverableId": "25a75ef3-5574-4d6c-8c82-181f9f5858a2"
+        }
+      ]
+    },
+    {
+      "name": "evaluations: one row per specialist run on the stub (provider stub, model stub-1, evaluator rules-v1); document draft evaluation approvalId set and reviewOutcome applied; the two advisory runs have reviewOutcome null",
+      "pass": true,
+      "detail": [
+        {
+          "id": "b589ccaa-6a51-4224-9cdc-6fc2bba7fd94",
+          "mode": "documentation-draft",
+          "agentSlug": "documentation-engineer",
+          "outcome": "succeeded",
+          "verdict": null,
+          "approvalId": "c6ed93b1-8df9-45a5-a1b1-ea73a3e5bb24",
+          "reviewOutcome": "applied",
+          "provider": "stub",
+          "model": "stub-1",
+          "evaluator": "rules-v1"
+        },
+        {
+          "id": "29462ab1-1488-4e6e-8172-2c8d9603e081",
+          "mode": "security-risk-review",
+          "agentSlug": "security-reviewer",
+          "outcome": "succeeded",
+          "verdict": null,
+          "approvalId": null,
+          "reviewOutcome": null,
+          "provider": "stub",
+          "model": "stub-1",
+          "evaluator": "rules-v1"
+        },
+        {
+          "id": "8a5901bc-b74d-4dbb-b991-6eea6ff1a7a7",
+          "mode": "qa-test-plan",
+          "agentSlug": "qa-engineer",
+          "outcome": "succeeded",
+          "verdict": null,
+          "approvalId": null,
+          "reviewOutcome": null,
+          "provider": "stub",
+          "model": "stub-1",
+          "evaluator": "rules-v1"
+        }
+      ]
+    },
+    {
+      "name": "verification gate: with both stages complete and ai_test_plan + ai_risk_review on record, moving to verified is refused 422 evidence_required",
+      "pass": true,
+      "detail": {
+        "complete": 200,
+        "executing": 200,
+        "checks_passing": 200,
+        "verified": "422 evidence_required A deliverable can only be verified with passing audit evidence or a manual sign-off."
+      }
+    },
+    {
+      "name": "a passing ai_audit still satisfies the gate: audit-deliverable (stub) records ai_audit verdict pass, then verified succeeds",
+      "pass": true,
+      "detail": {
+        "audit": {
+          "agent": "deliverable-auditor",
+          "status": "succeeded",
+          "verdict": "pass"
+        },
+        "verified": 200
+      }
+    },
+    {
+      "name": "logbook: only existing verbs; runs (created → succeeded), evidence.recorded for ai_test_plan and ai_risk_review by the agent, approval.requested + approval.approved (document_draft), document.created",
+      "pass": true,
+      "detail": {
+        "verbs": [
+          "yard.created",
+          "deliverable.created",
+          "stage.completed",
+          "agent_run.created",
+          "agent_run.succeeded",
+          "evidence.recorded",
+          "approval.requested",
+          "document.created",
+          "approval.approved",
+          "deliverable.status_changed"
+        ],
+        "qa": [
+          "agent_run.created:qa-engineer",
+          "agent_run.succeeded:qa-engineer",
+          "evidence.recorded:qa-engineer"
+        ],
+        "risk": [
+          "agent_run.created",
+          "agent_run.succeeded",
+          "evidence.recorded"
+        ],
+        "doc": [
+          "agent_run.created",
+          "agent_run.succeeded",
+          "approval.requested"
+        ],
+        "approval": [
+          "approval.requested",
+          "approval.approved"
+        ],
+        "apOk": {
+          "kind": "document_draft",
+          "title": "Runbook: Billing engine",
+          "documentId": "1eb801c1-b9fa-4909-93be-7e872c1f132e",
+          "deliverableId": "25a75ef3-5574-4d6c-8c82-181f9f5858a2"
+        },
+        "documentCreated": {
+          "subjectType": "document",
+          "subjectId": "1eb801c1-b9fa-4909-93be-7e872c1f132e",
+          "payload": {
+            "kind": "runbook",
+            "title": "Runbook: Billing engine",
+            "version": 1
+          }
+        },
+        "forbidden": []
+      }
+    },
+    {
+      "name": "logbook uses no new verbs for the specialist roles (only existing foundry/wardroom verbs)",
+      "pass": true,
+      "detail": [
+        "yard.created",
+        "deliverable.created",
+        "stage.completed",
+        "agent_run.created",
+        "agent_run.succeeded",
+        "evidence.recorded",
+        "approval.requested",
+        "document.created",
+        "approval.approved",
+        "deliverable.status_changed"
+      ]
+    },
+    {
+      "name": "no uncaught browser errors during the walk",
+      "pass": true,
+      "detail": []
+    }
+  ],
+  "summary": {
+    "total": 30,
+    "ok": 30,
+    "failed": 0
+  }
+}

@@ -1,0 +1,35 @@
+
+> shipyards-platform@0.1.0 bench
+> tsx scripts/bench.ts
+
+ShipYards Platform bench (strict mode) — server in its own process, 16 connections, 4s per endpoint, real Postgres, stub AI (simulated run time 0 ms)
+METHOD ENDPOINT               REQ/S      P50    P97.5      P99  ERR  GATE
+GET    health                  5011    2.0ms    6.0ms    7.0ms    0  PASS (≤20ms p97.5)
+GET    me                      5006    2.0ms    6.0ms    6.0ms    0  PASS (≤20ms p97.5)
+GET    yards list              1334   11.0ms   16.0ms   18.0ms    0  PASS (≤20ms p97.5)
+GET    yard detail             1499   10.0ms   15.0ms   17.0ms    0  PASS (≤20ms p97.5)
+GET    logbook page            1526   10.0ms   14.0ms   15.0ms    0  PASS (≤20ms p97.5)
+GET    org logbook             1447   10.0ms   14.0ms   15.0ms    0  PASS (≤20ms p97.5)
+GET    approvals list          2875    5.0ms    8.0ms    9.0ms    0  PASS (≤20ms p97.5)
+GET    autonomy table          4839    2.0ms    9.0ms   13.0ms    0  PASS (≤20ms p97.5)
+GET    agent run status        1448    9.0ms   25.0ms   31.0ms    0  FAIL (≤20ms p97.5)
+GET    threads list            2865    5.0ms    9.0ms   11.0ms    0  PASS (≤20ms p97.5)
+GET    documents list          3049    5.0ms    8.0ms    9.0ms    0  PASS (≤20ms p97.5)
+GET    decisions list          3005    5.0ms    8.0ms    9.0ms    0  PASS (≤20ms p97.5)
+GET    reviews list            3049    4.0ms    8.0ms    9.0ms    0  PASS (≤20ms p97.5)
+GET    handovers list          3062    4.0ms    9.0ms   12.0ms    0  PASS (≤20ms p97.5)
+GET    handover detail         2693    5.0ms   10.0ms   13.0ms    0  PASS (≤20ms p97.5)
+GET    allocation state        1759    8.0ms   14.0ms   16.0ms    0  PASS (≤20ms p97.5)
+GET    allocation requests     3050    5.0ms    8.0ms    9.0ms    0  PASS (≤20ms p97.5)
+GET    notifications list      3444    4.0ms    8.0ms    9.0ms    0  PASS (≤20ms p97.5)
+POST   create deliverable      1496   10.0ms   15.0ms   16.0ms    0  PASS (≤50ms p97.5)
+POST   create thread           2145    7.0ms   10.0ms   12.0ms    0  PASS (≤50ms p97.5)
+POST   draft agent run         1159   13.0ms   19.0ms   21.0ms    0  PASS (≤50ms p97.5)
+POST   generate handover        283   55.0ms   78.0ms   84.0ms    0  FAIL (≤50ms p97.5)
+PUT    set allocation          1588    9.0ms   16.0ms   19.0ms    0  PASS (≤50ms p97.5)
+POST   read notifications      2455    6.0ms   10.0ms   12.0ms    0  PASS (≤50ms p97.5)
+POST   assign approval         2214    6.0ms   15.0ms   20.0ms    0  PASS (≤50ms p97.5)
+
+BENCH FAIL
+  - GET agent run status: p97.5=25ms (target ≤20ms), non2xx=0, errors=0, timeouts=0, resets=0
+  - POST generate handover: p97.5=78ms (target ≤50ms), non2xx=0, errors=0, timeouts=0, resets=0

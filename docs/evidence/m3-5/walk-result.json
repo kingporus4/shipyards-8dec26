@@ -1,0 +1,437 @@
+{
+  "runId": "305400",
+  "startedAt": "2026-12-30T17:21:45.400Z",
+  "finishedAt": "2026-12-30T17:21:58.876Z",
+  "entities": {
+    "orgId": "29221274-a0be-4a32-9f1c-bbbadcf1704b",
+    "orgBId": "3f79239b-81b5-4220-9f4f-51a4f896668f",
+    "yardA": "acb081d3-faaa-4b44-ba50-4e39c2b7503f",
+    "yardB": "4675acbb-3a4b-47e7-af5a-908ea4ef34e5",
+    "yardBeacon": "83f4d9a0-1eb5-49eb-b744-062b33a28b22",
+    "deliverableA": "2c9f13a4-5e9d-4d09-85bd-943869ab96e9",
+    "owner": {
+      "id": "f4a63e64-9d47-4c72-96d2-f0c961f2c31c",
+      "email": "grace.305400@m35.local"
+    },
+    "builder": {
+      "id": "4d6670c1-d5a6-477b-9f6b-c0054ec147d5",
+      "email": "ada.305400@m35.local"
+    },
+    "outsider": {
+      "id": "c84b0dcc-ff7f-40dc-950c-50264d346a0c",
+      "email": "otto.305400@m35.local"
+    },
+    "bea": {
+      "id": "b2168cfe-a3bb-4f42-9fc6-54f734f78a17",
+      "email": "bea.305400@m35.local"
+    },
+    "passEvaluationId": "490626c3-20f2-4ed0-9930-f5337dd2a0bd",
+    "draftEvaluationId": "796798a7-d8cd-478d-8acb-d5db82077b6e",
+    "regressionEvaluationId": "e43824d6-82bb-4a7c-a99d-ad502609f615",
+    "regressionRunId": "fa16cba5-663e-4de1-bf64-d4ef807385ee",
+    "beaconEvaluationId": "8429bee0-8484-4ce6-9d4c-1bf428ee815e"
+  },
+  "screenshots": [
+    "01-evaluations-empty-builder.png",
+    "02-audit-pass-record.png",
+    "03-evaluations-pass.png",
+    "04-draft-dialog.png",
+    "05-evaluations-review-pending.png",
+    "06-approvals-owner.png",
+    "07-evaluations-review-applied.png",
+    "08-evaluations-regression.png",
+    "09-evaluations-mobile.png"
+  ],
+  "checks": [
+    {
+      "name": "GET /api/v1/providers: anonymous 401; builder 200 with the approved catalog",
+      "pass": true,
+      "detail": {
+        "anon": 401,
+        "providers": [
+          {
+            "slug": "gemini",
+            "label": "Google Gemini",
+            "kind": "external",
+            "approved": true,
+            "configured": false,
+            "available": false,
+            "model": null,
+            "requires": "GEMINI_API_KEY"
+          },
+          {
+            "slug": "openai",
+            "label": "OpenAI",
+            "kind": "external",
+            "approved": true,
+            "configured": false,
+            "available": false,
+            "model": null,
+            "requires": "OPENAI_API_KEY"
+          },
+          {
+            "slug": "stub",
+            "label": "Deterministic stub",
+            "kind": "stub",
+            "approved": true,
+            "configured": true,
+            "available": true,
+            "model": "stub-1",
+            "requires": "AI_PROVIDER=stub"
+          }
+        ]
+      }
+    },
+    {
+      "name": "stub deployment: only the stub is configured/available; every task class routes to stub; active stub",
+      "pass": true,
+      "detail": {
+        "routing": [
+          {
+            "mode": "draft-deliverable",
+            "label": "Deliverable draft",
+            "providers": [
+              "stub"
+            ]
+          },
+          {
+            "mode": "audit-deliverable",
+            "label": "Deliverable audit",
+            "providers": [
+              "stub"
+            ]
+          },
+          {
+            "mode": "transition-deliverable",
+            "label": "Status transition",
+            "providers": [
+              "stub"
+            ]
+          }
+        ],
+        "active": "stub"
+      }
+    },
+    {
+      "name": "evaluations: anonymous 401; outsider 403; builder 200 with no evaluations before any run",
+      "pass": true,
+      "detail": {
+        "anon": 401,
+        "emptyCount": 0
+      }
+    },
+    {
+      "name": "second org audit produced its own evaluation on the stub",
+      "pass": true,
+      "detail": {
+        "id": "8429bee0-8484-4ce6-9d4c-1bf428ee815e",
+        "orgId": "3f79239b-81b5-4220-9f4f-51a4f896668f",
+        "yardId": "83f4d9a0-1eb5-49eb-b744-062b33a28b22",
+        "runId": "20e8912d-d2c0-4e85-94cc-568d4abe429d",
+        "deliverableId": "3d479a53-4e0f-402a-bbfd-0dbd692a4ff0",
+        "agentSlug": "deliverable-auditor",
+        "agentVersion": "1.0.0",
+        "mode": "audit-deliverable",
+        "provider": "stub",
+        "model": "stub-1",
+        "evaluator": "rules-v1",
+        "outcome": "succeeded",
+        "errorCode": null,
+        "verdict": "pass",
+        "gaps": 0,
+        "previousVerdict": null,
+        "regression": false,
+        "regressionReason": null,
+        "approvalId": null,
+        "reviewOutcome": null,
+        "tokensIn": 0,
+        "tokensOut": 0,
+        "createdAt": "2026-12-30T17:21:46.917Z"
+      }
+    },
+    {
+      "name": "Evaluations tab (builder, empty): empty state, provider catalog and routing rules rendered",
+      "pass": true,
+      "detail": "Evaluations\n\n0 recorded · evaluator rules-v1 · one row per finished run, isolated per organization and Yard\n\nNo evaluations yet. Every finished agent run — succeeded, failed or cancelled — gets one evaluation row here.\n\nApproved providers & routing\n\nEach task class uses the first approved, configured provider in its order. Active provider: stub.\n\nGoogle Gemini\ngemini\nEXTERNAL\nAPPROVED\nNOT CONFIGURED\nUNAVAILABLE\n\nRequires GEMINI_API_KEY\n\nOpenAI\nopenai\nEXTERNAL\nAPPROVED\nNOT CONFIGURED\nUNAVAILABLE\n\nRequires OPENAI_API_KEY\n\nDeterministic stub\nstub\nSTUB\nAPPROVED\nCONFIGURED\nAVAILABLE\nSTUB-1\n\nRequires AI_PROVIDER=stub\n\nDeliverable draft\ndraft-deliverable\nROUTES TO STUB\n\nOrder:\nSTUB\n\nDeliverable audit\naudit-deliverable\nROUTES TO STUB\n\nOrder:\nSTUB\n\nStatus transition\ntransition-deliverable\nROUTES TO STUB\n\nOrder:\nSTUB"
+    },
+    {
+      "name": "UI Run audit records a passing evaluation (deliverable-auditor v1.0.0 · stub/stub-1 · rules-v1)",
+      "pass": true,
+      "detail": {
+        "id": "490626c3-20f2-4ed0-9930-f5337dd2a0bd",
+        "orgId": "29221274-a0be-4a32-9f1c-bbbadcf1704b",
+        "yardId": "acb081d3-faaa-4b44-ba50-4e39c2b7503f",
+        "runId": "211d4044-a1d0-43e1-b2d1-21262830785b",
+        "deliverableId": "2c9f13a4-5e9d-4d09-85bd-943869ab96e9",
+        "agentSlug": "deliverable-auditor",
+        "agentVersion": "1.0.0",
+        "mode": "audit-deliverable",
+        "provider": "stub",
+        "model": "stub-1",
+        "evaluator": "rules-v1",
+        "outcome": "succeeded",
+        "errorCode": null,
+        "verdict": "pass",
+        "gaps": 0,
+        "previousVerdict": null,
+        "regression": false,
+        "regressionReason": null,
+        "approvalId": null,
+        "reviewOutcome": null,
+        "tokensIn": 0,
+        "tokensOut": 0,
+        "createdAt": "2026-12-30T17:21:50.348Z"
+      }
+    },
+    {
+      "name": "Evaluations tab shows the pass evaluation and its summary card",
+      "pass": true,
+      "detail": "Evaluations\n\n1 recorded · evaluator rules-v1 · one row per finished run, isolated per organization and Yard\n\nDeliverable Auditor\ndeliverable-auditor v1.0.0\nDELIVERABLE AUDIT\n1 EVALUATIONS\n1 SUCCEEDED\n1 PASS\n\nLast 12/30/2026, 10:51:50 PM\n\nDeliverable Auditor\ndeliverable-auditor v1.0.0\nDELIVERABLE AUDIT\nSTUB/STUB-1\nSUCCEEDED\nPASS\nTOKENS 0 IN · 0 OUT\n\nevaluator rules-v1 · 12/30/2026, 10:51:50 PM\n\nApproved providers & routing\n\nEach task class uses the first approved, configured provider in its order. Active provider: stub.\n\nGoogle Gemini\ngemini\nEXTERNAL\nAPPROVED\nNOT CONFIGURED\nUNAVAILABLE\n\nRequires GEMINI_API_KEY\n\nOpenAI\nopenai\nEXTERNAL\nAPPROVED\nNOT CONFIGURED\nUNAVAILABLE\n\nRequires OPENAI_API_KEY\n\nDeterministic stub\nstub\nSTUB\nAPPROVED\nCONFIGURED\nAVAILABLE\nSTUB-1\n\nRequires AI_PROVIDER=stub\n\nDeliverable draft\ndraft-deliverable\nROUTES TO STUB\n\nOrder:\nSTUB\n\nDeliverable audit\naudit-deliverable\nRO"
+    },
+    {
+      "name": "Draft with AI via the UI: draft evaluation recorded with review pending",
+      "pass": true,
+      "detail": {
+        "id": "796798a7-d8cd-478d-8acb-d5db82077b6e",
+        "orgId": "29221274-a0be-4a32-9f1c-bbbadcf1704b",
+        "yardId": "acb081d3-faaa-4b44-ba50-4e39c2b7503f",
+        "runId": "2e8078ba-7182-474f-9bf7-f96a15a6911d",
+        "deliverableId": null,
+        "agentSlug": "solution-architect",
+        "agentVersion": "1.0.0",
+        "mode": "draft-deliverable",
+        "provider": "stub",
+        "model": "stub-1",
+        "evaluator": "rules-v1",
+        "outcome": "succeeded",
+        "errorCode": null,
+        "verdict": null,
+        "gaps": null,
+        "previousVerdict": null,
+        "regression": false,
+        "regressionReason": null,
+        "approvalId": "923abc2f-5337-4faa-b7a0-1d0a386d0a7c",
+        "reviewOutcome": "pending",
+        "tokensIn": 0,
+        "tokensOut": 0,
+        "createdAt": "2026-12-30T17:21:53.467Z"
+      }
+    },
+    {
+      "name": "owner approval moves the draft evaluation from review pending to review applied",
+      "pass": true,
+      "detail": {
+        "id": "796798a7-d8cd-478d-8acb-d5db82077b6e",
+        "orgId": "29221274-a0be-4a32-9f1c-bbbadcf1704b",
+        "yardId": "acb081d3-faaa-4b44-ba50-4e39c2b7503f",
+        "runId": "2e8078ba-7182-474f-9bf7-f96a15a6911d",
+        "deliverableId": null,
+        "agentSlug": "solution-architect",
+        "agentVersion": "1.0.0",
+        "mode": "draft-deliverable",
+        "provider": "stub",
+        "model": "stub-1",
+        "evaluator": "rules-v1",
+        "outcome": "succeeded",
+        "errorCode": null,
+        "verdict": null,
+        "gaps": null,
+        "previousVerdict": null,
+        "regression": false,
+        "regressionReason": null,
+        "approvalId": "923abc2f-5337-4faa-b7a0-1d0a386d0a7c",
+        "reviewOutcome": "applied",
+        "tokensIn": 0,
+        "tokensOut": 0,
+        "createdAt": "2026-12-30T17:21:53.467Z"
+      }
+    },
+    {
+      "name": "Evaluations tab shows the approval-linked draft evaluation as review applied",
+      "pass": true,
+      "detail": "Evaluations\n\n2 recorded · evaluator rules-v1 · one row per finished run, isolated per organization and Yard\n\nDeliverable Auditor\ndeliverable-auditor v1.0.0\nDELIVERABLE AUDIT\n1 EVALUATIONS\n1 SUCCEEDED\n1 PASS\n\nLast 12/30/2026, 10:51:50 PM\n\nSolution Architect\nsolution-architect v1.0.0\nDELIVERABLE DRAFT\n1 EVALUATIONS\n1 SUCCEEDED\n\nLast 12/30/2026, 10:51:53 PM\n\nSolution Architect\nsolution-architect v1.0.0\nDELIVERABLE DRAFT\nSTUB/STUB-1\nSUCCEEDED\nREVIEW APPLIED\nTOKENS 0 IN · 0 OUT\n\nevaluator rules-v1 · 12/30/2026, 10:51:53 PM\n\nDeliverable Auditor\ndeliverable-auditor v1.0.0\nDELIVERABLE AUDIT\nSTUB/STUB-1\nSUCCEEDED\nPASS\nTOKENS 0 IN · 0 OUT\n\nevaluator rules-v1 · 12/30/2026, 10:51:50 PM\n\nApproved providers & routing\n\nEach task class uses the first approved, configured provider in its order. Active provider: stub.\n\nGoogle Gemini\ngemini\nEXTERNAL\nAPPROVED\nNOT CONFIGURED\nUNAVAILABLE\n\nRequires GEMINI_API_"
+    },
+    {
+      "name": "regression: re-audit after reopening a stage records needs-work against the previous pass",
+      "pass": true,
+      "detail": {
+        "id": "e43824d6-82bb-4a7c-a99d-ad502609f615",
+        "orgId": "29221274-a0be-4a32-9f1c-bbbadcf1704b",
+        "yardId": "acb081d3-faaa-4b44-ba50-4e39c2b7503f",
+        "runId": "fa16cba5-663e-4de1-bf64-d4ef807385ee",
+        "deliverableId": "2c9f13a4-5e9d-4d09-85bd-943869ab96e9",
+        "agentSlug": "deliverable-auditor",
+        "agentVersion": "1.0.0",
+        "mode": "audit-deliverable",
+        "provider": "stub",
+        "model": "stub-1",
+        "evaluator": "rules-v1",
+        "outcome": "succeeded",
+        "errorCode": null,
+        "verdict": "needs-work",
+        "gaps": 1,
+        "previousVerdict": "pass",
+        "regression": true,
+        "regressionReason": "audit verdict regressed: pass → needs-work (previous evaluation 490626c3-20f2-4ed0-9930-f5337dd2a0bd)",
+        "approvalId": null,
+        "reviewOutcome": null,
+        "tokensIn": 0,
+        "tokensOut": 0,
+        "createdAt": "2026-12-30T17:21:57.655Z"
+      }
+    },
+    {
+      "name": "GET /api/v1/agent-runs/:runId returns the run together with its evaluation",
+      "pass": true,
+      "detail": {
+        "status": 200,
+        "evaluationId": "e43824d6-82bb-4a7c-a99d-ad502609f615"
+      }
+    },
+    {
+      "name": "Evaluations tab makes the audit regression visible: row, reason, previous verdict and summary",
+      "pass": true,
+      "detail": "Evaluations\n\n3 recorded · evaluator rules-v1 · one row per finished run, isolated per organization and Yard\n\nDeliverable Auditor\ndeliverable-auditor v1.0.0\nDELIVERABLE AUDIT\n2 EVALUATIONS\n2 SUCCEEDED\n1 PASS\n1 NEEDS-WORK\n1 REGRESSION\n\nLast 12/30/2026, 10:51:57 PM\n\nSolution Architect\nsolution-architect v1.0.0\nDELIVERABLE DRAFT\n1 EVALUATIONS\n1 SUCCEEDED\n\nLast 12/30/2026, 10:51:53 PM\n\nDeliverable Auditor\ndeliverable-auditor v1.0.0\nDELIVERABLE AUDIT\nSTUB/STUB-1\nSUCCEEDED\nNEEDS-WORK\nREGRESSION · PASS → NEEDS-WORK\nTOKENS 0 IN · 0 OUT\n\naudit verdict regressed: pass → needs-work (previous evaluation 490626c3-20f2-4ed0-9930-f5337dd2a0bd) · needs-work · 1 gap · previous pass · evaluator rules-v1 · 12/30/2026, 10:51:57 PM\n\nSolution Architect\nsolution-architect v1.0.0\nDELIVERABLE DRAFT\nSTUB/STUB-1\nSUCCEEDED\nREVIEW APPLIED\nTOKENS 0 IN · 0 OUT\n\nevaluator rules-v1 · 12/30/2026, 10:51:53 PM\n\nDeliverable Auditor\ndeliverable-auditor v1.0.0\nDELIVERABLE AUDIT\nSTUB/STUB-1\nSUCCEEDED\nPASS\nTOKENS 0 IN · 0 OUT\n\nevaluator rules-v1 · 12/30/2026, 10:51:50 PM\n\nApproved providers & routing\n\nEach task class uses the first approved, configured provider in its order. Active provider: stub.\n\nGoogle Gemini\ngemini\nEXTERNAL\nAPPROVED\nNOT CONFIGURED\nUNAVAILABLE\n\nRequires GEMINI_API_KEY\n\nOpenAI\nopenai\nEXTERNAL\nAPPROVED\nNOT CONFIGURED\nUNAVAILABLE\n\nRequires OPENAI_API_KEY\n\nDeterministic stub\nstub\nSTUB\nAPPROVED\nCONFIGURE"
+    },
+    {
+      "name": "mobile 390x844: Evaluations tab renders with no horizontal overflow",
+      "pass": true,
+      "detail": {
+        "innerWidth": 390,
+        "scrollWidth": 390,
+        "bodyScrollWidth": 390
+      }
+    },
+    {
+      "name": "org A holds exactly 3 evaluations, newest first, one per finished run",
+      "pass": true,
+      "detail": [
+        "deliverable-auditor:audit-deliverable:succeeded:-:reg",
+        "solution-architect:draft-deliverable:succeeded:applied:ok",
+        "deliverable-auditor:audit-deliverable:succeeded:-:ok"
+      ]
+    },
+    {
+      "name": "evaluation filters: regressions, mode, agentSlug, yardId, limit (summary counts all matching rows)",
+      "pass": true,
+      "detail": {
+        "regressions": 1,
+        "audit": 2,
+        "draft": 1,
+        "bySlug": 1,
+        "limitedRows": 1,
+        "limitedSummaryTotal": 3,
+        "yardB": 0
+      }
+    },
+    {
+      "name": "evaluation query validation: bad mode / agentSlug / yardId → 400 invalid_request; limit is clamped (≤ 100)",
+      "pass": true,
+      "detail": {
+        "badMode": 400,
+        "badSlug": 400,
+        "badYard": 400,
+        "bigLimit": 200
+      }
+    },
+    {
+      "name": "evaluations permission: anon 401, outsider 403, org member (builder) 200, owner 200",
+      "pass": true,
+      "detail": {
+        "anon": 401,
+        "outsider": 403,
+        "builder": 200,
+        "owner": 200
+      }
+    },
+    {
+      "name": "evaluation rows are isolated per organization: org B sees only its own row; cross-org reads and lists 403",
+      "pass": true,
+      "detail": {
+        "orgB": {
+          "status": 200,
+          "count": 1,
+          "row": {
+            "id": "8429bee0-8484-4ce6-9d4c-1bf428ee815e",
+            "orgId": "3f79239b-81b5-4220-9f4f-51a4f896668f",
+            "yardId": "83f4d9a0-1eb5-49eb-b744-062b33a28b22",
+            "runId": "20e8912d-d2c0-4e85-94cc-568d4abe429d",
+            "deliverableId": "3d479a53-4e0f-402a-bbfd-0dbd692a4ff0",
+            "agentSlug": "deliverable-auditor",
+            "agentVersion": "1.0.0",
+            "mode": "audit-deliverable",
+            "provider": "stub",
+            "model": "stub-1",
+            "evaluator": "rules-v1",
+            "outcome": "succeeded",
+            "errorCode": null,
+            "verdict": "pass",
+            "gaps": 0,
+            "previousVerdict": null,
+            "regression": false,
+            "regressionReason": null,
+            "approvalId": null,
+            "reviewOutcome": null,
+            "tokensIn": 0,
+            "tokensOut": 0,
+            "createdAt": "2026-12-30T17:21:46.917Z"
+          }
+        },
+        "ownerAtoB": 403,
+        "beaToA": 403,
+        "builderToB": 403,
+        "crossRunRead": 403
+      }
+    },
+    {
+      "name": "no console errors, page errors or external network requests during the browser walk",
+      "pass": true,
+      "detail": {
+        "consoleErrors": [],
+        "pageErrors": [],
+        "externalRequests": []
+      }
+    },
+    {
+      "name": "DB truth: one evaluation row per org A run (3 rows / 3 runs / 3 agent_runs), 1 pass, 1 regression, 0 extra verbs in the Logbook",
+      "pass": true,
+      "detail": {
+        "orgA": {
+          "rows": 3,
+          "runs": 3,
+          "regressions": 1,
+          "pass": 1,
+          "needs_work": 1
+        },
+        "runsA": 3,
+        "orgB": 1,
+        "verbs": [
+          "agent_run.created",
+          "agent_run.succeeded",
+          "approval.approved",
+          "approval.requested",
+          "deliverable.created",
+          "deliverable.status_changed",
+          "evidence.recorded",
+          "organization.created",
+          "organization.member_added",
+          "stage.completed",
+          "stage.reopened",
+          "yard.created"
+        ],
+        "evalVerbs": 0
+      }
+    },
+    {
+      "name": "DB truth: the regression row stores previous_verdict pass, verdict needs-work and its reason",
+      "pass": true,
+      "detail": {
+        "verdict": "needs-work",
+        "previous_verdict": "pass",
+        "regression": true,
+        "regression_reason": "audit verdict regressed: pass → needs-work (previous evaluation 490626c3-20f2-4ed0-9930-f5337dd2a0bd)",
+        "prev_pass": true
+      }
+    }
+  ]
+}

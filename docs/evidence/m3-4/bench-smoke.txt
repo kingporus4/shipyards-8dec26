@@ -1,0 +1,35 @@
+
+> shipyards-platform@0.1.0 bench
+> tsx scripts/bench.ts
+
+ShipYards Platform bench (smoke mode) — server in its own process, 8 connections, 2s per endpoint, real Postgres, stub AI (simulated run time 0 ms)
+METHOD ENDPOINT               REQ/S      P50    P97.5      P99  ERR  GATE
+GET    health                  5466    1.0ms    3.0ms    4.0ms    0  PASS (smoke; host target ≤20ms)
+GET    me                      5188    1.0ms    2.0ms    4.0ms    0  PASS (smoke; host target ≤20ms)
+GET    yards list              1373    5.0ms    8.0ms    9.0ms    0  PASS (smoke; host target ≤20ms)
+GET    yard detail             1651    4.0ms    7.0ms    8.0ms    0  PASS (smoke; host target ≤20ms)
+GET    logbook page            1504    4.0ms    8.0ms    9.0ms    0  PASS (smoke; host target ≤20ms)
+GET    org logbook             1478    5.0ms    9.0ms   10.0ms    0  PASS (smoke; host target ≤20ms)
+GET    approvals list          2864    2.0ms    5.0ms    6.0ms    0  PASS (smoke; host target ≤20ms)
+GET    autonomy table          7548    1.0ms    1.0ms    3.0ms    0  PASS (smoke; host target ≤20ms)
+GET    context contracts       7122    1.0ms    1.0ms    3.0ms    0  PASS (smoke; host target ≤20ms)
+GET    agent installs          3401    2.0ms    3.0ms    5.0ms    0  PASS (smoke; host target ≤20ms)
+GET    agent run status        2489    3.0ms    5.0ms    6.0ms    0  PASS (smoke; host target ≤20ms)
+GET    threads list            3296    2.0ms    4.0ms    6.0ms    0  PASS (smoke; host target ≤20ms)
+GET    documents list          3313    2.0ms    3.0ms    5.0ms    0  PASS (smoke; host target ≤20ms)
+GET    decisions list          3165    2.0ms    3.0ms    6.0ms    0  PASS (smoke; host target ≤20ms)
+GET    reviews list            3216    2.0ms    3.0ms    5.0ms    0  PASS (smoke; host target ≤20ms)
+GET    handovers list          3382    2.0ms    3.0ms    5.0ms    0  PASS (smoke; host target ≤20ms)
+GET    handover detail         2903    2.0ms    5.0ms    6.0ms    0  PASS (smoke; host target ≤20ms)
+GET    allocation state        2222    3.0ms    5.0ms    6.0ms    0  PASS (smoke; host target ≤20ms)
+GET    allocation requests     3309    2.0ms    3.0ms    5.0ms    0  PASS (smoke; host target ≤20ms)
+GET    notifications list      3768    2.0ms    3.0ms    5.0ms    0  PASS (smoke; host target ≤20ms)
+POST   create deliverable      1454    5.0ms    7.0ms    9.0ms    0  PASS (smoke; host target ≤50ms)
+POST   create thread           2221    3.0ms    5.0ms    6.0ms    0  PASS (smoke; host target ≤50ms)
+POST   draft agent run          798    9.0ms   13.0ms   14.0ms    0  PASS (smoke; host target ≤50ms)
+POST   generate handover        419   18.0ms   26.0ms   31.0ms    0  PASS (smoke; host target ≤50ms)
+PUT    set allocation          2029    3.0ms    5.0ms    6.0ms    0  PASS (smoke; host target ≤50ms)
+POST   read notifications      3336    2.0ms    3.0ms    5.0ms    0  PASS (smoke; host target ≤50ms)
+POST   assign approval         2175    3.0ms    5.0ms    6.0ms    0  PASS (smoke; host target ≤50ms)
+
+BENCH PASS (smoke mode) — zero errors and zero non-2xx responses; latency targets are enforced on host runs.
