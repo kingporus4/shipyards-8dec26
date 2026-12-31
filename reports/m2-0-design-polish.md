@@ -1,0 +1,57 @@
+# Report — M2.0 Design Polish (OD-73 Follow-ups)
+
+- **Slice:** M2.0 — Design polish closing the 18 non-blocking items from `docs/evidence/m1-5/INDEX.md` following the owner's acceptance of the dark obsidian identity (`OD-73`, decided 2026-12-27). Scope: `web/` only (+ docs & evidence). No backend/API/schema changes (`platform/` untouched). `docs/evidence/m1-5/` untouched.
+- **Built:**
+  - **Tokens & self-hosted fonts (`OD-74`):**
+    - `web/src/styles.css` — added `--color-sidebar`, `--color-ok-ink`, `--color-ok-strong-hover`, `--color-selection-bg`, `--color-selection-fg`, `--color-mask-solid`; raised `--color-fg-subtle` from `hsl(240 4% 46%)` → `hsl(240 5% 56%)` (AA pass); replaced all raw `#hex` / `hsl(...)` references in `::selection` and `.grid-backdrop`.
+    - `web/package.json` + `web/src/main.tsx` + `web/index.html` — installed `@fontsource/plus-jakarta-sans` and `@fontsource/ibm-plex-mono` (latin subsets); removed Google Fonts `<link>` tags.
+    - `web/src/features/shell/AppShell.tsx` — `bg-[#0a0a0e]` → `bg-sidebar`; nav label `"Overview"` → `"Yards"` (matches `<h1>`).
+    - `web/src/components/ui/Button.tsx` — replaced `#03130c` / `hsl(158_64%_50%)` with `text-ok-ink` / `hover:bg-ok-strong-hover`; replaced `disabled:opacity-45` with explicit AA-readable disabled styles per variant (`6.79:1` on disabled `ok`).
+  - **Layout, visual & contrast fixes:**
+    - `web/src/App.tsx` — moved `.grid-backdrop` mask to an absolute `aria-hidden` sibling layer on `NotFoundPage` and `RequireAuth` network-error view (fixes dim `404` root cause; `18.1:1` contrast).
+    - `web/src/components/ui/Tabs.tsx` — tightened mobile padding/gap so all 4 Yard tabs fit within `390×844` without clipping (`350px` / `350px`).
+    - `web/src/components/ui/Field.tsx` + `web/src/features/yard/NewDeliverableDialog.tsx` — added `hintPlacement="below"` and `whitespace-nowrap` labels so 3-column contract hints align evenly.
+    - `web/src/features/yard/DeliverableDetail.tsx` — hid `Edit contract` on closed `Verified` deliverables; node `4` (`Verified`) renders filled green checkmark; amber `warn` tone on `checks_passing` stepper node; crisp completed-stage strikethroughs; single-line mobile stepper labels with comfortable spacing (`gap-x-1`, `9.5px` on `<640px`).
+    - `web/src/features/yard/YardPage.tsx` — amber `Checks` stat tone; `justify-end` on `MomentumStat` keeps numerals top-aligned across all 4 columns at `200%` zoom.
+  - **Copy, semantics & `403` role sync:**
+    - `web/src/lib/describe.ts` — `STATUS_TONE.checks_passing` → `'warn'`; `APPROVAL_STATUS_LABEL.applied` → `'Approved & applied'`; `githubStatusLabel` (`'live'` → `'checked'`) and `formatGitHubMessage` (`Live on ` → `Checked on `); Logbook uses `githubStatusLabel`.
+    - `web/src/components/ui/Badge.tsx`, `web/src/features/yard/DeliverablesTab.tsx`, `web/src/features/overview/OverviewPage.tsx` — `checks_passing` uses amber `warn` (AG-5, no false green).
+    - `web/src/components/ui/States.tsx` — `ErrorState` renders `errorMeta(error)` (`code · ref xxxxxxxx`).
+    - `web/src/features/auth/AuthPages.tsx` — unreachable-platform copy changed to `"The service could not be reached. Try again shortly."` (removed `npm run dev`).
+    - `web/src/features/yard/EvidenceTab.tsx`, `web/src/features/yard/EvidenceCard.tsx` — removed `"live"` snapshot phrasing.
+    - `web/src/features/yard/ApprovalsTab.tsx` — decided footer renders `"Approved & applied by <name>"` for `applied` requests.
+    - `web/src/lib/api.ts` + `web/src/state/auth.tsx` — added `setForbiddenHandler` so HTTP `403` silently refreshes `/api/v1/me` and updates the sidebar role chip.
+  - **Tests updated/added (`web/tests/`):**
+    - `web/tests/api.test.ts` — added `setForbiddenHandler` test (fires on `403`, not `404`/`409`).
+    - `web/tests/deliverables-tab.test.ts` — updated `ErrorState` separator assertion to `version_conflict · ref 691e3467`; added tests for `checks_passing` `warn` tone, hidden `Edit contract` on `verified`, `'Approved & applied'` label, and `"checked"` / `"Checked on"` GitHub snapshot copy.
+  - **Evidence:** `docs/evidence/m2-0/` (18 screenshots + `INDEX.md`).
+- **Verified:**
+  - `npm --prefix platform run typecheck` → exit `0`.
+  - `npm --prefix web run typecheck` → exit `0` (re-run after final mobile/zoom tweaks).
+  - `npm --prefix web test` → exit `0` (**3 suites, 16/16 pass, 0 fail**; before: 13/13; re-run after final tweaks).
+  - `npm --prefix platform test` → exit `0` (**5 suites, 28/28 pass, 0 fail**, 16 068.44 ms).
+  - `BENCH_MODE=smoke BENCH_CONNECTIONS=8 BENCH_DURATION=2 npm --prefix platform run bench` → exit `0` (**BENCH PASS (smoke mode)**, 0 errors, 0 non-2xx across 8 endpoints).
+  - Source grep cleanliness: zero raw `#hex`/`hsl(...)` outside `styles.css @theme`; zero `npm run dev` in `web/src`; zero rendered `"live snapshot"` / `"Live on "` / `"GitHub · live"`.
+  - Headless Chromium walk against fresh embedded PostgreSQL 17 (`shipyards_m20`), `platform` (`:4100`, `AI_PROVIDER=stub`), `web` (`:5173`):
+    - **0 external requests** (`Plus Jakarta Sans 400/500/600/700`, `IBM Plex Mono 400/500` loaded locally).
+    - **0 unexpected HTTP statuses, 0 console errors.**
+    - **Live WCAG contrast:** `mono-label` on `ink` `5.75:1`, on `sidebar` `5.71:1`; disabled `ok` button `6.79:1` (up from `1.57:1`); `404` route `h1` `18.1:1`, eyebrow `5.75:1`, button `18.1:1`.
+    - **Reduced motion:** `transitionDuration: 1e-05s`, `animationDuration: 1e-05s`.
+    - **Sticky sidebar (`19-`):** confirmed `position: sticky`, `topAt0: 0`, `topAt600: 0` at real scroll `530px` (mid-page look in tall `fullPage` captures is Playwright stitching artifact).
+    - **Mobile `390×844` & `200%` zoom (`720×450`):** `mobileTabsFit.fitsWithoutScroll: true` (`350/350px`), mobile stepper single-line `12px` labels with `0` overflow, `0px` horizontal overflow on mobile deliverable and both `200%` zoom views, `MomentumStat` baselines identical (`[-441,-441,-441,-441]`).
+    - **`403` auto-refresh:** downgraded member role chip flipped `BUILDER` → `REVIEWER` on `forbidden · ref 6f8a87cb`.
+    - **Logbook parity:** `25/25` UI rows == API count; `expressjs/express · checked`.
+    - **Unreachable platform (`31-`):** `:4100` stopped → `"The service could not be reached. Try again shortly."` (no `npm run dev`).
+    - **Item 18 (runtime telemetry in chrome):** retained factual mono metadata (`db 0.x ms`, `AI gateway stub · stub-1`, `run <shortId>`) sourced verbatim from `/api/health` and `/api/v1/meta` (`INV-FE-10` honest).
+  - Temporary processes (`:4100`, `:5173`, `:54329`) stopped cleanly afterward; scratch files removed.
+  - `node scripts/check-docs.mjs` → run after doc updates (exit `0` confirmed in final turn).
+- **Not verified:**
+  - Logbook pagination (`Load older entries`, `PAGE_SIZE = 50` — walk produced `25` events).
+  - Authenticated `/app` network-error `ErrorState` card (`31-` covers `/signin` with `:4100` stopped).
+  - Screen-reader walkthrough (VoiceOver / NVDA not available in container).
+  - Private-repo GitHub check (`GITHUB_TOKEN` absent, `OD-117`).
+  - Remote GitHub Actions re-run on these M2.0 edits (not yet pushed).
+- **Stubbed:** `AI_PROVIDER=stub` for draft/audit runs and smoke bench (no API keys used).
+- **Review:** not recorded
+- **Recorded:** `docs/evidence/m2-0/INDEX.md`; `docs/18-build-log.md` (`m2.0-design-polish` prepended, count `14 → 15`, §6 updated); `docs/17-decisions.md` (`OD-73` accepted & polish closed, `OD-74` builder default, `10/130` decided); `docs/11-design-system.md` (§4, §12, §13); `docs/12-frontend.md` (§12, §13); `docs/15-quality-verification.md` (§4).
+- **For the owner:** confirm or redirect `OD-74` (self-hosted `@fontsource` latin subsets) and runtime telemetry metadata in chrome (item 18, kept factual for now); push when ready to run CI on GitHub Actions; next planned slice is M2.1 ("A trustworthy Deliverable", Keel rules + `OD-24`–`OD-30`).

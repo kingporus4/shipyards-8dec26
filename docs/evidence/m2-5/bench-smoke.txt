@@ -1,0 +1,30 @@
+Run: 2026-12-28T14:28:53Z · host load: { 4.96 4.51 3.66 }
+
+> shipyards-platform@0.1.0 bench
+> tsx scripts/bench.ts
+
+ShipYards Platform bench (smoke mode) — server in its own process, 8 connections, 2s per endpoint, real Postgres, stub AI
+METHOD ENDPOINT               REQ/S      P50    P97.5      P99  ERR  GATE
+GET    health                  2847    2.0ms    5.0ms    6.0ms    0  PASS (smoke; host target ≤20ms)
+GET    me                      2622    2.0ms    6.0ms    6.0ms    0  PASS (smoke; host target ≤20ms)
+GET    yards list               764    9.0ms   17.0ms   19.0ms    0  PASS (smoke; host target ≤20ms)
+GET    yard detail              837    8.0ms   18.0ms   22.0ms    0  PASS (smoke; host target ≤20ms)
+GET    logbook page            1184    6.0ms   11.0ms   13.0ms    0  PASS (smoke; host target ≤20ms)
+GET    org logbook              829    9.0ms   14.0ms   15.0ms    0  PASS (smoke; host target ≤20ms)
+GET    approvals list          2480    3.0ms    5.0ms    6.0ms    0  PASS (smoke; host target ≤20ms)
+GET    threads list            1844    4.0ms    7.0ms    8.0ms    0  PASS (smoke; host target ≤20ms)
+GET    documents list          1898    3.0ms    6.0ms    7.0ms    0  PASS (smoke; host target ≤20ms)
+GET    decisions list          1433    5.0ms   10.0ms   11.0ms    0  PASS (smoke; host target ≤20ms)
+GET    reviews list            1761    4.0ms    7.0ms    8.0ms    0  PASS (smoke; host target ≤20ms)
+GET    handovers list          1893    4.0ms    7.0ms    8.0ms    0  PASS (smoke; host target ≤20ms)
+GET    handover detail         1630    4.0ms    8.0ms   10.0ms    0  PASS (smoke; host target ≤20ms)
+GET    notifications list      1888    3.0ms    7.0ms    9.0ms    0  PASS (smoke; host target ≤20ms)
+POST   create deliverable       742   10.0ms   16.0ms   19.0ms    0  PASS (smoke; host target ≤50ms)
+POST   create thread           1156    6.0ms   11.0ms   12.0ms    0  PASS (smoke; host target ≤50ms)
+POST   draft agent run          550   13.0ms   24.0ms   31.0ms    0  PASS (smoke; host target ≤50ms)
+POST   generate handover        320   24.0ms   39.0ms   41.0ms    0  PASS (smoke; host target ≤50ms)
+POST   read notifications      1994    3.0ms    6.0ms    8.0ms    0  PASS (smoke; host target ≤50ms)
+
+BENCH PASS (smoke mode) — zero errors and zero non-2xx responses; latency targets are enforced on host runs.
+exit=0
+host load after: { 7.10 5.16 3.94 }

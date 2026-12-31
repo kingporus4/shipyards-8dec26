@@ -1,0 +1,2287 @@
+{
+  "slice": "M2.6 — Allocation",
+  "startedAt": "2026-12-28T15:14:59.262Z",
+  "status": "passed",
+  "steps": [
+    {
+      "at": "2026-12-28T15:15:00.204Z",
+      "name": "platform API started for the walk",
+      "pid": 47373
+    },
+    {
+      "at": "2026-12-28T15:15:00.238Z",
+      "name": "web dev server started for the walk",
+      "pid": 47374
+    },
+    {
+      "at": "2026-12-28T15:15:00.645Z",
+      "name": "seeded identities, org, yards and usage through the real API",
+      "orgId": "43e3b53e-18a7-4e64-bb63-80ed4d3c2cdb",
+      "yardId": "7f02e92c-b479-49db-91f9-9083c250a870",
+      "archiveYardId": "d0f0ceae-086a-49b9-94cc-730dee545750",
+      "users": {
+        "owner": {
+          "userId": "57fcb69e-a1ab-47b8-b32b-e14d62f8210a",
+          "email": "grace.owner@shipyards.local"
+        },
+        "supervisor": {
+          "userId": "190b6097-91d1-482a-b6d8-a01c5d8c4a92",
+          "email": "sam.supervisor@shipyards.local"
+        },
+        "builder": {
+          "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+          "email": "ada.builder@shipyards.local"
+        },
+        "reviewer": {
+          "userId": "dd9f131b-b58d-420b-a6b3-fe525910764b",
+          "email": "ray.reviewer@shipyards.local"
+        },
+        "outsider": {
+          "userId": "21e345a4-8056-470d-be3c-46503c0650b5",
+          "email": "oscar.outsider@shipyards.local"
+        }
+      },
+      "runIds": [
+        "53251931-130d-4c3c-a39a-864d22d160ee",
+        "16c9b293-8674-4aa1-b62a-4fa08247615a",
+        "75ab9fc6-7876-4a82-9b5a-19466d226769",
+        "e4777e80-b539-44e5-8433-cf7cc8d3421d"
+      ]
+    },
+    {
+      "at": "2026-12-28T15:15:02.111Z",
+      "name": "screenshot 01-allocation-empty.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:15:02.380Z",
+      "name": "screenshot 02-set-budget-dialog.png",
+      "fullPage": false
+    },
+    {
+      "at": "2026-12-28T15:15:02.731Z",
+      "name": "screenshot 03-budgets-with-usage.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:15:03.437Z",
+      "name": "screenshot 04-exhausted-budget.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:15:03.437Z",
+      "name": "owner set a yard budget (5,000) and an exhausted member budget (Ada, 1,000) through the console",
+      "yardAllocationId": "dbaf408a-b153-4ee7-a288-c7d273928d3a",
+      "memberAllocationId": "a75978da-a5e8-4b6e-afd4-7541d6ae64df"
+    },
+    {
+      "at": "2026-12-28T15:15:05.590Z",
+      "name": "screenshot 05-refused-draft.png",
+      "fullPage": false
+    },
+    {
+      "at": "2026-12-28T15:15:05.978Z",
+      "name": "screenshot 06-request-capacity-dialog.png",
+      "fullPage": false
+    },
+    {
+      "at": "2026-12-28T15:15:06.320Z",
+      "name": "screenshot 07-builder-pending-request.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:15:06.330Z",
+      "name": "builder refused at member allocation; requested more capacity for herself (dialog) and for agent spec-writer (API)",
+      "memberRequestId": "4974b7b6-9602-4ad9-8ae7-c3436e24ecca",
+      "agentRequestId": "f2fb42b7-afb8-45d1-b55f-2c99742031c5"
+    },
+    {
+      "at": "2026-12-28T15:15:07.541Z",
+      "name": "screenshot 08-supervisor-pending-requests.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:15:08.133Z",
+      "name": "screenshot 09-after-decisions.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:15:08.136Z",
+      "name": "supervisor declined the agent request and approved the member request through the console"
+    },
+    {
+      "at": "2026-12-28T15:15:09.000Z",
+      "name": "screenshot 10-draft-admitted-after-approval.png",
+      "fullPage": false
+    },
+    {
+      "at": "2026-12-28T15:15:09.005Z",
+      "name": "admitted draft: approval created after the member budget was raised",
+      "runsBefore": 4,
+      "runsAfter": 5
+    },
+    {
+      "at": "2026-12-28T15:15:09.451Z",
+      "name": "screenshot 11-logbook-allocation-events.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:15:10.626Z",
+      "name": "screenshot 12-reviewer-readonly.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:15:10.894Z",
+      "name": "screenshot 13-supervisor-notifications.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:15:12.337Z",
+      "name": "screenshot 14-mobile-allocation.png",
+      "fullPage": true
+    },
+    {
+      "at": "2026-12-28T15:15:12.506Z",
+      "name": "authorization, validation and admission probes recorded"
+    },
+    {
+      "at": "2026-12-28T15:15:12.515Z",
+      "name": "database truth recorded",
+      "allocations": 2,
+      "requests": 4,
+      "allocationEvents": 14,
+      "notifications": 11
+    }
+  ],
+  "checks": {
+    "seeded usage: 1,200 tokens / 2 runs this month; last-month and failed runs excluded": {
+      "ok": true,
+      "detail": {
+        "tokensIn": 950,
+        "tokensOut": 250,
+        "tokens": 1200,
+        "runs": 2,
+        "byMember": [
+          {
+            "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+            "name": "Ada Builder",
+            "tokensIn": 950,
+            "tokensOut": 250,
+            "tokens": 1200,
+            "runs": 2
+          }
+        ],
+        "byAgent": [
+          {
+            "agentSlug": "solution-architect",
+            "agentName": "Solution Architect",
+            "tokensIn": 950,
+            "tokensOut": 250,
+            "tokens": 1200,
+            "runs": 2
+          }
+        ]
+      }
+    },
+    "fresh yard starts with no budgets and no requests": {
+      "ok": true,
+      "detail": {
+        "allocations": 0,
+        "period": {
+          "start": "2026-12-01T00:00:00.000Z",
+          "end": "2027-01-01T00:00:00.000Z"
+        }
+      }
+    },
+    "owner sees the explainer: resource governance, not a score; UI never ranks usage": {
+      "ok": true,
+      "detail": null
+    },
+    "usage section shows December 2026, tiles 1,200 / 2 / 950 / 250 and both breakdowns": {
+      "ok": true,
+      "detail": "USAGE THIS MONTH\nDecember 2026 · resets on the 1st (UTC)\n\nSucceeded agent runs only. Breakdowns are listed by name, never by usage — who used more tokens is not who did more work.\n\nTOKENS\n1,200\nRUNS\n2\nINPUT\n950\nOUTPUT\n250\n\nBY MEMBER\n\nAda Builder\n1,200 tokens · 2 runs\n\nBY AGENT\n\nSolution Architect\n1,200 tokens · 2 runs"
+    },
+    "empty budgets and empty requests state on a fresh yard": {
+      "ok": true,
+      "detail": "BUDGETS\n\nNo limits are set. Agent runs are admitted without a token cap until a supervisor sets one."
+    },
+    "owner can Set allocation and Request capacity": {
+      "ok": true
+    },
+    "set-allocation dialog: title, description, scope defaults to Whole yard, monthly limit field": {
+      "ok": true,
+      "detail": "Set allocation\n\nA monthly token limit for the whole yard, one member, or one agent. New agent runs are refused once the applicable limit is used up.\n\nScope\nwhere the limit applies\nWhole yard\nOne member\nOne agent\nMonthly limit\ntokens per calendar month (UTC) · 0 admits no new runs · max 1,000,000,000\n\nWhen several limits apply, the first one used up decides: whole yard, then member, then agent. Usage is counted from succeeded runs only; runs already in flight finish and can push usage past the limit.\n\nCancel\nSet allocation"
+    },
+    "yard budget toast: Allocation set — 5,000 tokens/month for Whole yard.": {
+      "ok": true,
+      "detail": "Allocation set\n\n5,000 tokens/month for Whole yard."
+    },
+    "yard budget card: 1,200 of 5,000 used, 3,800 left, set by Grace Owner, not exhausted": {
+      "ok": true,
+      "detail": "YARD\n3,800 left\nWhole yard\n1,200\nof 5,000 tokens used this month\n\nSet by Grace Owner · Dec 28, 2026\n\nEdit\nRemove"
+    },
+    "header count is 1 budget": {
+      "ok": true
+    },
+    "API state after yard budget: 1 allocation, limit 5000, used 1200, remaining 3800": {
+      "ok": true,
+      "detail": [
+        {
+          "id": "dbaf408a-b153-4ee7-a288-c7d273928d3a",
+          "yardId": "7f02e92c-b479-49db-91f9-9083c250a870",
+          "scope": "yard",
+          "userId": null,
+          "userName": null,
+          "agentSlug": null,
+          "agentName": null,
+          "limitTokens": 5000,
+          "usedTokens": 1200,
+          "remainingTokens": 3800,
+          "setBy": "57fcb69e-a1ab-47b8-b32b-e14d62f8210a",
+          "setByName": "Grace Owner",
+          "createdAt": "2026-12-28T15:15:02.460Z",
+          "updatedAt": "2026-12-28T15:15:02.460Z"
+        }
+      ]
+    },
+    "member budget toast: 1,000 tokens/month for Ada Builder.": {
+      "ok": true,
+      "detail": "Allocation set\n\n1,000 tokens/month for Ada Builder."
+    },
+    "exhausted member card: Used up chip, 1,200 of 1,000 used, 0 left, over-limit note, 100% bar": {
+      "ok": true,
+      "detail": {
+        "text": "MEMBER\nUSED UP\n0 left\nAda Builder\n1,200\nof 1,000 tokens used this month\n\nSet by Grace Owner · Dec 28, 2026 · over limit — no new runs until it is raised\n\nRequest more\nEdit\nRemove",
+        "ariaValuenow": "100"
+      }
+    },
+    "header count is 2 budgets": {
+      "ok": true
+    },
+    "API state after member budget: Ada limit 1000, used 1200, remaining 0, over limit": {
+      "ok": true,
+      "detail": [
+        {
+          "id": "dbaf408a-b153-4ee7-a288-c7d273928d3a",
+          "yardId": "7f02e92c-b479-49db-91f9-9083c250a870",
+          "scope": "yard",
+          "userId": null,
+          "userName": null,
+          "agentSlug": null,
+          "agentName": null,
+          "limitTokens": 5000,
+          "usedTokens": 1200,
+          "remainingTokens": 3800,
+          "setBy": "57fcb69e-a1ab-47b8-b32b-e14d62f8210a",
+          "setByName": "Grace Owner",
+          "createdAt": "2026-12-28T15:15:02.460Z",
+          "updatedAt": "2026-12-28T15:15:02.460Z"
+        },
+        {
+          "id": "a75978da-a5e8-4b6e-afd4-7541d6ae64df",
+          "yardId": "7f02e92c-b479-49db-91f9-9083c250a870",
+          "scope": "member",
+          "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+          "userName": "Ada Builder",
+          "agentSlug": null,
+          "agentName": null,
+          "limitTokens": 1000,
+          "usedTokens": 1200,
+          "remainingTokens": 0,
+          "setBy": "57fcb69e-a1ab-47b8-b32b-e14d62f8210a",
+          "setByName": "Grace Owner",
+          "createdAt": "2026-12-28T15:15:03.137Z",
+          "updatedAt": "2026-12-28T15:15:03.137Z"
+        }
+      ]
+    },
+    "builder: Set allocation disabled with role title; Request capacity enabled": {
+      "ok": true,
+      "detail": {
+        "setTitle": "Requires the supervisor role or above"
+      }
+    },
+    "builder: no Edit/Remove budget controls; Request more is enabled on own exhausted card": {
+      "ok": true,
+      "detail": null
+    },
+    "refused draft shows \"Allocation used up: Your monthly token allocation in this yard is used up (1200 of 1000 tokens). Ask a supervisor for more capacity.\"": {
+      "ok": true,
+      "detail": "Draft a deliverable with AI\n\nDescribe the outcome you want. The agent proposes a title, a contract and stages — it never lands in the yard on its own.\n\nAllocation used up: Your monthly token allocation in this yard is used up (1200 of 1000 tokens). Ask a supervisor for more capacity.\nWhat should the agent draft?\nplain words are fine\nAgent\nbuilder agent\nSolution Architect — builder\nSpec Writer — founder\n\ndeliverable-drafting · architectural-boundaries\n\nAgent drafts never land directly. The proposal becomes an approval request; a supervisor, admin or owner approves it before the deliverable is created.\nCancel\nDraft deliverable"
+    },
+    "API: run refused 422 allocation_exceeded with details {scope: member, userId, limitTokens: 1000, usedTokens: 1200}": {
+      "ok": true,
+      "detail": {
+        "status": 422,
+        "code": "allocation_exceeded",
+        "message": "Your monthly token allocation in this yard is used up (1200 of 1000 tokens). Ask a supervisor for more capacity.",
+        "details": {
+          "scope": "member",
+          "limitTokens": 1000,
+          "usedTokens": 1200,
+          "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42"
+        }
+      }
+    },
+    "refusals leave no agent_runs row, approval or Logbook event behind": {
+      "ok": true,
+      "detail": {
+        "before": {
+          "runs": 4,
+          "approvals": 4,
+          "events": 15
+        },
+        "after": {
+          "runs": 4,
+          "approvals": 4,
+          "events": 15
+        }
+      }
+    },
+    "request dialog seeded with member scope, Ada as target and current limit 1,000 tokens/month": {
+      "ok": true,
+      "detail": "Request more capacity\n\nAsk a supervisor for a higher monthly token limit. They get a notification; approval sets the new limit right away.\n\nScope\nwhich limit needs raising\nWhole yard\nOne member\nOne agent\nMember\nGrace Owner · owner\nSam Supervisor · supervisor\nAda Builder · builder\nRay Reviewer · reviewer\n\nCurrent limit: 1,000 tokens/month\n\nRequested monthly limit\ntokens per calendar month (UTC) · max 1,000,000,000\nReason\n0/1000\nCancel\nSend request"
+    },
+    "request toast: Capacity requested — a supervisor has been notified.": {
+      "ok": true,
+      "detail": "Capacity requested\n\n5,000 tokens/month for Ada Builder — a supervisor has been notified."
+    },
+    "pending member request card: Pending, Member, Ada Builder, asked 5,000, current 1,000, requester, reason": {
+      "ok": true,
+      "detail": "PENDING\nMEMBER\njust now\nAda Builder\n\nAsked for 5,000 tokens/month · current limit: 1,000 tokens/month\n\nRequested by Ada Builder\n\nTwo more deliverables need drafting this week.\n\nOnly supervisors, admins and owners can decide capacity requests."
+    },
+    "builder sees no decision controls and the explanation \"Only supervisors, admins and owners can decide capacity requests.\"": {
+      "ok": true,
+      "detail": "PENDING\nMEMBER\njust now\nAda Builder\n\nAsked for 5,000 tokens/month · current limit: 1,000 tokens/month\n\nRequested by Ada Builder\n\nTwo more deliverables need drafting this week.\n\nOnly supervisors, admins and owners can decide capacity requests."
+    },
+    "API: second pending request for agent spec-writer is created (current limit none)": {
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "code": null,
+        "message": null
+      }
+    },
+    "duplicate pending request for the same target → 409 allocation_request_pending": {
+      "ok": true,
+      "detail": {
+        "status": 409,
+        "code": "allocation_request_pending",
+        "message": "A pending allocation request already exists for this scope."
+      }
+    },
+    "supervisor sees 2 pending requests, each with a Note field and Approve budget / Decline buttons": {
+      "ok": true,
+      "detail": {
+        "approveCount": 2,
+        "declineCount": 2,
+        "noteCount": 2
+      }
+    },
+    "supervisor can manage budgets (Set allocation enabled; Edit and Remove on both cards)": {
+      "ok": true,
+      "detail": null
+    },
+    "decline toast: Capacity declined — note recorded in the logbook": {
+      "ok": true,
+      "detail": "Capacity declined\n\nYour note was recorded in the logbook."
+    },
+    "approve toast: Capacity approved — Ada Builder now has 5,000 tokens/month.": {
+      "ok": true,
+      "detail": "Capacity approved\n\nAda Builder now has 5,000 tokens/month."
+    },
+    "approving sets Ada's budget to 5,000 in the same step (3,800 left, no Used up chip, no over-limit note)": {
+      "ok": true,
+      "detail": "MEMBER\n3,800 left\nAda Builder\n1,200\nof 5,000 tokens used this month\n\nSet by Sam Supervisor · Dec 28, 2026\n\nEdit\nRemove"
+    },
+    "decided cards show the auditor, time and notes; no decision buttons remain": {
+      "ok": true,
+      "detail": "ShipYards\nCONSOLE\n\nORGANIZATION\n\nHarbor Collective\nSUPERVISOR\n\nharbor-collective\n\nYards\nApprovals\n4\nLogbook\nNotifications\n2\nMembers\nYARDS\nNew\nHarbor Ops\n0%\nPlatform online\ndb 0.5 ms\nAI gateway\nstub · stub-1\nUpdates\nLive updates:\nLive\nSS\n\nSam Supervisor\n\nsam.supervisor@shipyards.local\n\nYards\nHarbor Ops\nLive updates:\nLive updates on\n\nYARD · /HARBOR-OPS\n\nHarbor Ops\n\nBooth scheduling, berth ledgers and manifest handoffs for a mid-size port authority.\n\nNew deliverable\nDraft with AI\nIn dry dock\nBeing scoped and built. Nothing is live yet.\nv1\nEdit details\nMark launched\nArchive\nMOMENTUM\nReady to scope\n0%\n0 of 0 steps complete\n\nNo deliverables yet — momentum starts when the first deliverable lands.\n\nVERIFIED\n0\nCHECKS\n0\nIN BUILD\n0\nSCOPED\n0\nDeliverables\nApprovals\n4\nEvidence\nThreads\nDocuments\nDecisions\nReviews\nHandover\nAllocation\nLogbook\nALLOCATION\n2 budgets\nRequest capacity\nSet allocation\nResource governance, not a score. Usage counts tokens (in + out) from succeeded agent runs in this calendar month (UTC) — December 2026. It is a resource signal, never a measure of work quality. A new run is refused when the applicable limit is used up; runs already in flight are never killed.\nUSAGE THIS MONTH\nDecember 2026 · resets on the 1st (UTC)\n\nSucceeded agent runs only. Breakdowns are listed by name, never by usage — who used more tokens is not who did more work.\n\nTOKENS\n1,200\nRUNS\n2\nINPUT\n950\nOUTPUT\n250\n\nBY MEMBER\n\nAda Builder\n1,200 tokens · 2 runs\n\nBY AGENT\n\nSolution Architect\n1,200 tokens · 2"
+    },
+    "API state after decisions: one member budget at 5,000 set by Sam Supervisor; agent has no budget": {
+      "ok": true,
+      "detail": [
+        {
+          "id": "dbaf408a-b153-4ee7-a288-c7d273928d3a",
+          "yardId": "7f02e92c-b479-49db-91f9-9083c250a870",
+          "scope": "yard",
+          "userId": null,
+          "userName": null,
+          "agentSlug": null,
+          "agentName": null,
+          "limitTokens": 5000,
+          "usedTokens": 1200,
+          "remainingTokens": 3800,
+          "setBy": "57fcb69e-a1ab-47b8-b32b-e14d62f8210a",
+          "setByName": "Grace Owner",
+          "createdAt": "2026-12-28T15:15:02.460Z",
+          "updatedAt": "2026-12-28T15:15:02.460Z"
+        },
+        {
+          "id": "a75978da-a5e8-4b6e-afd4-7541d6ae64df",
+          "yardId": "7f02e92c-b479-49db-91f9-9083c250a870",
+          "scope": "member",
+          "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+          "userName": "Ada Builder",
+          "agentSlug": null,
+          "agentName": null,
+          "limitTokens": 5000,
+          "usedTokens": 1200,
+          "remainingTokens": 3800,
+          "setBy": "190b6097-91d1-482a-b6d8-a01c5d8c4a92",
+          "setByName": "Sam Supervisor",
+          "createdAt": "2026-12-28T15:15:03.137Z",
+          "updatedAt": "2026-12-28T15:15:07.811Z"
+        }
+      ]
+    },
+    "builder sees the approved budget after reload: no Used up chip, no Request more, decided member request approved": {
+      "ok": true,
+      "detail": {
+        "card": "MEMBER\n3,800 left\nAda Builder\n1,200\nof 5,000 tokens used this month\n\nSet by Sam Supervisor · Dec 28, 2026",
+        "adaMoreCount": 0,
+        "approved": true,
+        "note": true,
+        "declined": true
+      }
+    },
+    "admitted draft toast: Draft ready for review — An approval request is waiting for a supervisor, admin or owner.": {
+      "ok": true,
+      "detail": "Draft ready for review\n\nAn approval request is waiting for a supervisor, admin or owner."
+    },
+    "approvals tab is open and lists the new draft \"Draft: A berth scheduling deliverable for the next release.\"": {
+      "ok": true,
+      "detail": "WAITING FOR A DECISION5\nDELIVERABLE DRAFT\njust now\nDraft: Draft the berth allocation API scope.\n\nRequested by Ada Builder · run 53251931\n\nPROPOSED CONTRACT\n\nDOMAIN CONSTRAINT\nStay inside the Yard scope described in the brief.\nARCHITECTURAL BOUNDARY\nNo changes outside the module named in the brief.\nDEFINITION OF DONE\nEvery stage completed and an audit verdict of pass recorded.\n\nPROPOSED STAGES\n\n1\nScope confirmed\n2\nImplementation\n3\nChecks pass\n\nOnly supervisors, admins and owners can decide approvals.\n\nDELIVERABLE DRAFT\njust now\nDraft: Draft the manifest upload worker scope.\n\nRequested by Ada Bu"
+    },
+    "admitted run recorded: runs 4 → 5, latest succeeded, usage runs 2 → 3 with tokens still 1,200 (stub reports 0 tokens)": {
+      "ok": true,
+      "detail": {
+        "runsBefore": 4,
+        "runsAfter": 5,
+        "latest": {
+          "id": "70d63e45-49ec-4579-b476-81c283ba7ca5",
+          "yardId": "7f02e92c-b479-49db-91f9-9083c250a870",
+          "deliverableId": null,
+          "agentSlug": "solution-architect",
+          "mode": "draft-deliverable",
+          "provider": "stub",
+          "model": "stub-1",
+          "status": "succeeded",
+          "input": {
+            "prompt": "A berth scheduling deliverable for the next release.",
+            "context": {
+              "yard": {
+                "name": "Harbor Ops",
+                "productBrief": "Booth scheduling, berth ledgers and manifest handoffs for a mid-size port authority."
+              },
+              "deliverables": []
+            }
+          },
+          "output": {
+            "title": "Draft: A berth scheduling deliverable for the next release.",
+            "stages": [
+              {
+                "title": "Scope confirmed"
+              },
+              {
+                "title": "Implementation"
+              },
+              {
+                "title": "Checks pass"
+              }
+            ],
+            "contract": {
+              "definitionOfDone": "Every stage completed and an audit verdict of pass recorded.",
+              "domainConstraint": "Stay inside the Yard scope described in the brief.",
+              "architecturalBoundary": "No changes outside the module named in the brief."
+            }
+          },
+          "error": null,
+          "tokensIn": 0,
+          "tokensOut": 0,
+          "requestedBy": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+          "createdAt": "2026-12-28T15:15:08.781Z",
+          "startedAt": "2026-12-28T15:15:08.781Z",
+          "finishedAt": "2026-12-28T15:15:08.782Z"
+        },
+        "usage": {
+          "tokensIn": 950,
+          "tokensOut": 250,
+          "tokens": 1200,
+          "runs": 3,
+          "byMember": [
+            {
+              "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+              "name": "Ada Builder",
+              "tokensIn": 950,
+              "tokensOut": 250,
+              "tokens": 1200,
+              "runs": 3
+            }
+          ],
+          "byAgent": [
+            {
+              "agentSlug": "solution-architect",
+              "agentName": "Solution Architect",
+              "tokensIn": 950,
+              "tokensOut": 250,
+              "tokens": 1200,
+              "runs": 3
+            }
+          ]
+        }
+      }
+    },
+    "Logbook lists the allocation events with actor names and details": {
+      "ok": true,
+      "detail": {
+        "missing": []
+      }
+    },
+    "reviewer reads usage/budgets/requests; all write controls disabled with reasons; no Edit/Remove/decision buttons": {
+      "ok": true,
+      "detail": {
+        "setTitle": "Requires the supervisor role or above",
+        "requestTitle": "Requires the builder role or above"
+      }
+    },
+    "supervisor inbox: 2 capacity-request notifications with full copy, linking to the Allocation tab": {
+      "ok": true,
+      "detail": [
+        {
+          "id": "c4672a5b-f2e3-4315-8118-6bba50d60097",
+          "type": "allocation.requested",
+          "text": "CAPACITY REQUEST\nHarbor Ops\n· just now\nUnread\n\nAda Builder requested more allocation capacity\n\n“9,000 tokens/month for Spec Writer” in Harbor Ops is waiting for a supervisor to decide.\n\nMark read",
+          "href": "/app/yards/7f02e92c-b479-49db-91f9-9083c250a870?tab=allocation"
+        },
+        {
+          "id": "752f6fac-d2e5-494f-945f-1a60780ab143",
+          "type": "allocation.requested",
+          "text": "CAPACITY REQUEST\nHarbor Ops\n· just now\nUnread\n\nAda Builder requested more allocation capacity\n\n“5,000 tokens/month for Ada Builder” in Harbor Ops is waiting for a supervisor to decide.\n\nMark read",
+          "href": "/app/yards/7f02e92c-b479-49db-91f9-9083c250a870?tab=allocation"
+        }
+      ]
+    },
+    "clicking a capacity notification opens the Yard Allocation tab": {
+      "ok": true,
+      "detail": "http://localhost:5173/app/yards/7f02e92c-b479-49db-91f9-9083c250a870?tab=allocation"
+    },
+    "requester inbox: approval and decline notifications from Sam Supervisor": {
+      "ok": true,
+      "detail": [
+        {
+          "id": "503c5551-9fd9-4a74-acfc-91a1c5d8a742",
+          "type": "allocation.approved",
+          "text": "CAPACITY APPROVED\nHarbor Ops\n· just now\nUnread\n\nSam Supervisor approved your allocation request\n\n“5,000 tokens/month for Ada Builder” in Harbor Ops is approved.\n\nMark read"
+        },
+        {
+          "id": "633e67d0-e0f1-4b25-9514-439044aaa645",
+          "type": "allocation.rejected",
+          "text": "CAPACITY DECLINED\nHarbor Ops\n· just now\nUnread\n\nSam Supervisor declined your allocation request\n\n“9,000 tokens/month for Spec Writer” in Harbor Ops was not approved.\n\nMark read"
+        }
+      ]
+    },
+    "mobile 390×844 Allocation tab has no horizontal overflow": {
+      "ok": true,
+      "detail": {
+        "scrollWidth": 390,
+        "innerWidth": 390
+      }
+    },
+    "no tokens in web storage; session cookie is HttpOnly; only the CSRF cookie is script-readable": {
+      "ok": true,
+      "detail": {
+        "localStorage": 0,
+        "sessionStorage": 0,
+        "cookieNames": [
+          "sy_csrf",
+          "sy_session"
+        ],
+        "sySessionHttpOnly": true
+      }
+    },
+    "anonymous: all four endpoints 401 unauthenticated": {
+      "ok": true,
+      "detail": {
+        "anonymousState": {
+          "status": 401,
+          "code": "unauthenticated",
+          "message": "Authentication required."
+        },
+        "anonymousSet": {
+          "status": 401,
+          "code": "unauthenticated",
+          "message": "Authentication required."
+        },
+        "anonymousRequest": {
+          "status": 401,
+          "code": "unauthenticated",
+          "message": "Authentication required."
+        },
+        "anonymousDecide": {
+          "status": 401,
+          "code": "unauthenticated",
+          "message": "Authentication required."
+        }
+      }
+    },
+    "reviewer: reads 200; set / request / decide 403 forbidden": {
+      "ok": true,
+      "detail": {
+        "state": {
+          "status": 200,
+          "code": null,
+          "message": null,
+          "allocations": 2
+        },
+        "requests": {
+          "status": 200,
+          "code": null,
+          "message": null,
+          "requests": 2
+        },
+        "set": {
+          "status": 403,
+          "code": "forbidden",
+          "message": "This action requires the supervisor role or higher."
+        },
+        "request": {
+          "status": 403,
+          "code": "forbidden",
+          "message": "This action requires the builder role or higher."
+        },
+        "decide": {
+          "status": 403,
+          "code": "forbidden",
+          "message": "This action requires the supervisor role or higher."
+        }
+      }
+    },
+    "builder: reads 200; set 403; decide 403 (supervisor role required)": {
+      "ok": true,
+      "detail": {
+        "set": {
+          "status": 403,
+          "code": "forbidden",
+          "message": "This action requires the supervisor role or higher."
+        },
+        "decide": {
+          "status": 403,
+          "code": "forbidden",
+          "message": "This action requires the supervisor role or higher."
+        }
+      }
+    },
+    "outsider (other org-less account): every endpoint 403 \"You are not a member of this organization.\"": {
+      "ok": true,
+      "detail": {
+        "outsiderState": {
+          "status": 403,
+          "code": "forbidden",
+          "message": "You are not a member of this organization."
+        },
+        "outsiderSet": {
+          "status": 403,
+          "code": "forbidden",
+          "message": "You are not a member of this organization."
+        },
+        "outsiderRequest": {
+          "status": 403,
+          "code": "forbidden",
+          "message": "You are not a member of this organization."
+        },
+        "outsiderDecide": {
+          "status": 403,
+          "code": "forbidden",
+          "message": "You are not a member of this organization."
+        }
+      }
+    },
+    "unknown ids → 404 with the right noun; malformed ids → 400 validation_failed": {
+      "ok": true,
+      "detail": {
+        "unknownYardState": {
+          "status": 404,
+          "code": "not_found",
+          "message": "Yard not found."
+        },
+        "unknownAllocationDelete": {
+          "status": 404,
+          "code": "not_found",
+          "message": "Allocation not found."
+        },
+        "unknownRequestDecide": {
+          "status": 404,
+          "code": "not_found",
+          "message": "Allocation request not found."
+        },
+        "malformedYardState": {
+          "status": 400,
+          "code": "validation_failed",
+          "message": "Request failed validation.",
+          "details": [
+            {
+              "path": "",
+              "message": "Must be a valid UUID."
+            }
+          ]
+        }
+      }
+    },
+    "archived yard: reads 200; set and request refused 422 yard_archived": {
+      "ok": true,
+      "detail": {
+        "state": {
+          "status": 200,
+          "code": null,
+          "message": null,
+          "allocations": 0
+        },
+        "set": {
+          "status": 422,
+          "code": "yard_archived",
+          "message": "This yard is archived and read-only. Restore the yard first.",
+          "details": {
+            "yardId": "d0f0ceae-086a-49b9-94cc-730dee545750"
+          }
+        },
+        "request": {
+          "status": 422,
+          "code": "yard_archived",
+          "message": "This yard is archived and read-only. Restore the yard first.",
+          "details": {
+            "yardId": "d0f0ceae-086a-49b9-94cc-730dee545750"
+          }
+        }
+      }
+    },
+    "deciding an already-approved request → 409 already_decided \"This allocation request is already approved.\" {status: approved}": {
+      "ok": true,
+      "detail": {
+        "status": 409,
+        "code": "already_decided",
+        "message": "This allocation request is already approved.",
+        "details": {
+          "status": "approved"
+        }
+      }
+    },
+    "validation: bad member/agent target → 422 allocation_target_invalid; bounds & strict bodies → 400; bad status filter → 400": {
+      "ok": true,
+      "detail": {
+        "memberNotInOrg": {
+          "status": 422,
+          "code": "allocation_target_invalid",
+          "message": "That member is not part of this organization.",
+          "details": {
+            "scope": "member",
+            "field": "userId",
+            "userId": "21e345a4-8056-470d-be3c-46503c0650b5"
+          }
+        },
+        "agentUnavailable": {
+          "status": 422,
+          "code": "allocation_target_invalid",
+          "message": "Agent \"no-such-agent\" is not available.",
+          "details": {
+            "scope": "agent",
+            "field": "agentSlug",
+            "agentSlug": "no-such-agent"
+          }
+        },
+        "limitTooBig": {
+          "status": 400,
+          "code": "validation_failed",
+          "message": "Request failed validation.",
+          "details": [
+            {
+              "path": "limitTokens",
+              "message": "Too big: expected number to be <=1000000000"
+            }
+          ]
+        },
+        "negativeLimit": {
+          "status": 400,
+          "code": "validation_failed",
+          "message": "Request failed validation.",
+          "details": [
+            {
+              "path": "limitTokens",
+              "message": "Too small: expected number to be >=0"
+            }
+          ]
+        },
+        "zeroRequested": {
+          "status": 400,
+          "code": "validation_failed",
+          "message": "Request failed validation.",
+          "details": [
+            {
+              "path": "requestedTokens",
+              "message": "Too small: expected number to be >=1"
+            }
+          ]
+        },
+        "emptyReason": {
+          "status": 400,
+          "code": "validation_failed",
+          "message": "Request failed validation.",
+          "details": [
+            {
+              "path": "reason",
+              "message": "Too small: expected string to have >=1 characters"
+            }
+          ]
+        },
+        "extraField": {
+          "status": 400,
+          "code": "validation_failed",
+          "message": "Request failed validation.",
+          "details": [
+            {
+              "path": "",
+              "message": "Unrecognized key: \"extra\""
+            }
+          ]
+        },
+        "badStatusFilter": {
+          "status": 400,
+          "code": "invalid_request",
+          "message": "status must be one of: pending, approved, rejected."
+        }
+      }
+    },
+    "builder creates a pending yard-scope request (30,000)": {
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "code": null,
+        "message": null
+      }
+    },
+    "duplicate pending yard request → 409 allocation_request_pending": {
+      "ok": true,
+      "detail": {
+        "status": 409,
+        "code": "allocation_request_pending",
+        "message": "A pending allocation request already exists for this scope."
+      }
+    },
+    "supervisor creates a request for themselves (20,000)": {
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "code": null,
+        "message": null
+      }
+    },
+    "supervisor cannot decide their own request → 403 forbidden \"You cannot decide your own allocation request.\"": {
+      "ok": true,
+      "detail": {
+        "status": 403,
+        "code": "forbidden",
+        "message": "You cannot decide your own allocation request."
+      }
+    },
+    "owner (non-requester) declines the supervisor's request with a note": {
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "code": null,
+        "message": null
+      }
+    },
+    "owner declines the builder's yard request with a note": {
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "code": null,
+        "message": null
+      }
+    },
+    "owner sets the yard budget to 0 (0 admits no new runs)": {
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "code": null,
+        "message": null
+      }
+    },
+    "yard limit 0 → 422 allocation_exceeded at yard scope: \"This yard's monthly token allocation is used up (1200 of 0 tokens). Ask a supervisor for more capacity.\"": {
+      "ok": true,
+      "detail": {
+        "status": 422,
+        "code": "allocation_exceeded",
+        "message": "This yard's monthly token allocation is used up (1200 of 0 tokens). Ask a supervisor for more capacity.",
+        "details": {
+          "scope": "yard",
+          "limitTokens": 0,
+          "usedTokens": 1200
+        }
+      }
+    },
+    "owner restores the yard budget to 5,000": {
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "code": null,
+        "message": null
+      }
+    },
+    "same-limit PUT is a silent no-op: 200, created false, updated_at unchanged, no Logbook event": {
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "created": false,
+        "updatedAtUnchanged": true,
+        "eventsBeforeNoop": 12,
+        "eventsAfterNoop": 12
+      }
+    },
+    "owner sets an agent budget (spec-writer, 500) — created 201": {
+      "ok": true,
+      "detail": {
+        "status": 201,
+        "code": null,
+        "message": null
+      }
+    },
+    "owner removes the agent budget → 200 {removed: true}": {
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "code": null,
+        "message": null
+      }
+    },
+    "final state: yard 5,000 and member Ada 5,000 only; usage 1,200 tokens over 3 runs": {
+      "ok": true,
+      "detail": {
+        "allocations": [
+          {
+            "id": "dbaf408a-b153-4ee7-a288-c7d273928d3a",
+            "yardId": "7f02e92c-b479-49db-91f9-9083c250a870",
+            "scope": "yard",
+            "userId": null,
+            "userName": null,
+            "agentSlug": null,
+            "agentName": null,
+            "limitTokens": 5000,
+            "usedTokens": 1200,
+            "remainingTokens": 3800,
+            "setBy": "57fcb69e-a1ab-47b8-b32b-e14d62f8210a",
+            "setByName": "Grace Owner",
+            "createdAt": "2026-12-28T15:15:02.460Z",
+            "updatedAt": "2026-12-28T15:15:12.489Z"
+          },
+          {
+            "id": "a75978da-a5e8-4b6e-afd4-7541d6ae64df",
+            "yardId": "7f02e92c-b479-49db-91f9-9083c250a870",
+            "scope": "member",
+            "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+            "userName": "Ada Builder",
+            "agentSlug": null,
+            "agentName": null,
+            "limitTokens": 5000,
+            "usedTokens": 1200,
+            "remainingTokens": 3800,
+            "setBy": "190b6097-91d1-482a-b6d8-a01c5d8c4a92",
+            "setByName": "Sam Supervisor",
+            "createdAt": "2026-12-28T15:15:03.137Z",
+            "updatedAt": "2026-12-28T15:15:07.811Z"
+          }
+        ],
+        "usage": {
+          "tokensIn": 950,
+          "tokensOut": 250,
+          "tokens": 1200,
+          "runs": 3,
+          "byMember": [
+            {
+              "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+              "name": "Ada Builder",
+              "tokensIn": 950,
+              "tokensOut": 250,
+              "tokens": 1200,
+              "runs": 3
+            }
+          ],
+          "byAgent": [
+            {
+              "agentSlug": "solution-architect",
+              "agentName": "Solution Architect",
+              "tokensIn": 950,
+              "tokensOut": 250,
+              "tokens": 1200,
+              "runs": 3
+            }
+          ]
+        }
+      }
+    },
+    "DB: exactly 14 allocation events in the expected order (one approved event, no separate budget_set for approvals, no event for the no-op PUT or refusals)": {
+      "ok": true,
+      "detail": {
+        "got": [
+          "allocation.budget_set",
+          "allocation.budget_set",
+          "allocation.requested",
+          "allocation.requested",
+          "allocation.request_rejected",
+          "allocation.request_approved",
+          "allocation.requested",
+          "allocation.requested",
+          "allocation.request_rejected",
+          "allocation.request_rejected",
+          "allocation.budget_set",
+          "allocation.budget_set",
+          "allocation.budget_set",
+          "allocation.budget_removed"
+        ]
+      }
+    },
+    "DB: request_approved payload carries limitTokens 5000, previousLimitTokens 1000 and the new allocationId; one event only": {
+      "ok": true,
+      "detail": {
+        "id": "25",
+        "verb": "allocation.request_approved",
+        "subject_type": "allocation_request",
+        "actor_name": "Sam Supervisor",
+        "payload": {
+          "scope": "member",
+          "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+          "userName": "Ada Builder",
+          "limitTokens": 5000,
+          "allocationId": "a75978da-a5e8-4b6e-afd4-7541d6ae64df",
+          "previousLimitTokens": 1000
+        }
+      }
+    },
+    "DB: budget_set payloads chain previousLimitTokens (yard 5000 first, 0 was 5000, 5000 was 0, agent 500 first; no-op absent)": {
+      "ok": true,
+      "detail": [
+        {
+          "actor": "Grace Owner",
+          "payload": {
+            "scope": "yard",
+            "limitTokens": 5000,
+            "previousLimitTokens": null
+          }
+        },
+        {
+          "actor": "Grace Owner",
+          "payload": {
+            "scope": "member",
+            "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+            "userName": "Ada Builder",
+            "limitTokens": 1000,
+            "previousLimitTokens": null
+          }
+        },
+        {
+          "actor": "Grace Owner",
+          "payload": {
+            "scope": "yard",
+            "limitTokens": 0,
+            "previousLimitTokens": 5000
+          }
+        },
+        {
+          "actor": "Grace Owner",
+          "payload": {
+            "scope": "yard",
+            "limitTokens": 5000,
+            "previousLimitTokens": 0
+          }
+        },
+        {
+          "actor": "Grace Owner",
+          "payload": {
+            "scope": "agent",
+            "agentName": "Spec Writer",
+            "agentSlug": "spec-writer",
+            "limitTokens": 500,
+            "previousLimitTokens": null
+          }
+        }
+      ]
+    },
+    "DB: allocations = 2 rows (yard 5,000 set by Grace; member Ada 5,000 set by Sam); the agent budget was removed": {
+      "ok": true,
+      "detail": [
+        {
+          "id": "dbaf408a-b153-4ee7-a288-c7d273928d3a",
+          "scope": "yard",
+          "user_name": null,
+          "agent_slug": null,
+          "agent_name": null,
+          "limit_tokens": 5000,
+          "set_by_name": "Grace Owner",
+          "created_at": "2026-12-28T15:15:02.460Z",
+          "updated_at": "2026-12-28T15:15:12.489Z"
+        },
+        {
+          "id": "a75978da-a5e8-4b6e-afd4-7541d6ae64df",
+          "scope": "member",
+          "user_name": "Ada Builder",
+          "agent_slug": null,
+          "agent_name": null,
+          "limit_tokens": 5000,
+          "set_by_name": "Sam Supervisor",
+          "created_at": "2026-12-28T15:15:03.137Z",
+          "updated_at": "2026-12-28T15:15:07.811Z"
+        }
+      ]
+    },
+    "DB: allocation_requests = 4 rows (1 approved, 3 rejected) with requester, decider and notes": {
+      "ok": true,
+      "detail": [
+        {
+          "id": "4974b7b6-9602-4ad9-8ae7-c3436e24ecca",
+          "scope": "member",
+          "user_name": "Ada Builder",
+          "agent_slug": null,
+          "agent_name": null,
+          "requested_tokens": 5000,
+          "reason": "Two more deliverables need drafting this week.",
+          "status": "approved",
+          "requested_by_name": "Ada Builder",
+          "decided_by_name": "Sam Supervisor",
+          "decision_note": "Approved for launch week."
+        },
+        {
+          "id": "f2fb42b7-afb8-45d1-b55f-2c99742031c5",
+          "scope": "agent",
+          "user_name": null,
+          "agent_slug": "spec-writer",
+          "agent_name": "Spec Writer",
+          "requested_tokens": 9000,
+          "reason": "Bulk spec drafting for the pilot.",
+          "status": "rejected",
+          "requested_by_name": "Ada Builder",
+          "decided_by_name": "Sam Supervisor",
+          "decision_note": "Not this month — the yard budget has room."
+        },
+        {
+          "id": "7b6c08d0-dae8-4eed-a90a-121991b15acf",
+          "scope": "yard",
+          "user_name": null,
+          "agent_slug": null,
+          "agent_name": null,
+          "requested_tokens": 30000,
+          "reason": "Quarter close volume.",
+          "status": "rejected",
+          "requested_by_name": "Ada Builder",
+          "decided_by_name": "Grace Owner",
+          "decision_note": "Use the existing budget."
+        },
+        {
+          "id": "4df6fb65-a762-486e-9403-78355aa0a755",
+          "scope": "member",
+          "user_name": "Sam Supervisor",
+          "agent_slug": null,
+          "agent_name": null,
+          "requested_tokens": 20000,
+          "reason": "Supervisor onboarding drafts.",
+          "status": "rejected",
+          "requested_by_name": "Sam Supervisor",
+          "decided_by_name": "Grace Owner",
+          "decision_note": "Keep within the yard budget."
+        }
+      ]
+    },
+    "DB: allocation notifications = 11 (Grace 4 requested; Sam 3 requested + 1 rejected; Ada 1 approved + 2 rejected)": {
+      "ok": true,
+      "detail": {
+        "Grace Owner|allocation.requested": 4,
+        "Sam Supervisor|allocation.requested": 3,
+        "Ada Builder|allocation.rejected": 2,
+        "Ada Builder|allocation.approved": 1,
+        "Sam Supervisor|allocation.rejected": 1
+      }
+    },
+    "DB: agent_runs = 5 rows (4 seeded + 1 admitted draft); month usage sum = 1,200 tokens over 3 succeeded runs; 5 approvals total": {
+      "ok": true,
+      "detail": {
+        "runs": 5,
+        "failed": 1,
+        "monthUsage": {
+          "tokens": 1200,
+          "runs": 3
+        },
+        "approvalCount": 5
+      }
+    },
+    "no page errors": {
+      "ok": true,
+      "detail": []
+    },
+    "console errors are only expected network responses (401 boot probes and deliberate refusals)": {
+      "ok": true,
+      "detail": {
+        "unexpected": [],
+        "statusHistogram": {
+          "401": 10,
+          "422": 1
+        },
+        "total": 11
+      }
+    }
+  },
+  "screenshots": [
+    "01-allocation-empty.png",
+    "02-set-budget-dialog.png",
+    "03-budgets-with-usage.png",
+    "04-exhausted-budget.png",
+    "05-refused-draft.png",
+    "06-request-capacity-dialog.png",
+    "07-builder-pending-request.png",
+    "08-supervisor-pending-requests.png",
+    "09-after-decisions.png",
+    "10-draft-admitted-after-approval.png",
+    "11-logbook-allocation-events.png",
+    "12-reviewer-readonly.png",
+    "13-supervisor-notifications.png",
+    "14-mobile-allocation.png"
+  ],
+  "authz": {
+    "builderRunRefusedAtMember": {
+      "status": 422,
+      "code": "allocation_exceeded",
+      "message": "Your monthly token allocation in this yard is used up (1200 of 1000 tokens). Ask a supervisor for more capacity.",
+      "details": {
+        "scope": "member",
+        "limitTokens": 1000,
+        "usedTokens": 1200,
+        "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42"
+      }
+    },
+    "duplicatePendingRequest": {
+      "status": 409,
+      "code": "allocation_request_pending",
+      "message": "A pending allocation request already exists for this scope."
+    },
+    "anonymousState": {
+      "status": 401,
+      "code": "unauthenticated",
+      "message": "Authentication required."
+    },
+    "anonymousSet": {
+      "status": 401,
+      "code": "unauthenticated",
+      "message": "Authentication required."
+    },
+    "anonymousRequest": {
+      "status": 401,
+      "code": "unauthenticated",
+      "message": "Authentication required."
+    },
+    "anonymousDecide": {
+      "status": 401,
+      "code": "unauthenticated",
+      "message": "Authentication required."
+    },
+    "reviewerState": {
+      "status": 200,
+      "code": null,
+      "message": null,
+      "allocations": 2
+    },
+    "reviewerRequests": {
+      "status": 200,
+      "code": null,
+      "message": null,
+      "requests": 2
+    },
+    "reviewerSet": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "This action requires the supervisor role or higher."
+    },
+    "reviewerRequest": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "This action requires the builder role or higher."
+    },
+    "reviewerDecide": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "This action requires the supervisor role or higher."
+    },
+    "builderState": {
+      "status": 200,
+      "code": null,
+      "message": null
+    },
+    "builderSet": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "This action requires the supervisor role or higher."
+    },
+    "builderDecide": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "This action requires the supervisor role or higher."
+    },
+    "outsiderState": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "You are not a member of this organization."
+    },
+    "outsiderSet": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "You are not a member of this organization."
+    },
+    "outsiderRequest": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "You are not a member of this organization."
+    },
+    "outsiderDecide": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "You are not a member of this organization."
+    },
+    "unknownYardState": {
+      "status": 404,
+      "code": "not_found",
+      "message": "Yard not found."
+    },
+    "unknownYardSet": {
+      "status": 404,
+      "code": "not_found",
+      "message": "Yard not found."
+    },
+    "unknownYardRequest": {
+      "status": 404,
+      "code": "not_found",
+      "message": "Yard not found."
+    },
+    "unknownAllocationDelete": {
+      "status": 404,
+      "code": "not_found",
+      "message": "Allocation not found."
+    },
+    "unknownRequestDecide": {
+      "status": 404,
+      "code": "not_found",
+      "message": "Allocation request not found."
+    },
+    "malformedYardState": {
+      "status": 400,
+      "code": "validation_failed",
+      "message": "Request failed validation.",
+      "details": [
+        {
+          "path": "",
+          "message": "Must be a valid UUID."
+        }
+      ]
+    },
+    "malformedAllocationDelete": {
+      "status": 400,
+      "code": "validation_failed",
+      "message": "Request failed validation.",
+      "details": [
+        {
+          "path": "",
+          "message": "Must be a valid UUID."
+        }
+      ]
+    },
+    "malformedRequestDecide": {
+      "status": 400,
+      "code": "validation_failed",
+      "message": "Request failed validation.",
+      "details": [
+        {
+          "path": "",
+          "message": "Must be a valid UUID."
+        }
+      ]
+    },
+    "archivedState": {
+      "status": 200,
+      "code": null,
+      "message": null,
+      "allocations": 0
+    },
+    "archivedSet": {
+      "status": 422,
+      "code": "yard_archived",
+      "message": "This yard is archived and read-only. Restore the yard first.",
+      "details": {
+        "yardId": "d0f0ceae-086a-49b9-94cc-730dee545750"
+      }
+    },
+    "archivedRequest": {
+      "status": 422,
+      "code": "yard_archived",
+      "message": "This yard is archived and read-only. Restore the yard first.",
+      "details": {
+        "yardId": "d0f0ceae-086a-49b9-94cc-730dee545750"
+      }
+    },
+    "decideAlreadyApproved": {
+      "status": 409,
+      "code": "already_decided",
+      "message": "This allocation request is already approved.",
+      "details": {
+        "status": "approved"
+      }
+    },
+    "duplicatePendingYardRequest": {
+      "status": 409,
+      "code": "allocation_request_pending",
+      "message": "A pending allocation request already exists for this scope."
+    },
+    "samDecidesOwnRequest": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "You cannot decide your own allocation request."
+    },
+    "builderRunRefusedAtYard": {
+      "status": 422,
+      "code": "allocation_exceeded",
+      "message": "This yard's monthly token allocation is used up (1200 of 0 tokens). Ask a supervisor for more capacity.",
+      "details": {
+        "scope": "yard",
+        "limitTokens": 0,
+        "usedTokens": 1200
+      }
+    }
+  },
+  "validation": {
+    "memberNotInOrg": {
+      "status": 422,
+      "code": "allocation_target_invalid",
+      "message": "That member is not part of this organization.",
+      "details": {
+        "scope": "member",
+        "field": "userId",
+        "userId": "21e345a4-8056-470d-be3c-46503c0650b5"
+      }
+    },
+    "agentUnavailable": {
+      "status": 422,
+      "code": "allocation_target_invalid",
+      "message": "Agent \"no-such-agent\" is not available.",
+      "details": {
+        "scope": "agent",
+        "field": "agentSlug",
+        "agentSlug": "no-such-agent"
+      }
+    },
+    "limitTooBig": {
+      "status": 400,
+      "code": "validation_failed",
+      "message": "Request failed validation.",
+      "details": [
+        {
+          "path": "limitTokens",
+          "message": "Too big: expected number to be <=1000000000"
+        }
+      ]
+    },
+    "negativeLimit": {
+      "status": 400,
+      "code": "validation_failed",
+      "message": "Request failed validation.",
+      "details": [
+        {
+          "path": "limitTokens",
+          "message": "Too small: expected number to be >=0"
+        }
+      ]
+    },
+    "zeroRequested": {
+      "status": 400,
+      "code": "validation_failed",
+      "message": "Request failed validation.",
+      "details": [
+        {
+          "path": "requestedTokens",
+          "message": "Too small: expected number to be >=1"
+        }
+      ]
+    },
+    "emptyReason": {
+      "status": 400,
+      "code": "validation_failed",
+      "message": "Request failed validation.",
+      "details": [
+        {
+          "path": "reason",
+          "message": "Too small: expected string to have >=1 characters"
+        }
+      ]
+    },
+    "extraField": {
+      "status": 400,
+      "code": "validation_failed",
+      "message": "Request failed validation.",
+      "details": [
+        {
+          "path": "",
+          "message": "Unrecognized key: \"extra\""
+        }
+      ]
+    },
+    "badStatusFilter": {
+      "status": 400,
+      "code": "invalid_request",
+      "message": "status must be one of: pending, approved, rejected."
+    }
+  },
+  "ui": {
+    "seededUsage": {
+      "tokensIn": 950,
+      "tokensOut": 250,
+      "tokens": 1200,
+      "runs": 2,
+      "byMember": [
+        {
+          "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+          "name": "Ada Builder",
+          "tokensIn": 950,
+          "tokensOut": 250,
+          "tokens": 1200,
+          "runs": 2
+        }
+      ],
+      "byAgent": [
+        {
+          "agentSlug": "solution-architect",
+          "agentName": "Solution Architect",
+          "tokensIn": 950,
+          "tokensOut": 250,
+          "tokens": 1200,
+          "runs": 2
+        }
+      ]
+    },
+    "ownerEmptyText": {
+      "usage": "USAGE THIS MONTH\nDecember 2026 · resets on the 1st (UTC)\n\nSucceeded agent runs only. Breakdowns are listed by name, never by usage — who used more tokens is not who did more work.\n\nTOKENS\n1,200\nRUNS\n2\nINPUT\n950\nOUTPUT\n250\n\nBY MEMBER\n\nAda Builder\n1,200 tokens · 2 runs\n\nBY AGENT\n\nSolution Architect\n1,200 tokens · 2 runs",
+      "budgets": "BUDGETS\n\nNo limits are set. Agent runs are admitted without a token cap until a supervisor sets one.",
+      "requests": "CAPACITY REQUESTS\n0 requests\n\nNo capacity requests yet. Anyone on the yard can ask for more tokens; a supervisor decides, and the decision lands in the logbook either way."
+    },
+    "afterBudgets": {
+      "period": {
+        "start": "2026-12-01T00:00:00.000Z",
+        "end": "2027-01-01T00:00:00.000Z"
+      },
+      "usage": {
+        "tokensIn": 950,
+        "tokensOut": 250,
+        "tokens": 1200,
+        "runs": 2,
+        "byMember": [
+          {
+            "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+            "name": "Ada Builder",
+            "tokensIn": 950,
+            "tokensOut": 250,
+            "tokens": 1200,
+            "runs": 2
+          }
+        ],
+        "byAgent": [
+          {
+            "agentSlug": "solution-architect",
+            "agentName": "Solution Architect",
+            "tokensIn": 950,
+            "tokensOut": 250,
+            "tokens": 1200,
+            "runs": 2
+          }
+        ]
+      },
+      "allocations": [
+        {
+          "id": "dbaf408a-b153-4ee7-a288-c7d273928d3a",
+          "yardId": "7f02e92c-b479-49db-91f9-9083c250a870",
+          "scope": "yard",
+          "userId": null,
+          "userName": null,
+          "agentSlug": null,
+          "agentName": null,
+          "limitTokens": 5000,
+          "usedTokens": 1200,
+          "remainingTokens": 3800,
+          "setBy": "57fcb69e-a1ab-47b8-b32b-e14d62f8210a",
+          "setByName": "Grace Owner",
+          "createdAt": "2026-12-28T15:15:02.460Z",
+          "updatedAt": "2026-12-28T15:15:02.460Z"
+        },
+        {
+          "id": "a75978da-a5e8-4b6e-afd4-7541d6ae64df",
+          "yardId": "7f02e92c-b479-49db-91f9-9083c250a870",
+          "scope": "member",
+          "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+          "userName": "Ada Builder",
+          "agentSlug": null,
+          "agentName": null,
+          "limitTokens": 1000,
+          "usedTokens": 1200,
+          "remainingTokens": 0,
+          "setBy": "57fcb69e-a1ab-47b8-b32b-e14d62f8210a",
+          "setByName": "Grace Owner",
+          "createdAt": "2026-12-28T15:15:03.137Z",
+          "updatedAt": "2026-12-28T15:15:03.137Z"
+        }
+      ]
+    },
+    "memberRequestId": "4974b7b6-9602-4ad9-8ae7-c3436e24ecca",
+    "agentRequestId": "f2fb42b7-afb8-45d1-b55f-2c99742031c5",
+    "afterDecisions": {
+      "period": {
+        "start": "2026-12-01T00:00:00.000Z",
+        "end": "2027-01-01T00:00:00.000Z"
+      },
+      "usage": {
+        "tokensIn": 950,
+        "tokensOut": 250,
+        "tokens": 1200,
+        "runs": 2,
+        "byMember": [
+          {
+            "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+            "name": "Ada Builder",
+            "tokensIn": 950,
+            "tokensOut": 250,
+            "tokens": 1200,
+            "runs": 2
+          }
+        ],
+        "byAgent": [
+          {
+            "agentSlug": "solution-architect",
+            "agentName": "Solution Architect",
+            "tokensIn": 950,
+            "tokensOut": 250,
+            "tokens": 1200,
+            "runs": 2
+          }
+        ]
+      },
+      "allocations": [
+        {
+          "id": "dbaf408a-b153-4ee7-a288-c7d273928d3a",
+          "yardId": "7f02e92c-b479-49db-91f9-9083c250a870",
+          "scope": "yard",
+          "userId": null,
+          "userName": null,
+          "agentSlug": null,
+          "agentName": null,
+          "limitTokens": 5000,
+          "usedTokens": 1200,
+          "remainingTokens": 3800,
+          "setBy": "57fcb69e-a1ab-47b8-b32b-e14d62f8210a",
+          "setByName": "Grace Owner",
+          "createdAt": "2026-12-28T15:15:02.460Z",
+          "updatedAt": "2026-12-28T15:15:02.460Z"
+        },
+        {
+          "id": "a75978da-a5e8-4b6e-afd4-7541d6ae64df",
+          "yardId": "7f02e92c-b479-49db-91f9-9083c250a870",
+          "scope": "member",
+          "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+          "userName": "Ada Builder",
+          "agentSlug": null,
+          "agentName": null,
+          "limitTokens": 5000,
+          "usedTokens": 1200,
+          "remainingTokens": 3800,
+          "setBy": "190b6097-91d1-482a-b6d8-a01c5d8c4a92",
+          "setByName": "Sam Supervisor",
+          "createdAt": "2026-12-28T15:15:03.137Z",
+          "updatedAt": "2026-12-28T15:15:07.811Z"
+        }
+      ]
+    },
+    "usageAfterAdmittedRun": {
+      "tokensIn": 950,
+      "tokensOut": 250,
+      "tokens": 1200,
+      "runs": 3,
+      "byMember": [
+        {
+          "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+          "name": "Ada Builder",
+          "tokensIn": 950,
+          "tokensOut": 250,
+          "tokens": 1200,
+          "runs": 3
+        }
+      ],
+      "byAgent": [
+        {
+          "agentSlug": "solution-architect",
+          "agentName": "Solution Architect",
+          "tokensIn": 950,
+          "tokensOut": 250,
+          "tokens": 1200,
+          "runs": 3
+        }
+      ]
+    },
+    "notifications": {
+      "sam": [
+        {
+          "id": "c4672a5b-f2e3-4315-8118-6bba50d60097",
+          "type": "allocation.requested",
+          "text": "CAPACITY REQUEST\nHarbor Ops\n· just now\nUnread\n\nAda Builder requested more allocation capacity\n\n“9,000 tokens/month for Spec Writer” in Harbor Ops is waiting for a supervisor to decide.\n\nMark read",
+          "href": "/app/yards/7f02e92c-b479-49db-91f9-9083c250a870?tab=allocation"
+        },
+        {
+          "id": "752f6fac-d2e5-494f-945f-1a60780ab143",
+          "type": "allocation.requested",
+          "text": "CAPACITY REQUEST\nHarbor Ops\n· just now\nUnread\n\nAda Builder requested more allocation capacity\n\n“5,000 tokens/month for Ada Builder” in Harbor Ops is waiting for a supervisor to decide.\n\nMark read",
+          "href": "/app/yards/7f02e92c-b479-49db-91f9-9083c250a870?tab=allocation"
+        }
+      ],
+      "ada": [
+        {
+          "id": "503c5551-9fd9-4a74-acfc-91a1c5d8a742",
+          "type": "allocation.approved",
+          "text": "CAPACITY APPROVED\nHarbor Ops\n· just now\nUnread\n\nSam Supervisor approved your allocation request\n\n“5,000 tokens/month for Ada Builder” in Harbor Ops is approved.\n\nMark read"
+        },
+        {
+          "id": "633e67d0-e0f1-4b25-9514-439044aaa645",
+          "type": "allocation.rejected",
+          "text": "CAPACITY DECLINED\nHarbor Ops\n· just now\nUnread\n\nSam Supervisor declined your allocation request\n\n“9,000 tokens/month for Spec Writer” in Harbor Ops was not approved.\n\nMark read"
+        }
+      ]
+    },
+    "finalState": {
+      "period": {
+        "start": "2026-12-01T00:00:00.000Z",
+        "end": "2027-01-01T00:00:00.000Z"
+      },
+      "usage": {
+        "tokensIn": 950,
+        "tokensOut": 250,
+        "tokens": 1200,
+        "runs": 3,
+        "byMember": [
+          {
+            "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+            "name": "Ada Builder",
+            "tokensIn": 950,
+            "tokensOut": 250,
+            "tokens": 1200,
+            "runs": 3
+          }
+        ],
+        "byAgent": [
+          {
+            "agentSlug": "solution-architect",
+            "agentName": "Solution Architect",
+            "tokensIn": 950,
+            "tokensOut": 250,
+            "tokens": 1200,
+            "runs": 3
+          }
+        ]
+      },
+      "allocations": [
+        {
+          "id": "dbaf408a-b153-4ee7-a288-c7d273928d3a",
+          "yardId": "7f02e92c-b479-49db-91f9-9083c250a870",
+          "scope": "yard",
+          "userId": null,
+          "userName": null,
+          "agentSlug": null,
+          "agentName": null,
+          "limitTokens": 5000,
+          "usedTokens": 1200,
+          "remainingTokens": 3800,
+          "setBy": "57fcb69e-a1ab-47b8-b32b-e14d62f8210a",
+          "setByName": "Grace Owner",
+          "createdAt": "2026-12-28T15:15:02.460Z",
+          "updatedAt": "2026-12-28T15:15:12.489Z"
+        },
+        {
+          "id": "a75978da-a5e8-4b6e-afd4-7541d6ae64df",
+          "yardId": "7f02e92c-b479-49db-91f9-9083c250a870",
+          "scope": "member",
+          "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+          "userName": "Ada Builder",
+          "agentSlug": null,
+          "agentName": null,
+          "limitTokens": 5000,
+          "usedTokens": 1200,
+          "remainingTokens": 3800,
+          "setBy": "190b6097-91d1-482a-b6d8-a01c5d8c4a92",
+          "setByName": "Sam Supervisor",
+          "createdAt": "2026-12-28T15:15:03.137Z",
+          "updatedAt": "2026-12-28T15:15:07.811Z"
+        }
+      ]
+    }
+  },
+  "db": {
+    "allocations": [
+      {
+        "id": "dbaf408a-b153-4ee7-a288-c7d273928d3a",
+        "scope": "yard",
+        "user_name": null,
+        "agent_slug": null,
+        "agent_name": null,
+        "limit_tokens": 5000,
+        "set_by_name": "Grace Owner",
+        "created_at": "2026-12-28T15:15:02.460Z",
+        "updated_at": "2026-12-28T15:15:12.489Z"
+      },
+      {
+        "id": "a75978da-a5e8-4b6e-afd4-7541d6ae64df",
+        "scope": "member",
+        "user_name": "Ada Builder",
+        "agent_slug": null,
+        "agent_name": null,
+        "limit_tokens": 5000,
+        "set_by_name": "Sam Supervisor",
+        "created_at": "2026-12-28T15:15:03.137Z",
+        "updated_at": "2026-12-28T15:15:07.811Z"
+      }
+    ],
+    "requests": [
+      {
+        "id": "4974b7b6-9602-4ad9-8ae7-c3436e24ecca",
+        "scope": "member",
+        "user_name": "Ada Builder",
+        "agent_slug": null,
+        "agent_name": null,
+        "requested_tokens": 5000,
+        "reason": "Two more deliverables need drafting this week.",
+        "status": "approved",
+        "requested_by_name": "Ada Builder",
+        "decided_by_name": "Sam Supervisor",
+        "decision_note": "Approved for launch week."
+      },
+      {
+        "id": "f2fb42b7-afb8-45d1-b55f-2c99742031c5",
+        "scope": "agent",
+        "user_name": null,
+        "agent_slug": "spec-writer",
+        "agent_name": "Spec Writer",
+        "requested_tokens": 9000,
+        "reason": "Bulk spec drafting for the pilot.",
+        "status": "rejected",
+        "requested_by_name": "Ada Builder",
+        "decided_by_name": "Sam Supervisor",
+        "decision_note": "Not this month — the yard budget has room."
+      },
+      {
+        "id": "7b6c08d0-dae8-4eed-a90a-121991b15acf",
+        "scope": "yard",
+        "user_name": null,
+        "agent_slug": null,
+        "agent_name": null,
+        "requested_tokens": 30000,
+        "reason": "Quarter close volume.",
+        "status": "rejected",
+        "requested_by_name": "Ada Builder",
+        "decided_by_name": "Grace Owner",
+        "decision_note": "Use the existing budget."
+      },
+      {
+        "id": "4df6fb65-a762-486e-9403-78355aa0a755",
+        "scope": "member",
+        "user_name": "Sam Supervisor",
+        "agent_slug": null,
+        "agent_name": null,
+        "requested_tokens": 20000,
+        "reason": "Supervisor onboarding drafts.",
+        "status": "rejected",
+        "requested_by_name": "Sam Supervisor",
+        "decided_by_name": "Grace Owner",
+        "decision_note": "Keep within the yard budget."
+      }
+    ],
+    "allocationEvents": [
+      {
+        "id": "20",
+        "verb": "allocation.budget_set",
+        "subject_type": "allocation",
+        "actor_name": "Grace Owner",
+        "payload": {
+          "scope": "yard",
+          "limitTokens": 5000,
+          "previousLimitTokens": null
+        }
+      },
+      {
+        "id": "21",
+        "verb": "allocation.budget_set",
+        "subject_type": "allocation",
+        "actor_name": "Grace Owner",
+        "payload": {
+          "scope": "member",
+          "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+          "userName": "Ada Builder",
+          "limitTokens": 1000,
+          "previousLimitTokens": null
+        }
+      },
+      {
+        "id": "22",
+        "verb": "allocation.requested",
+        "subject_type": "allocation_request",
+        "actor_name": "Ada Builder",
+        "payload": {
+          "scope": "member",
+          "reason": "Two more deliverables need drafting this week.",
+          "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+          "userName": "Ada Builder",
+          "requestedTokens": 5000
+        }
+      },
+      {
+        "id": "23",
+        "verb": "allocation.requested",
+        "subject_type": "allocation_request",
+        "actor_name": "Ada Builder",
+        "payload": {
+          "scope": "agent",
+          "reason": "Bulk spec drafting for the pilot.",
+          "agentName": "Spec Writer",
+          "agentSlug": "spec-writer",
+          "requestedTokens": 9000
+        }
+      },
+      {
+        "id": "24",
+        "verb": "allocation.request_rejected",
+        "subject_type": "allocation_request",
+        "actor_name": "Sam Supervisor",
+        "payload": {
+          "note": "Not this month — the yard budget has room.",
+          "scope": "agent",
+          "agentName": "Spec Writer",
+          "agentSlug": "spec-writer",
+          "requestedTokens": 9000
+        }
+      },
+      {
+        "id": "25",
+        "verb": "allocation.request_approved",
+        "subject_type": "allocation_request",
+        "actor_name": "Sam Supervisor",
+        "payload": {
+          "scope": "member",
+          "userId": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+          "userName": "Ada Builder",
+          "limitTokens": 5000,
+          "allocationId": "a75978da-a5e8-4b6e-afd4-7541d6ae64df",
+          "previousLimitTokens": 1000
+        }
+      },
+      {
+        "id": "29",
+        "verb": "allocation.requested",
+        "subject_type": "allocation_request",
+        "actor_name": "Ada Builder",
+        "payload": {
+          "scope": "yard",
+          "reason": "Quarter close volume.",
+          "requestedTokens": 30000
+        }
+      },
+      {
+        "id": "30",
+        "verb": "allocation.requested",
+        "subject_type": "allocation_request",
+        "actor_name": "Sam Supervisor",
+        "payload": {
+          "scope": "member",
+          "reason": "Supervisor onboarding drafts.",
+          "userId": "190b6097-91d1-482a-b6d8-a01c5d8c4a92",
+          "userName": "Sam Supervisor",
+          "requestedTokens": 20000
+        }
+      },
+      {
+        "id": "31",
+        "verb": "allocation.request_rejected",
+        "subject_type": "allocation_request",
+        "actor_name": "Grace Owner",
+        "payload": {
+          "note": "Keep within the yard budget.",
+          "scope": "member",
+          "userId": "190b6097-91d1-482a-b6d8-a01c5d8c4a92",
+          "userName": "Sam Supervisor",
+          "requestedTokens": 20000
+        }
+      },
+      {
+        "id": "32",
+        "verb": "allocation.request_rejected",
+        "subject_type": "allocation_request",
+        "actor_name": "Grace Owner",
+        "payload": {
+          "note": "Use the existing budget.",
+          "scope": "yard",
+          "requestedTokens": 30000
+        }
+      },
+      {
+        "id": "33",
+        "verb": "allocation.budget_set",
+        "subject_type": "allocation",
+        "actor_name": "Grace Owner",
+        "payload": {
+          "scope": "yard",
+          "limitTokens": 0,
+          "previousLimitTokens": 5000
+        }
+      },
+      {
+        "id": "34",
+        "verb": "allocation.budget_set",
+        "subject_type": "allocation",
+        "actor_name": "Grace Owner",
+        "payload": {
+          "scope": "yard",
+          "limitTokens": 5000,
+          "previousLimitTokens": 0
+        }
+      },
+      {
+        "id": "35",
+        "verb": "allocation.budget_set",
+        "subject_type": "allocation",
+        "actor_name": "Grace Owner",
+        "payload": {
+          "scope": "agent",
+          "agentName": "Spec Writer",
+          "agentSlug": "spec-writer",
+          "limitTokens": 500,
+          "previousLimitTokens": null
+        }
+      },
+      {
+        "id": "36",
+        "verb": "allocation.budget_removed",
+        "subject_type": "allocation",
+        "actor_name": "Grace Owner",
+        "payload": {
+          "scope": "agent",
+          "agentName": "Spec Writer",
+          "agentSlug": "spec-writer",
+          "previousLimitTokens": 500
+        }
+      }
+    ],
+    "notifications": [
+      {
+        "seq": "1",
+        "user_name": "Grace Owner",
+        "type": "allocation.requested",
+        "title": "5,000 tokens/month for Ada Builder",
+        "actor_name": "Ada Builder",
+        "subject_type": "allocation_request"
+      },
+      {
+        "seq": "2",
+        "user_name": "Sam Supervisor",
+        "type": "allocation.requested",
+        "title": "5,000 tokens/month for Ada Builder",
+        "actor_name": "Ada Builder",
+        "subject_type": "allocation_request"
+      },
+      {
+        "seq": "3",
+        "user_name": "Grace Owner",
+        "type": "allocation.requested",
+        "title": "9,000 tokens/month for Spec Writer",
+        "actor_name": "Ada Builder",
+        "subject_type": "allocation_request"
+      },
+      {
+        "seq": "4",
+        "user_name": "Sam Supervisor",
+        "type": "allocation.requested",
+        "title": "9,000 tokens/month for Spec Writer",
+        "actor_name": "Ada Builder",
+        "subject_type": "allocation_request"
+      },
+      {
+        "seq": "5",
+        "user_name": "Ada Builder",
+        "type": "allocation.rejected",
+        "title": "9,000 tokens/month for Spec Writer",
+        "actor_name": "Sam Supervisor",
+        "subject_type": "allocation_request"
+      },
+      {
+        "seq": "6",
+        "user_name": "Ada Builder",
+        "type": "allocation.approved",
+        "title": "5,000 tokens/month for Ada Builder",
+        "actor_name": "Sam Supervisor",
+        "subject_type": "allocation_request"
+      },
+      {
+        "seq": "7",
+        "user_name": "Grace Owner",
+        "type": "allocation.requested",
+        "title": "30,000 tokens/month for the whole yard",
+        "actor_name": "Ada Builder",
+        "subject_type": "allocation_request"
+      },
+      {
+        "seq": "8",
+        "user_name": "Sam Supervisor",
+        "type": "allocation.requested",
+        "title": "30,000 tokens/month for the whole yard",
+        "actor_name": "Ada Builder",
+        "subject_type": "allocation_request"
+      },
+      {
+        "seq": "9",
+        "user_name": "Grace Owner",
+        "type": "allocation.requested",
+        "title": "20,000 tokens/month for Sam Supervisor",
+        "actor_name": "Sam Supervisor",
+        "subject_type": "allocation_request"
+      },
+      {
+        "seq": "10",
+        "user_name": "Sam Supervisor",
+        "type": "allocation.rejected",
+        "title": "20,000 tokens/month for Sam Supervisor",
+        "actor_name": "Grace Owner",
+        "subject_type": "allocation_request"
+      },
+      {
+        "seq": "11",
+        "user_name": "Ada Builder",
+        "type": "allocation.rejected",
+        "title": "30,000 tokens/month for the whole yard",
+        "actor_name": "Grace Owner",
+        "subject_type": "allocation_request"
+      }
+    ],
+    "notificationCounts": {
+      "Grace Owner|allocation.requested": 4,
+      "Sam Supervisor|allocation.requested": 3,
+      "Ada Builder|allocation.rejected": 2,
+      "Ada Builder|allocation.approved": 1,
+      "Sam Supervisor|allocation.rejected": 1
+    },
+    "runs": [
+      {
+        "id": "75ab9fc6-7876-4a82-9b5a-19466d226769",
+        "status": "succeeded",
+        "tokens_in": 9999,
+        "tokens_out": 1,
+        "requested_by": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+        "agent_slug": "solution-architect",
+        "created_at": "2026-11-29T18:30:00.000Z"
+      },
+      {
+        "id": "53251931-130d-4c3c-a39a-864d22d160ee",
+        "status": "succeeded",
+        "tokens_in": 800,
+        "tokens_out": 200,
+        "requested_by": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+        "agent_slug": "solution-architect",
+        "created_at": "2026-12-28T15:15:00.612Z"
+      },
+      {
+        "id": "16c9b293-8674-4aa1-b62a-4fa08247615a",
+        "status": "succeeded",
+        "tokens_in": 150,
+        "tokens_out": 50,
+        "requested_by": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+        "agent_slug": "solution-architect",
+        "created_at": "2026-12-28T15:15:00.623Z"
+      },
+      {
+        "id": "e4777e80-b539-44e5-8433-cf7cc8d3421d",
+        "status": "failed",
+        "tokens_in": 4000,
+        "tokens_out": 0,
+        "requested_by": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+        "agent_slug": "solution-architect",
+        "created_at": "2026-12-28T15:15:00.637Z"
+      },
+      {
+        "id": "70d63e45-49ec-4579-b476-81c283ba7ca5",
+        "status": "succeeded",
+        "tokens_in": 0,
+        "tokens_out": 0,
+        "requested_by": "3ae96f0d-07d3-4b23-a8b4-05106e9c5e42",
+        "agent_slug": "solution-architect",
+        "created_at": "2026-12-28T15:15:08.781Z"
+      }
+    ],
+    "monthUsage": {
+      "tokens": 1200,
+      "runs": 3
+    },
+    "approvals": 5
+  },
+  "consoleErrors": [
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T15:15:01.217Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T15:15:01.228Z"
+    },
+    {
+      "page": "ada",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T15:15:03.761Z"
+    },
+    {
+      "page": "ada",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T15:15:03.764Z"
+    },
+    {
+      "page": "ada",
+      "text": "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+      "at": "2026-12-28T15:15:05.362Z"
+    },
+    {
+      "page": "sam",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T15:15:06.627Z"
+    },
+    {
+      "page": "sam",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T15:15:06.631Z"
+    },
+    {
+      "page": "reviewer",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T15:15:09.738Z"
+    },
+    {
+      "page": "reviewer",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T15:15:09.741Z"
+    },
+    {
+      "page": "mobile-owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T15:15:11.488Z"
+    },
+    {
+      "page": "mobile-owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T15:15:11.491Z"
+    }
+  ],
+  "pageErrors": [],
+  "updatedAt": "2026-12-28T15:15:12.515Z",
+  "finishedAt": "2026-12-28T15:15:12.515Z"
+}

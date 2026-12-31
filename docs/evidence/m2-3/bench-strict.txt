@@ -1,0 +1,26 @@
+21:39  up 13:14, 2 users, load averages: 5.26 4.31 3.82
+
+> shipyards-platform@0.1.0 bench
+> tsx scripts/bench.ts
+
+ShipYards Platform bench (strict mode) — server in its own process, 16 connections, 4s per endpoint, real Postgres, stub AI
+METHOD ENDPOINT               REQ/S      P50    P97.5      P99  ERR  GATE
+GET    health                  3337    4.0ms    8.0ms    9.0ms    0  PASS (≤20ms p97.5)
+GET    me                      3233    4.0ms    9.0ms   10.0ms    0  PASS (≤20ms p97.5)
+GET    yards list               836   18.0ms   27.0ms   29.0ms    0  FAIL (≤20ms p97.5)
+GET    yard detail              821   18.0ms   30.0ms   34.0ms    0  FAIL (≤20ms p97.5)
+GET    logbook page            1247   12.0ms   18.0ms   21.0ms    0  PASS (≤20ms p97.5)
+GET    org logbook              878   17.0ms   24.0ms   25.0ms    0  FAIL (≤20ms p97.5)
+GET    approvals list          2423    6.0ms   10.0ms   11.0ms    0  PASS (≤20ms p97.5)
+GET    threads list            1922    8.0ms   12.0ms   13.0ms    0  PASS (≤20ms p97.5)
+GET    documents list          1958    8.0ms   11.0ms   13.0ms    0  PASS (≤20ms p97.5)
+GET    decisions list          1619    9.0ms   15.0ms   18.0ms    0  PASS (≤20ms p97.5)
+GET    reviews list            1992    7.0ms   11.0ms   12.0ms    0  PASS (≤20ms p97.5)
+POST   create deliverable       751   20.0ms   31.0ms   44.0ms    0  PASS (≤50ms p97.5)
+POST   create thread           1152   13.0ms   22.0ms   33.0ms    0  PASS (≤50ms p97.5)
+POST   draft agent run          599   26.0ms   35.0ms   39.0ms    0  PASS (≤50ms p97.5)
+
+BENCH FAIL
+  - GET yards list: p97.5=27ms (target ≤20ms), non2xx=0, errors=0, timeouts=0, resets=0
+  - GET yard detail: p97.5=30ms (target ≤20ms), non2xx=0, errors=0, timeouts=0, resets=0
+  - GET org logbook: p97.5=24ms (target ≤20ms), non2xx=0, errors=0, timeouts=0, resets=0

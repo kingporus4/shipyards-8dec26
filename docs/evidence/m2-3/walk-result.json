@@ -1,0 +1,239 @@
+{
+  "orgLogbookRows": 24,
+  "orgLogbookHasWorkObjects": true,
+  "mobileDecisions": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+  },
+  "mobileDocument": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+  },
+  "mobileThread": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+  },
+  "mobileReviews": {
+    "scrollWidth": 390,
+    "clientWidth": 390
+  },
+  "storage": {
+    "localStorage": [],
+    "sessionStorage": [],
+    "cookieNames": [
+      "sy_csrf"
+    ]
+  },
+  "externalRequests": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 409 (Conflict)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+    "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "non2xx": [
+    "401 GET /api/v1/me",
+    "401 GET /api/v1/me",
+    "409 PATCH /api/v1/documents/3b1173e2-4a6f-466b-be65-a81fc13ad193",
+    "401 GET /api/v1/me",
+    "401 GET /api/v1/me",
+    "401 GET /api/v1/me",
+    "401 GET /api/v1/me",
+    "401 GET /api/v1/me",
+    "401 GET /api/v1/me",
+    "401 GET /api/v1/me",
+    "401 GET /api/v1/me"
+  ],
+  "ids": {
+    "orgId": "d014e90b-8891-4dce-aa51-6a7089b7fd77",
+    "yardId": "dd5890e7-5d88-46a5-b0ec-f33b0532d087",
+    "sideYardId": "9ef6f4c4-1ff6-4104-8ed8-4f5bc00f0be0",
+    "deliverableId": "ac6e2b21-2a71-454c-b8a2-05adaf43aa68",
+    "threadId": "b44c4133-aec5-4a8f-a10b-cacb7a61133a",
+    "docId": "3b1173e2-4a6f-466b-be65-a81fc13ad193",
+    "reviewVersioning": "1a7829c3-cc52-4f4e-869b-b41f6eb1272d",
+    "reviewReplies": "140a2714-9f0a-4d7e-828d-f64d2bb2b68c",
+    "reviewArchive": "fa8a31a0-b754-4406-8987-99a7ec7b3d04"
+  },
+  "api": {
+    "anon_threads": {
+      "status": 401,
+      "code": "unauthenticated",
+      "message": "Authentication required.",
+      "etag": "W/\"49-8cgcY3sfCdpgwSxVohVC1GNAyjM\""
+    },
+    "reviewer_create_thread": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "This action requires the builder role or higher.",
+      "etag": "W/\"5b-U7GyZuhIhklQ9goc4RsZmcj6zio\""
+    },
+    "reviewer_comment": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "This action requires the builder role or higher.",
+      "etag": "W/\"5b-U7GyZuhIhklQ9goc4RsZmcj6zio\""
+    },
+    "reviewer_create_document": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "This action requires the builder role or higher.",
+      "etag": "W/\"5b-U7GyZuhIhklQ9goc4RsZmcj6zio\""
+    },
+    "reviewer_edit_document": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "This action requires the builder role or higher.",
+      "etag": "W/\"5b-U7GyZuhIhklQ9goc4RsZmcj6zio\""
+    },
+    "reviewer_record_decision": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "This action requires the builder role or higher.",
+      "etag": "W/\"5b-U7GyZuhIhklQ9goc4RsZmcj6zio\""
+    },
+    "reviewer_request_review": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "This action requires the builder role or higher.",
+      "etag": "W/\"5b-U7GyZuhIhklQ9goc4RsZmcj6zio\""
+    },
+    "reviewer_decide_review": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "This action requires the supervisor role or higher.",
+      "etag": "W/\"5e-M9FkTY6YBI/XJU06Z0NrQtcBlYM\""
+    },
+    "outsider_threads": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "You are not a member of this organization.",
+      "etag": "W/\"55-6WTJms8s0y9NB3DxUv5NFEhb5PA\""
+    },
+    "outsider_document": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "You are not a member of this organization.",
+      "etag": "W/\"55-6WTJms8s0y9NB3DxUv5NFEhb5PA\""
+    },
+    "reviewer_read_threads": {
+      "status": 200,
+      "etag": "W/\"208-0R/daClGDl275o2E2AC9TpBBS9U\""
+    },
+    "reviewer_read_documents": {
+      "status": 200,
+      "etag": "W/\"162-m7nx8KJxpOv9FAmWwMwse6/CcSA\""
+    },
+    "reviewer_read_decisions": {
+      "status": 200,
+      "etag": "W/\"4fe-vyy9YsJ6HcRj7MuzvehjCwYV6os\""
+    },
+    "reviewer_read_reviews": {
+      "status": 200,
+      "etag": "W/\"61d-OtWYoHH/JxsgQ5ZKZ1ta0nG0PV4\""
+    },
+    "patch_no_if_match": {
+      "status": 422,
+      "code": "precondition_required",
+      "message": "This request requires an If-Match header carrying the current version (e.g. If-Match: \"v3\").",
+      "etag": "W/\"95-9Mz+8OmsamOfLboHwoB6STaXCIc\""
+    },
+    "patch_stale_if_match": {
+      "status": 409,
+      "code": "version_conflict",
+      "message": "The document was modified by someone else. Reload and retry.",
+      "etag": "W/\"8d-JNdvr3plb3xwGoY0mCwzvjP9b7M\""
+    },
+    "patch_current_if_match": {
+      "status": 200,
+      "etag": "\"v5\""
+    },
+    "resolve_thread": {
+      "status": 200,
+      "etag": "W/\"241-Rh/HHLydMm9tXvwQzYTcWsJjncM\""
+    },
+    "comment_on_resolved": {
+      "status": 422,
+      "code": "thread_resolved",
+      "message": "This thread is resolved. Reopen it to add comments.",
+      "etag": "W/\"a2-jFsxdSJsWCVVot+hCvlGI4XSuOs\""
+    },
+    "reopen_thread": {
+      "status": 200,
+      "etag": "W/\"205-odj5BkJBq0RIlbIg5pS+ReOMtqc\""
+    },
+    "decide_already_decided": {
+      "status": 409,
+      "code": "already_decided",
+      "message": "This review is already approved.",
+      "etag": "W/\"71-z8JxUhW/028mS52uf9kEz350SvQ\""
+    },
+    "comment_closed_review": {
+      "status": 422,
+      "code": "review_decided",
+      "message": "This review is already decided. Comments are closed.",
+      "etag": "W/\"b6-NrlgGR7DKOs9xvf6GrVE6393JVc\""
+    },
+    "supersede_superseded": {
+      "status": 422,
+      "code": "decision_already_superseded",
+      "message": "That decision has already been superseded. Supersede the newer decision instead.",
+      "etag": "W/\"cd-EeMMjfFW2UO+vq5ALhq8sQAg7PQ\""
+    },
+    "decision_bad_deliverable": {
+      "status": 422,
+      "code": "invalid_reference",
+      "message": "The referenced deliverable does not belong to this yard.",
+      "etag": "W/\"bb-9SgMysOYhNqV8BOOlfENq4wWWg4\""
+    },
+    "decision_bad_thread": {
+      "status": 422,
+      "code": "invalid_reference",
+      "message": "The referenced thread does not belong to this yard.",
+      "etag": "W/\"b1-2yvgE8gPuIoshw6NwiYZv6pWFIw\""
+    },
+    "bad_status_filter": {
+      "status": 400,
+      "code": "invalid_request",
+      "message": "status must be one of: open, resolved.",
+      "etag": "W/\"57-CklVaNeXyRcAjI6Tf+k9MIY18tE\""
+    },
+    "bad_kind_filter": {
+      "status": 400,
+      "code": "invalid_request",
+      "message": "kind must be one of: requirements, architecture, api, runbook, handover, note.",
+      "etag": "W/\"7f-1AmEXo1ST2fr74oHQ9wikaZOjAs\""
+    },
+    "unknown_thread": {
+      "status": 404,
+      "code": "not_found",
+      "message": "Thread not found.",
+      "etag": "W/\"3c-rslmUXL+XgjU0qx2yeQjS48owxM\""
+    },
+    "unknown_document_version": {
+      "status": 404,
+      "code": "not_found",
+      "message": "Document version not found.",
+      "etag": "W/\"46-LUzC5CE/roI3PPhcNDEiY1yuEKU\""
+    },
+    "malformed_uuid": {
+      "status": 400,
+      "code": "validation_failed",
+      "message": "Request failed validation.",
+      "etag": "W/\"87-WEFnLNHMtjL5ukOGN/LaUyc/6oE\""
+    },
+    "unknown_review": {
+      "status": 404,
+      "code": "not_found",
+      "message": "Review not found.",
+      "etag": "W/\"3c-ZXTTOCjNu9ea07l5XeQ+GUMMgiU\""
+    }
+  }
+}

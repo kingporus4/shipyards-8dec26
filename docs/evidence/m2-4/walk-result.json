@@ -1,0 +1,964 @@
+{
+  "slice": "M2.4 — Notifications and live updates",
+  "startedAt": "2026-12-27T16:56:53.759Z",
+  "status": "passed",
+  "steps": [
+    {
+      "at": "2026-12-27T16:56:54.870Z",
+      "name": "platform API started for the walk",
+      "pid": 55974
+    },
+    {
+      "at": "2026-12-27T16:56:55.247Z",
+      "name": "seeded org, yard and first review through the real API",
+      "orgId": "c2acecc2-801c-4008-9327-1333c32d84e2",
+      "yardId": "64195267-c2f3-4440-b93b-e70d7af6a478",
+      "deliverableId": "637c1887-dec4-48cc-ae0a-af8ed826954e",
+      "threadId": "15a0d9d0-023d-4a32-b7f2-d1af8b0a762f",
+      "reviewId": "9613a11c-2264-4ae9-be1f-7336673ae41a"
+    },
+    {
+      "at": "2026-12-27T16:56:56.569Z",
+      "name": "owner signed in; Updates Live in the sidebar, Notifications badge 1"
+    },
+    {
+      "at": "2026-12-27T16:56:56.772Z",
+      "name": "owner opened the notification centre"
+    },
+    {
+      "at": "2026-12-27T16:56:59.556Z",
+      "name": "builder and reviewer consoles show empty inboxes and no badge"
+    },
+    {
+      "at": "2026-12-27T16:56:59.972Z",
+      "name": "live notification delivered over SSE without reload",
+      "latencyMs": 341,
+      "reviewId": "8d36ba52-8032-41ee-bfb3-0a839a625c79"
+    },
+    {
+      "at": "2026-12-27T16:57:00.139Z",
+      "name": "marked the newest notification read; badge 2 -> 1"
+    },
+    {
+      "at": "2026-12-27T16:57:00.438Z",
+      "name": "marked all read; Unread tab shows Inbox zero"
+    },
+    {
+      "at": "2026-12-27T16:57:00.661Z",
+      "name": "notification click navigated to the Yard Reviews tab; yard stream is live"
+    },
+    {
+      "at": "2026-12-27T16:57:01.194Z",
+      "name": "yard reviews list refreshed live from SSE Logbook events",
+      "latencyMs": 417
+    },
+    {
+      "at": "2026-12-27T16:57:01.744Z",
+      "name": "yard Logbook tab updated live with a thread reply",
+      "latencyMs": 388
+    },
+    {
+      "at": "2026-12-27T16:57:01.965Z",
+      "name": "platform API stopped mid-session; both live indicators switched to Reconnecting…",
+      "downMs": 42
+    },
+    {
+      "at": "2026-12-27T16:57:07.716Z",
+      "name": "platform restarted; stream reconnected with its resume cursor and caught up the missed review",
+      "downBeforeRestartMs": 2770,
+      "latencyMs": 3016,
+      "missedReviewId": "63616d1f-991c-4da4-bba6-a868b481b865"
+    },
+    {
+      "at": "2026-12-27T16:57:07.731Z",
+      "name": "stream authorization refusal recorded from the browser",
+      "outsiderStatus": 403,
+      "anonymousStatus": 401
+    },
+    {
+      "at": "2026-12-27T16:57:09.918Z",
+      "name": "mobile drawer and notification centre captured at 390x844"
+    },
+    {
+      "at": "2026-12-27T16:57:09.957Z",
+      "name": "database counts recorded",
+      "notificationsByType": [
+        {
+          "type": "review.requested",
+          "total": 8,
+          "unread": 6
+        }
+      ],
+      "notificationsByUser": [
+        {
+          "email": "ada.builder@shipyards.local",
+          "total": 0,
+          "unread": 0
+        },
+        {
+          "email": "grace.owner@shipyards.local",
+          "total": 5,
+          "unread": 3
+        },
+        {
+          "email": "oscar.outsider@shipyards.local",
+          "total": 0,
+          "unread": 0
+        },
+        {
+          "email": "ray.reviewer@shipyards.local",
+          "total": 0,
+          "unread": 0
+        },
+        {
+          "email": "sam.supervisor@shipyards.local",
+          "total": 3,
+          "unread": 3
+        }
+      ],
+      "events": 14,
+      "inboxVerbsInLogbook": []
+    },
+    {
+      "at": "2026-12-27T16:57:09.959Z",
+      "name": "stream request log",
+      "total": 47,
+      "failedWhileOffline": 3,
+      "reconnectsWithResumeCursor": 4
+    }
+  ],
+  "checks": {
+    "review requested reaches only the deciding roles": {
+      "ok": true,
+      "detail": {
+        "owner": 1,
+        "supervisor": 1,
+        "builder": 0,
+        "reviewer": 0,
+        "outsider": 0
+      }
+    },
+    "notification row carries the subject, actor and yard for the recipient only": {
+      "ok": true,
+      "detail": {
+        "type": "review.requested",
+        "title": "Schema review",
+        "yardName": "Harbor Ops",
+        "actorName": "Ada Builder"
+      }
+    },
+    "shell opens the live stream, shows the Updates row and the unread badge": {
+      "ok": true,
+      "detail": {
+        "live": "live",
+        "badge": "1"
+      }
+    },
+    "no tokens in web storage; session cookie is httpOnly": {
+      "ok": true,
+      "detail": {
+        "localStorage": 0,
+        "sessionStorage": 0,
+        "cookieNames": [
+          "sy_csrf"
+        ]
+      }
+    },
+    "notification centre shows the unread review request with a Mark read action": {
+      "ok": true,
+      "detail": {
+        "count": 1,
+        "unread": "true",
+        "type": "review.requested",
+        "text": "Review requestedHarbor Ops· just nowUnreadAda Builder requested a review“Schema review” in Harbor Ops is waiting for a decider.Mark read"
+      }
+    },
+    "builder sees no notifications and no badge (the requester is not told about their own request)": {
+      "ok": true,
+      "detail": {
+        "rows": 0,
+        "badge": null
+      }
+    },
+    "reviewer (cannot decide) sees no notifications and no badge": {
+      "ok": true,
+      "detail": {
+        "rows": 0,
+        "badge": null
+      }
+    },
+    "new notification appears live in the open inbox without a reload, badge 1 -> 2": {
+      "ok": true,
+      "detail": {
+        "latencyMs": 341,
+        "firstRow": "Review requestedHarbor Ops· just nowUnreadAda Builder requested a review“Exports review” in Harbor Ops is waiting for a "
+      }
+    },
+    "marking one notification read flips the row to Read and drops the badge to 1": {
+      "ok": true,
+      "detail": {
+        "first": "Review requestedHarbor Ops· just nowAda Builder requested a review“Exports review” in Harbor Ops is waiting for a decider. Read",
+        "rows": [
+          "false",
+          "true"
+        ]
+      }
+    },
+    "mark all read leaves nothing unread for the owner": {
+      "ok": true,
+      "detail": {
+        "unreadCount": 0,
+        "badge": null
+      }
+    },
+    "clicking a notification lands on the Yard reviews tab with the item visible": {
+      "ok": true,
+      "detail": {
+        "url": "/app/yards/64195267-c2f3-4440-b93b-e70d7af6a478?tab=reviews"
+      }
+    },
+    "Reviews tab shows a review created in another session without a reload": {
+      "ok": true,
+      "detail": {
+        "latencyMs": 417
+      }
+    },
+    "Logbook tab gains the new Thread reply entry without a reload": {
+      "ok": true,
+      "detail": {
+        "latencyMs": 388,
+        "hadEntryBefore": false
+      }
+    },
+    "platform stops: yard and shell indicators honestly show Reconnecting…": {
+      "ok": true,
+      "detail": {
+        "downMs": 42,
+        "main": "Live updates: Reconnecting…",
+        "aside": "Live updates: Reconnecting…"
+      }
+    },
+    "after reconnect the missed review appears without a reload and the indicator returns to Live": {
+      "ok": true,
+      "detail": {
+        "latencyMs": 3016,
+        "visibleBeforeCatchUp": false
+      }
+    },
+    "an unrelated user is refused the Yard stream with a JSON 403 before any stream opens": {
+      "ok": true,
+      "detail": {
+        "status": 403,
+        "contentType": "application/json; charset=utf-8",
+        "body": {
+          "error": {
+            "code": "forbidden",
+            "message": "You are not a member of this organization."
+          }
+        }
+      }
+    },
+    "anonymous callers are refused both streams with 401": {
+      "ok": true,
+      "detail": {
+        "yard": {
+          "status": 401,
+          "contentType": "application/json; charset=utf-8",
+          "body": {
+            "error": {
+              "code": "unauthenticated",
+              "message": "Authentication required."
+            }
+          }
+        },
+        "notifications": {
+          "status": 401,
+          "contentType": "application/json; charset=utf-8",
+          "body": {
+            "error": {
+              "code": "unauthenticated",
+              "message": "Authentication required."
+            }
+          }
+        }
+      }
+    },
+    "mobile drawer shows the badge and the inbox lists the unread rows": {
+      "ok": true,
+      "detail": {
+        "rows": 5,
+        "unread": 3
+      }
+    },
+    "database: only deciders carry notifications; the builder, reviewer and outsider were never notified": {
+      "ok": true,
+      "detail": [
+        {
+          "email": "ada.builder@shipyards.local",
+          "total": 0,
+          "unread": 0
+        },
+        {
+          "email": "grace.owner@shipyards.local",
+          "total": 5,
+          "unread": 3
+        },
+        {
+          "email": "oscar.outsider@shipyards.local",
+          "total": 0,
+          "unread": 0
+        },
+        {
+          "email": "ray.reviewer@shipyards.local",
+          "total": 0,
+          "unread": 0
+        },
+        {
+          "email": "sam.supervisor@shipyards.local",
+          "total": 3,
+          "unread": 3
+        }
+      ]
+    },
+    "database: inbox read state never appears in the shared Logbook": {
+      "ok": true,
+      "detail": []
+    },
+    "no unexpected console or page errors": {
+      "ok": true,
+      "detail": {
+        "unexpected": [],
+        "pageErrors": [],
+        "expectedNetworkNoise": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+          "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+          "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+          "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+          "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+          "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+          "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+          "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+          "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+        ]
+      }
+    },
+    "after the platform restart both streams re-subscribed with a resume cursor": {
+      "ok": true,
+      "detail": [
+        {
+          "url": "/api/v1/yards/64195267-c2f3-4440-b93b-e70d7af6a478/stream?since=12",
+          "lastEventId": null,
+          "since": "12"
+        },
+        {
+          "url": "/api/v1/notifications/stream?since=5",
+          "lastEventId": null,
+          "since": "5"
+        },
+        {
+          "url": "/api/v1/yards/64195267-c2f3-4440-b93b-e70d7af6a478/stream?since=12",
+          "lastEventId": null,
+          "since": "12"
+        },
+        {
+          "url": "/api/v1/notifications/stream?since=5",
+          "lastEventId": null,
+          "since": "5"
+        }
+      ]
+    }
+  },
+  "screenshots": [
+    "01-owner-overview-live.png",
+    "02-owner-notifications.png",
+    "03-notifications-builder-empty.png",
+    "04-notifications-reviewer-empty.png",
+    "05-owner-notifications-live.png",
+    "06-owner-marked-one-read.png",
+    "07-owner-inbox-zero.png",
+    "08-notification-opens-yard-reviews.png",
+    "09-yard-reviews-live.png",
+    "10-yard-logbook-live.png",
+    "11-yard-reconnecting.png",
+    "12-yard-reconnect-caught-up.png",
+    "13-mobile-drawer.png",
+    "14-mobile-notifications.png"
+  ],
+  "streamRequests": [
+    {
+      "event": "request",
+      "page": "owner",
+      "url": "/api/v1/notifications/stream",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:56:56.385Z"
+    },
+    {
+      "event": "response",
+      "page": "owner",
+      "url": "/api/v1/notifications/stream",
+      "status": 200,
+      "contentType": "text/event-stream; charset=utf-8",
+      "at": "2026-12-27T16:56:56.398Z"
+    },
+    {
+      "event": "request",
+      "page": "builder",
+      "url": "/api/v1/notifications/stream",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:56:57.617Z"
+    },
+    {
+      "event": "response",
+      "page": "builder",
+      "url": "/api/v1/notifications/stream",
+      "status": 200,
+      "contentType": "text/event-stream; charset=utf-8",
+      "at": "2026-12-27T16:56:57.631Z"
+    },
+    {
+      "event": "requestfailed",
+      "page": "builder",
+      "url": "/api/v1/notifications/stream",
+      "reason": "net::ERR_ABORTED",
+      "at": "2026-12-27T16:56:57.711Z"
+    },
+    {
+      "event": "request",
+      "page": "builder",
+      "url": "/api/v1/notifications/stream",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:56:57.978Z"
+    },
+    {
+      "event": "response",
+      "page": "builder",
+      "url": "/api/v1/notifications/stream",
+      "status": 200,
+      "contentType": "text/event-stream; charset=utf-8",
+      "at": "2026-12-27T16:56:57.992Z"
+    },
+    {
+      "event": "request",
+      "page": "reviewer",
+      "url": "/api/v1/notifications/stream",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:56:59.064Z"
+    },
+    {
+      "event": "response",
+      "page": "reviewer",
+      "url": "/api/v1/notifications/stream",
+      "status": 200,
+      "contentType": "text/event-stream; charset=utf-8",
+      "at": "2026-12-27T16:56:59.079Z"
+    },
+    {
+      "event": "requestfailed",
+      "page": "reviewer",
+      "url": "/api/v1/notifications/stream",
+      "reason": "net::ERR_ABORTED",
+      "at": "2026-12-27T16:56:59.156Z"
+    },
+    {
+      "event": "request",
+      "page": "reviewer",
+      "url": "/api/v1/notifications/stream",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:56:59.423Z"
+    },
+    {
+      "event": "response",
+      "page": "reviewer",
+      "url": "/api/v1/notifications/stream",
+      "status": 200,
+      "contentType": "text/event-stream; charset=utf-8",
+      "at": "2026-12-27T16:56:59.437Z"
+    },
+    {
+      "event": "request",
+      "page": "owner",
+      "url": "/api/v1/yards/64195267-c2f3-4440-b93b-e70d7af6a478/stream",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:57:00.501Z"
+    },
+    {
+      "event": "response",
+      "page": "owner",
+      "url": "/api/v1/yards/64195267-c2f3-4440-b93b-e70d7af6a478/stream",
+      "status": 200,
+      "contentType": "text/event-stream; charset=utf-8",
+      "at": "2026-12-27T16:57:00.514Z"
+    },
+    {
+      "event": "request",
+      "page": "builder",
+      "url": "/api/v1/notifications/stream",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:57:02.837Z"
+    },
+    {
+      "event": "request",
+      "page": "reviewer",
+      "url": "/api/v1/notifications/stream",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:57:02.837Z"
+    },
+    {
+      "event": "request",
+      "page": "owner",
+      "url": "/api/v1/yards/64195267-c2f3-4440-b93b-e70d7af6a478/stream",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:57:02.837Z"
+    },
+    {
+      "event": "request",
+      "page": "owner",
+      "url": "/api/v1/notifications/stream",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:57:02.837Z"
+    },
+    {
+      "event": "response",
+      "page": "builder",
+      "url": "/api/v1/notifications/stream",
+      "status": 502,
+      "contentType": "text/plain",
+      "at": "2026-12-27T16:57:02.841Z"
+    },
+    {
+      "event": "response",
+      "page": "reviewer",
+      "url": "/api/v1/notifications/stream",
+      "status": 502,
+      "contentType": "text/plain",
+      "at": "2026-12-27T16:57:02.842Z"
+    },
+    {
+      "event": "response",
+      "page": "owner",
+      "url": "/api/v1/yards/64195267-c2f3-4440-b93b-e70d7af6a478/stream",
+      "status": 502,
+      "contentType": "text/plain",
+      "at": "2026-12-27T16:57:02.842Z"
+    },
+    {
+      "event": "response",
+      "page": "owner",
+      "url": "/api/v1/notifications/stream",
+      "status": 502,
+      "contentType": "text/plain",
+      "at": "2026-12-27T16:57:02.842Z"
+    },
+    {
+      "event": "request",
+      "page": "builder",
+      "url": "/api/v1/notifications/stream",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:57:04.342Z"
+    },
+    {
+      "event": "request",
+      "page": "reviewer",
+      "url": "/api/v1/notifications/stream",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:57:04.342Z"
+    },
+    {
+      "event": "request",
+      "page": "owner",
+      "url": "/api/v1/yards/64195267-c2f3-4440-b93b-e70d7af6a478/stream?since=12",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": "12",
+      "at": "2026-12-27T16:57:04.343Z"
+    },
+    {
+      "event": "request",
+      "page": "owner",
+      "url": "/api/v1/notifications/stream?since=5",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": "5",
+      "at": "2026-12-27T16:57:04.343Z"
+    },
+    {
+      "event": "response",
+      "page": "builder",
+      "url": "/api/v1/notifications/stream",
+      "status": 502,
+      "contentType": "text/plain",
+      "at": "2026-12-27T16:57:04.344Z"
+    },
+    {
+      "event": "response",
+      "page": "reviewer",
+      "url": "/api/v1/notifications/stream",
+      "status": 502,
+      "contentType": "text/plain",
+      "at": "2026-12-27T16:57:04.346Z"
+    },
+    {
+      "event": "requestfailed",
+      "page": "reviewer",
+      "url": "/api/v1/notifications/stream",
+      "reason": "net::ERR_ABORTED",
+      "at": "2026-12-27T16:57:04.346Z"
+    },
+    {
+      "event": "response",
+      "page": "owner",
+      "url": "/api/v1/yards/64195267-c2f3-4440-b93b-e70d7af6a478/stream?since=12",
+      "status": 502,
+      "contentType": "text/plain",
+      "at": "2026-12-27T16:57:04.346Z"
+    },
+    {
+      "event": "response",
+      "page": "owner",
+      "url": "/api/v1/notifications/stream?since=5",
+      "status": 502,
+      "contentType": "text/plain",
+      "at": "2026-12-27T16:57:04.347Z"
+    },
+    {
+      "event": "request",
+      "page": "builder",
+      "url": "/api/v1/notifications/stream",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:57:07.346Z"
+    },
+    {
+      "event": "request",
+      "page": "reviewer",
+      "url": "/api/v1/notifications/stream",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:57:07.347Z"
+    },
+    {
+      "event": "request",
+      "page": "owner",
+      "url": "/api/v1/yards/64195267-c2f3-4440-b93b-e70d7af6a478/stream?since=12",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": "12",
+      "at": "2026-12-27T16:57:07.348Z"
+    },
+    {
+      "event": "request",
+      "page": "owner",
+      "url": "/api/v1/notifications/stream?since=5",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": "5",
+      "at": "2026-12-27T16:57:07.348Z"
+    },
+    {
+      "event": "response",
+      "page": "builder",
+      "url": "/api/v1/notifications/stream",
+      "status": 200,
+      "contentType": "text/event-stream; charset=utf-8",
+      "at": "2026-12-27T16:57:07.355Z"
+    },
+    {
+      "event": "response",
+      "page": "reviewer",
+      "url": "/api/v1/notifications/stream",
+      "status": 200,
+      "contentType": "text/event-stream; charset=utf-8",
+      "at": "2026-12-27T16:57:07.382Z"
+    },
+    {
+      "event": "response",
+      "page": "owner",
+      "url": "/api/v1/notifications/stream?since=5",
+      "status": 200,
+      "contentType": "text/event-stream; charset=utf-8",
+      "at": "2026-12-27T16:57:07.383Z"
+    },
+    {
+      "event": "response",
+      "page": "owner",
+      "url": "/api/v1/yards/64195267-c2f3-4440-b93b-e70d7af6a478/stream?since=12",
+      "status": 200,
+      "contentType": "text/event-stream; charset=utf-8",
+      "at": "2026-12-27T16:57:07.392Z"
+    },
+    {
+      "event": "request",
+      "page": "owner",
+      "url": "/api/v1/yards/64195267-c2f3-4440-b93b-e70d7af6a478/stream",
+      "resourceType": "fetch",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:57:07.718Z"
+    },
+    {
+      "event": "response",
+      "page": "owner",
+      "url": "/api/v1/yards/64195267-c2f3-4440-b93b-e70d7af6a478/stream",
+      "status": 403,
+      "contentType": "application/json; charset=utf-8",
+      "at": "2026-12-27T16:57:07.724Z"
+    },
+    {
+      "event": "request",
+      "page": "owner",
+      "url": "/api/v1/yards/64195267-c2f3-4440-b93b-e70d7af6a478/stream",
+      "resourceType": "fetch",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:57:07.724Z"
+    },
+    {
+      "event": "response",
+      "page": "owner",
+      "url": "/api/v1/yards/64195267-c2f3-4440-b93b-e70d7af6a478/stream",
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "at": "2026-12-27T16:57:07.727Z"
+    },
+    {
+      "event": "request",
+      "page": "owner",
+      "url": "/api/v1/notifications/stream",
+      "resourceType": "fetch",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:57:07.727Z"
+    },
+    {
+      "event": "response",
+      "page": "owner",
+      "url": "/api/v1/notifications/stream",
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "at": "2026-12-27T16:57:07.730Z"
+    },
+    {
+      "event": "request",
+      "page": "mobile-owner",
+      "url": "/api/v1/notifications/stream",
+      "resourceType": "eventsource",
+      "lastEventId": null,
+      "since": null,
+      "at": "2026-12-27T16:57:09.107Z"
+    },
+    {
+      "event": "response",
+      "page": "mobile-owner",
+      "url": "/api/v1/notifications/stream",
+      "status": 200,
+      "contentType": "text/event-stream; charset=utf-8",
+      "at": "2026-12-27T16:57:09.122Z"
+    }
+  ],
+  "consoleErrors": [
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-27T16:56:55.939Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-27T16:56:55.941Z"
+    },
+    {
+      "page": "builder",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-27T16:56:57.172Z"
+    },
+    {
+      "page": "builder",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-27T16:56:57.176Z"
+    },
+    {
+      "page": "reviewer",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-27T16:56:58.620Z"
+    },
+    {
+      "page": "reviewer",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-27T16:56:58.625Z"
+    },
+    {
+      "page": "builder",
+      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+      "at": "2026-12-27T16:57:02.841Z"
+    },
+    {
+      "page": "reviewer",
+      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+      "at": "2026-12-27T16:57:02.842Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+      "at": "2026-12-27T16:57:02.842Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+      "at": "2026-12-27T16:57:02.842Z"
+    },
+    {
+      "page": "builder",
+      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+      "at": "2026-12-27T16:57:04.344Z"
+    },
+    {
+      "page": "reviewer",
+      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+      "at": "2026-12-27T16:57:04.346Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+      "at": "2026-12-27T16:57:04.346Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 502 (Bad Gateway)",
+      "at": "2026-12-27T16:57:04.347Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "at": "2026-12-27T16:57:07.724Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-27T16:57:07.727Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-27T16:57:07.730Z"
+    },
+    {
+      "page": "mobile-owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-27T16:57:08.636Z"
+    },
+    {
+      "page": "mobile-owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-27T16:57:08.642Z"
+    }
+  ],
+  "pageErrors": [],
+  "authz": {
+    "outsider": {
+      "status": 403,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": {
+          "code": "forbidden",
+          "message": "You are not a member of this organization."
+        }
+      }
+    },
+    "anonymous": {
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": {
+          "code": "unauthenticated",
+          "message": "Authentication required."
+        }
+      }
+    },
+    "anonymousNotifications": {
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": {
+          "code": "unauthenticated",
+          "message": "Authentication required."
+        }
+      }
+    }
+  },
+  "db": {
+    "notificationsByType": [
+      {
+        "type": "review.requested",
+        "total": 8,
+        "unread": 6
+      }
+    ],
+    "notificationsByUser": [
+      {
+        "email": "ada.builder@shipyards.local",
+        "total": 0,
+        "unread": 0
+      },
+      {
+        "email": "grace.owner@shipyards.local",
+        "total": 5,
+        "unread": 3
+      },
+      {
+        "email": "oscar.outsider@shipyards.local",
+        "total": 0,
+        "unread": 0
+      },
+      {
+        "email": "ray.reviewer@shipyards.local",
+        "total": 0,
+        "unread": 0
+      },
+      {
+        "email": "sam.supervisor@shipyards.local",
+        "total": 3,
+        "unread": 3
+      }
+    ],
+    "events": 14,
+    "inboxVerbsInLogbook": []
+  },
+  "updatedAt": "2026-12-27T16:57:10.019Z",
+  "finishedAt": "2026-12-27T16:57:10.019Z"
+}

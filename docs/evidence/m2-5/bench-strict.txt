@@ -1,0 +1,34 @@
+Run: 2026-12-28T14:29:39Z · host load: { 7.10 5.16 3.94 }
+
+> shipyards-platform@0.1.0 bench
+> tsx scripts/bench.ts
+
+ShipYards Platform bench (strict mode) — server in its own process, 16 connections, 4s per endpoint, real Postgres, stub AI
+METHOD ENDPOINT               REQ/S      P50    P97.5      P99  ERR  GATE
+GET    health                  3279    4.0ms    9.0ms   10.0ms    0  PASS (≤20ms p97.5)
+GET    me                      2996    4.0ms   10.0ms   11.0ms    0  PASS (≤20ms p97.5)
+GET    yards list               860   18.0ms   26.0ms   28.0ms    0  FAIL (≤20ms p97.5)
+GET    yard detail              891   17.0ms   25.0ms   28.0ms    0  FAIL (≤20ms p97.5)
+GET    logbook page            1227   12.0ms   19.0ms   21.0ms    0  PASS (≤20ms p97.5)
+GET    org logbook              844   18.0ms   30.0ms   38.0ms    0  FAIL (≤20ms p97.5)
+GET    approvals list          2300    6.0ms   12.0ms   13.0ms    0  PASS (≤20ms p97.5)
+GET    threads list            1901    8.0ms   13.0ms   14.0ms    0  PASS (≤20ms p97.5)
+GET    documents list          1946    7.0ms   12.0ms   13.0ms    0  PASS (≤20ms p97.5)
+GET    decisions list          1705    9.0ms   14.0ms   16.0ms    0  PASS (≤20ms p97.5)
+GET    reviews list            1845    8.0ms   12.0ms   14.0ms    0  PASS (≤20ms p97.5)
+GET    handovers list          1923    8.0ms   12.0ms   13.0ms    0  PASS (≤20ms p97.5)
+GET    handover detail         1782    8.0ms   18.0ms   25.0ms    0  PASS (≤20ms p97.5)
+GET    notifications list      2609    5.0ms   18.0ms   23.0ms    0  PASS (≤20ms p97.5)
+POST   create deliverable       737   20.0ms   31.0ms   35.0ms    0  PASS (≤50ms p97.5)
+POST   create thread           1094   13.0ms   24.0ms   30.0ms    0  PASS (≤50ms p97.5)
+POST   draft agent run          537   29.0ms   40.0ms   45.0ms    0  PASS (≤50ms p97.5)
+POST   generate handover        292   52.0ms   75.0ms   85.0ms    0  FAIL (≤50ms p97.5)
+POST   read notifications      1945    7.0ms   11.0ms   13.0ms    0  PASS (≤50ms p97.5)
+
+BENCH FAIL
+  - GET yards list: p97.5=26ms (target ≤20ms), non2xx=0, errors=0, timeouts=0, resets=0
+  - GET yard detail: p97.5=25ms (target ≤20ms), non2xx=0, errors=0, timeouts=0, resets=0
+  - GET org logbook: p97.5=30ms (target ≤20ms), non2xx=0, errors=0, timeouts=0, resets=0
+  - POST generate handover: p97.5=75ms (target ≤50ms), non2xx=0, errors=0, timeouts=0, resets=0
+exit=1
+host load after: { 5.40 5.11 4.04 }

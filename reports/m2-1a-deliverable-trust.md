@@ -1,0 +1,75 @@
+# Report — M2.1a Deliverable Trust (Keel Trust Rules: OD-24–OD-28)
+
+- **Slice:** M2.1a — Close five Keel trust holes (`OD-24` contract completeness, `OD-25` audit independence, `OD-26` stages at verification gate, `OD-27` manual sign-off API + single UI surface, `OD-28` freeze after `verified`). All five were delegated in ship mode and recorded as builder defaults (`owner may redirect`). Scope: `platform/`, `web/`, docs, and `docs/evidence/m2-1a/`. Did not touch the root AI Studio prototype, `0001_init.sql`, or historical `docs/evidence/{m1-3,m1-4,m1-5,m2-0}/`. Did not start M2.1b.
+- **Built:**
+  - **Migration:**
+    - `platform/src/db/migrations/0002_keel_trust.sql` — adds partial index `evidence_deliverable_gate_idx ON evidence (deliverable_id, kind) WHERE deliverable_id IS NOT NULL`; keeps pre-existing incomplete rows readable so the console can flag them.
+  - **Backend (`platform/`):**
+    - `platform/src/modules/keel/service.ts` — exported `CONTRACT_FIELDS`, `missingContractFields`, private `assertCompleteContract`; enforced **OD-24** (`422 contract_incomplete` with `details.missingFields`) on `createDeliverable`, `updateDeliverable` (merged check when `patch.contract !== undefined`), and `changeDeliverableStatus` (leaving `scoped`); enforced **OD-26** (`422 stages_incomplete` with `details.incompleteStages` checked before `evidence_required` on `to === 'verified'`); enforced **OD-28** (`422 deliverable_frozen` on `updateDeliverable` after `409 version_conflict` check, and on `setStageCompleted` before idempotency check).
+    - `platform/src/modules/foundry/provider.ts` — added `.trim()` to `draftDeliverableOutputSchema` fields.
+    - `platform/src/modules/foundry/service.ts` — looked up `actorName` from `users` before running agent; recorded `requestedByUserId` + `requestedByName` in `ai_audit` `evidence.summary` and `requestedByUserId` in `evidence.recorded` Logbook payload (**OD-25**); mapped missing/blank contract issues on `decideApproval` to `422 contract_incomplete` with `details.missingFields` (**OD-24**).
+    - `platform/src/modules/evidence/service.ts` — added `recordManualSignoff` (`FOR UPDATE` deliverable lock in yard, refuses `verified` with `422 deliverable_frozen`, writes `manual_signoff` evidence row + `evidence.manual_signoff` Logbook event atomically) (**OD-27**, **OD-28**).
+    - `platform/src/modules/evidence/routes.ts` — added `manualSignoffSchema` (`deliverableId: uuidSchema`, `note: z.string().trim().min(5).max(2000)`) and `POST /api/v1/yards/:yardId/evidence/manual-signoff` (`tx: true`, `assertYardAccess(..., 'admin')`).
+    - `platform/scripts/bench.ts` — added complete `contract` object to `create deliverable` benchmark variants.
+  - **Console (`web/`):**
+    - `web/src/lib/types.ts` — extended `AiAuditSummary` (`requestedByUserId?`, `requestedByName?`); added `ManualSignoffSummary`, `ManualSignoffResponse`.
+    - `web/src/lib/api.ts` — added `api.manualSignoff(yardId, body)`.
+    - `web/src/lib/describe.ts` — added `CONTRACT_FIELD_LABELS`, `missingContractFields`, `asManualSignoff`; updated `asAiAudit`, `GateState`, `gateStateFor` (`stagesComplete`, `incompleteStages`, `evidenceSatisfied`, `satisfied`), `errorTitle` (`contract_incomplete`, `stages_incomplete`, `deliverable_frozen`), and `describeEvent` (`evidence.manual_signoff`).
+    - `web/src/features/yard/NewDeliverableDialog.tsx` — removed `optional` from all 3 contract fields; added inline required validation per field; included `errorMeta` (`code · ref`) in `formError`.
+    - `web/src/features/yard/DeliverablesTab.tsx` — added amber `Incomplete contract` chip on rows missing contract fields.
+    - `web/src/features/yard/DeliverableDetail.tsx` — added amber `Incomplete contract` header notice naming missing fields; updated verified banner to `"closed and frozen"`; updated Verification gate to show `Waiting for stages` distinctly (even when passing evidence is linked) and disable `Verify deliverable` until `stagesComplete && evidenceSatisfied`; surfaced `errorMeta(e)` on `stages_incomplete`, `contract_incomplete`, and `deliverable_frozen` toasts, `stageError`, and `ContractEditor`; disabled stage checkboxes on `verified` with `"Stages are frozen after verification"` tooltip.
+    - `web/src/features/yard/EvidenceCard.tsx` — rendered `requested by <name>` on full and compact `ai_audit` cards; rendered structured `manual_signoff` card (`tone="ok"`, note, `signed off by <name>`, `role <role>`).
+    - `web/src/features/yard/EvidenceTab.tsx` — added `Manual sign-off` section (single surface per **OD-27**) with deliverable `Select`, mandatory note `Textarea`, `owner`/`admin` role gate, inline notice/error with `code · ref`, and toast.
+    - `web/src/features/yard/YardPage.tsx` — passed `role={role}` to `EvidenceTab`.
+  - **Tests updated/added:**
+    - `platform/tests/keel.test.ts` (5 → 8 tests) — `fullContract` default; updated lifecycle test for `stages_incomplete` before `evidence_required`; added `OD-24`, `OD-26`, and `OD-28` tests.
+    - `platform/tests/foundry.test.ts` (8 → 9 tests) — added contract to `Search index` deliverable; asserted `requestedByUserId`, `requestedByName`, `run.requestedBy`, and Logbook `requestedByUserId`; added `OD-24` draft approval `422 contract_incomplete` test.
+    - `platform/tests/evidence.test.ts` (6 → 7 tests) — added `OD-27` test covering `supervisor`/`builder`/`reviewer`/`outsider` `403`, short/missing note `400 validation_failed`, unknown deliverable `404`, `admin` `201` + Logbook event + gate unlock, post-verify `422 deliverable_frozen`.
+    - `platform/tests/spine.test.ts` (4 tests) — added complete `contract` fields to idempotency payloads.
+    - `web/tests/deliverables-tab.test.ts` (6 → 8 tests in suite; `web` total 16 → 18) — updated gate fixture (`allStagesDone`) for OD-26; added tests for incomplete-contract flagging (OD-24), stages-blocked gate with passing evidence + `requested by` (OD-26/OD-25), `manual_signoff` card + Logbook event + `errorTitle` (OD-27/OD-25).
+  - **Evidence:** `docs/evidence/m2-1a/` (11 screenshots + `INDEX.md`).
+- **Verified:**
+  - `npm --prefix platform run typecheck` → exit `0`.
+  - `npm --prefix web run typecheck` → exit `0`.
+  - `npm --prefix web test` → exit `0` (**3 suites, 18/18 pass, 0 fail**; before: 16/16).
+  - `DATABASE_URL=postgres://shipyards:shipyards@127.0.0.1:54329/shipyards_m21a npm --prefix platform run db:migrate` → exit `0` (`schema_migrations`: `['0001_init.sql', '0002_keel_trust.sql']`; `evidence_deliverable_gate_idx` confirmed on `evidence`).
+  - `npm --prefix platform test` → exit `0` (**5 suites, 33/33 pass, 0 fail**, 16 448.64 ms; before: 28/28). Suites: `evidence` 7, `foundry` 9, `helm` 5, `keel` 8, `spine` 4.
+  - `BENCH_MODE=smoke BENCH_CONNECTIONS=8 BENCH_DURATION=2 npm --prefix platform run bench` → exit `0` (**BENCH PASS (smoke mode)**, 0 errors, 0 non-2xx across all 8 endpoints):
+    - `GET health`: 810 rps, p50 9.0 ms, p97.5 16.0 ms, p99 27.0 ms (target ≤20 ms)
+    - `GET me`: 949 rps, p50 7.0 ms, p97.5 14.0 ms, p99 16.0 ms (target ≤20 ms)
+    - `GET yards list`: 528 rps, p50 14.0 ms, p97.5 25.0 ms, p99 28.0 ms (worst read; target ≤20 ms)
+    - `GET yard detail`: 622 rps, p50 11.0 ms, p97.5 21.0 ms, p99 25.0 ms (target ≤20 ms)
+    - `GET logbook page`: 718 rps, p50 10.0 ms, p97.5 17.0 ms, p99 18.0 ms (target ≤20 ms)
+    - `GET approvals list`: 972 rps, p50 7.0 ms, p97.5 14.0 ms, p99 16.0 ms (target ≤20 ms)
+    - `POST create deliverable`: 431 rps, p50 17.0 ms, p97.5 31.0 ms, p99 37.0 ms (target ≤50 ms)
+    - `POST draft agent run`: 218 rps, p50 33.0 ms, p97.5 66.0 ms, p99 96.0 ms (worst mutation; target ≤50 ms)
+  - **Headless Chromium walk (`:5173` + `:4100`, fresh DB `shipyards_m21a`, `AI_PROVIDER=stub`, 11 screenshots in `docs/evidence/m2-1a/`):**
+    - `01-new-deliverable-validation.png`: inline `Required.` under all 3 contract fields.
+    - `02-incomplete-contract-flagged-ui.png`: seeded legacy deliverable `Legacy scope draft` shows amber `INCOMPLETE CONTRACT` row chip + header notice.
+    - `03-contract-incomplete-refusal-toast.png`: UI click `Start executing` → live `422 contract_incomplete` toast (`"Contract incomplete / Complete all three contract fields before moving this deliverable past Scoped. / contract_incomplete · ref 4fca8f1e"`).
+    - `04-gate-waiting-for-stages-with-evidence.png`: passing `MANUAL SIGN-OFF` linked + 3 open stages → `WAITING FOR STAGES` chip, distinct explanation, disabled `Verify deliverable`.
+    - `05-manual-signoff-allowed-owner.png`: `owner` (`Ada Owner`) records manual sign-off → inline confirmation + `MANUAL SIGN-OFF` card (`signed off by Ada Owner · role owner`).
+    - `06-manual-signoff-refused-builder.png`: stale-role tab (`Ben Builder`, downgraded `admin → builder` in DB before submit) → live `403 forbidden` refusal inline + toast (`"Not permitted / This action requires the admin role or higher. / forbidden · ref 6ccda0c9"`), role chip refreshed to `BUILDER` and form locked.
+    - `07-audit-requester-recorded.png`: `AUDIT · NEEDS WORK` card displays `requested by Ada Owner · model stub · stub-1 · run c6b52e62`.
+    - `08-verified-frozen-view.png`: verified `Billing engine` (`v4`) reads `"closed and frozen"`, hides `Edit contract`, disables stage checkboxes. Live same-origin browser `fetch` refusals with current version: `PATCH` → `422 deliverable_frozen` (`ref 8c0107ef-70f5-47d4-aa2b-976ab30f3240`); stage toggle → `422 deliverable_frozen` (`ref 390af15c-3120-458f-8abb-a42e79165784`).
+    - `09-spine-logbook.png`: chronological trail includes `Manual sign-off recorded`, `Audit evidence recorded`, `Agent run finished/started`, `Deliverable moved to Verified`, `Stage completed` ×3.
+    - `10-mobile-deliverable-gate.png` & `11-mobile-evidence-signoff.png`: both `scrollWidth: 390, clientWidth: 390` (zero horizontal overflow; minor cosmetic wrap of `just now` on compact audit card at 390px noted in `INDEX.md`).
+    - Storage/network checks: `localStorage: []`, `sessionStorage: []`, `cookieNames: ["sy_csrf"]`, unexpected `nonOk: []`, `persistedHasManualSignoff: true` after reload.
+  - Temporary processes (`:4100`, `:5173`, `:54329`) stopped cleanly; `/tmp/m21a-*` removed.
+  - `node scripts/check-docs.mjs` → exit `0` (verified after doc updates).
+- **Not verified:**
+  - Remote GitHub Actions CI re-run on M2.1a edits (not pushed).
+  - Live Gemini run verifying `requestedByName` on a real model audit (`AI_PROVIDER=stub` used here; live Gemini was verified in M1.3).
+  - Private-repo GitHub check parity (`GITHUB_TOKEN` absent, `OD-117`).
+  - Screen-reader pass (VoiceOver / NVDA unavailable in container).
+  - Logbook pagination (`PAGE_SIZE = 50`).
+  - Honest UI-path limitation: because the UI hides `Edit contract` and disables stage checkboxes on `verified` deliverables, `422 deliverable_frozen` runtime proof used same-origin browser `fetch` against the verified deliverable using its current version (`ref 8c0107ef`, `ref 390af15c`) plus automated tests in `keel.test.ts` and `evidence.test.ts`.
+- **Stubbed:** `AI_PROVIDER=stub` for platform tests, bench smoke, and Chromium walk (no API keys used).
+- **Review:** not recorded
+- **Recorded:** `docs/evidence/m2-1a/INDEX.md`; `docs/18-build-log.md` (`m2.1a-deliverable-trust`, count `15 → 16`); `docs/17-decisions.md` (`OD-24`–`OD-28` decided as builder defaults, `15/130` decided, `115` open); `docs/06-layer-2-keel.md` (§3.1, §3.2, §4.2, §5, §6, §10, §11, §12); `docs/13-backend-api.md` (route, error codes, permission matrix, test counts); `docs/12-frontend.md` (M2.1a UI changes & verification); `docs/15-quality-verification.md` (§4).
+- **For the owner:** confirm or redirect the 5 builder-default decisions recorded in `docs/17-decisions.md`:
+  - **OD-24** — require all 3 contract fields non-empty on manual create, draft approval, PATCH, and leaving `scoped` (`422 contract_incomplete`); legacy incomplete rows remain readable and visibly flagged.
+  - **OD-25** — keep `audit-deliverable` runnable by `builder`+ (avoids single-member org deadlock; human `owner`/`admin` manual sign-off also exists); record and display `requestedByUserId` / `requestedByName`.
+  - **OD-26** — Verification Gate requires all stages completed first (`422 stages_incomplete`) AND linked passing evidence (`422 evidence_required`).
+  - **OD-27** — single `Evidence` tab surface + `POST /api/v1/yards/:yardId/evidence/manual-signoff` (`owner`/`admin`, trimmed note 5–2000 chars, atomic `evidence.manual_signoff` Logbook event, refuses `verified` with `422 deliverable_frozen`).
+  - **OD-28** — verified deliverables freeze title, contract, stages, and manual sign-off (`422 deliverable_frozen`; `409 version_conflict` checked first on PATCH).

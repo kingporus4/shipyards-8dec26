@@ -1,0 +1,33 @@
+
+> shipyards-platform@0.1.0 bench
+> tsx scripts/bench.ts
+
+ShipYards Platform bench (strict mode) — server in its own process, 16 connections, 4s per endpoint, real Postgres, stub AI
+METHOD ENDPOINT               REQ/S      P50    P97.5      P99  ERR  GATE
+GET    health                  3780    3.0ms    7.0ms    8.0ms    0  PASS (≤20ms p97.5)
+GET    me                      3587    4.0ms    8.0ms    9.0ms    0  PASS (≤20ms p97.5)
+GET    yards list               936   16.0ms   23.0ms   28.0ms    0  FAIL (≤20ms p97.5)
+GET    yard detail             1044   15.0ms   20.0ms   21.0ms    0  PASS (≤20ms p97.5)
+GET    logbook page            1396   11.0ms   16.0ms   17.0ms    0  PASS (≤20ms p97.5)
+GET    org logbook              974   15.0ms   22.0ms   25.0ms    0  FAIL (≤20ms p97.5)
+GET    approvals list          2918    5.0ms    8.0ms    9.0ms    0  PASS (≤20ms p97.5)
+GET    threads list            2178    7.0ms   11.0ms   12.0ms    0  PASS (≤20ms p97.5)
+GET    documents list          2194    7.0ms   10.0ms   11.0ms    0  PASS (≤20ms p97.5)
+GET    decisions list          2042    7.0ms   11.0ms   12.0ms    0  PASS (≤20ms p97.5)
+GET    reviews list            2157    7.0ms   10.0ms   11.0ms    0  PASS (≤20ms p97.5)
+GET    handovers list          2207    7.0ms   11.0ms   12.0ms    0  PASS (≤20ms p97.5)
+GET    handover detail         1949    8.0ms   12.0ms   13.0ms    0  PASS (≤20ms p97.5)
+GET    allocation state        1392   11.0ms   15.0ms   21.0ms    0  PASS (≤20ms p97.5)
+GET    allocation requests     2015    7.0ms   11.0ms   12.0ms    0  PASS (≤20ms p97.5)
+GET    notifications list      2401    6.0ms    9.0ms   10.0ms    0  PASS (≤20ms p97.5)
+POST   create deliverable       908   16.0ms   26.0ms   32.0ms    0  PASS (≤50ms p97.5)
+POST   create thread           1424   11.0ms   15.0ms   16.0ms    0  PASS (≤50ms p97.5)
+POST   draft agent run          625   24.0ms   33.0ms   45.0ms    0  PASS (≤50ms p97.5)
+POST   generate handover        372   36.0ms   96.0ms  106.0ms    0  FAIL (≤50ms p97.5)
+PUT    set allocation          2201    6.0ms   11.0ms   12.0ms    0  PASS (≤50ms p97.5)
+POST   read notifications      3532    4.0ms    8.0ms    9.0ms    0  PASS (≤50ms p97.5)
+
+BENCH FAIL
+  - GET yards list: p97.5=23ms (target ≤20ms), non2xx=0, errors=0, timeouts=0, resets=0
+  - GET org logbook: p97.5=22ms (target ≤20ms), non2xx=0, errors=0, timeouts=0, resets=0
+  - POST generate handover: p97.5=96ms (target ≤50ms), non2xx=0, errors=0, timeouts=0, resets=0

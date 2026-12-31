@@ -1,0 +1,24 @@
+
+> shipyards-platform@0.1.0 bench
+> tsx scripts/bench.ts
+
+ShipYards Platform bench (smoke mode) — server in its own process, 16 connections, 4s per endpoint, real Postgres, stub AI
+METHOD ENDPOINT               REQ/S      P50    P97.5      P99  ERR  GATE
+GET    health                  3235    4.0ms    8.0ms    9.0ms    0  PASS (smoke; host target ≤20ms)
+GET    me                      2894    5.0ms    9.0ms   10.0ms    0  PASS (smoke; host target ≤20ms)
+GET    yards list               768   20.0ms   28.0ms   31.0ms    0  PASS (smoke; host target ≤20ms)
+GET    yard detail              759   19.0ms   35.0ms   42.0ms    0  PASS (smoke; host target ≤20ms)
+GET    logbook page            1111   14.0ms   20.0ms   22.0ms    0  PASS (smoke; host target ≤20ms)
+GET    org logbook              767   20.0ms   28.0ms   31.0ms    0  PASS (smoke; host target ≤20ms)
+GET    approvals list          2073    7.0ms   12.0ms   14.0ms    0  PASS (smoke; host target ≤20ms)
+GET    threads list            1730    9.0ms   13.0ms   13.0ms    0  PASS (smoke; host target ≤20ms)
+GET    documents list          1708    9.0ms   13.0ms   14.0ms    0  PASS (smoke; host target ≤20ms)
+GET    decisions list          1450   10.0ms   15.0ms   16.0ms    0  PASS (smoke; host target ≤20ms)
+GET    reviews list            1566    9.0ms   16.0ms   21.0ms    0  PASS (smoke; host target ≤20ms)
+GET    notifications list      1869    8.0ms   12.0ms   13.0ms    0  PASS (smoke; host target ≤20ms)
+POST   create deliverable       680   22.0ms   33.0ms   36.0ms    0  PASS (smoke; host target ≤50ms)
+POST   create thread           1063   14.0ms   22.0ms   25.0ms    0  PASS (smoke; host target ≤50ms)
+POST   draft agent run          556   28.0ms   36.0ms   40.0ms    0  PASS (smoke; host target ≤50ms)
+POST   read notifications      1863    8.0ms   12.0ms   13.0ms    0  PASS (smoke; host target ≤50ms)
+
+BENCH PASS (smoke mode) — zero errors and zero non-2xx responses; latency targets are enforced on host runs.

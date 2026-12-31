@@ -1,0 +1,960 @@
+{
+  "slice": "M2.5 — Handover",
+  "startedAt": "2026-12-28T14:25:03.627Z",
+  "status": "passed",
+  "steps": [
+    {
+      "at": "2026-12-28T14:25:04.268Z",
+      "name": "platform API started for the walk",
+      "pid": 32468
+    },
+    {
+      "at": "2026-12-28T14:25:05.885Z",
+      "name": "seeded yard record through the real API",
+      "orgId": "370eafc8-d980-4365-afa3-4c99acd93652",
+      "yardId": "6726183d-f2ad-498b-8015-ceca9f93e53a",
+      "deliverables": {
+        "d1": "2661fca6-2634-4bfa-bad4-617cae2d27d1",
+        "d2": "bf0008aa-b652-439a-a88a-e41c2b5d6efa",
+        "archived": "02505582-057c-45f9-8bb1-e6fb7f577af7"
+      },
+      "evidence": {
+        "github": "bf51b064-44c9-49fa-be8b-66437e1df495",
+        "githubStatus": "live",
+        "signoff": "1f30984d-6c8f-46ff-b1d7-4dce7614f15b"
+      },
+      "thread": "ae6d4928-05ec-4c95-a442-eafb3a344a9a",
+      "requestedReview": "d5df0eaa-eeb6-42d2-8b27-41e209c027d1"
+    },
+    {
+      "at": "2026-12-28T14:25:07.611Z",
+      "name": "owner opened Yard → Handover; empty state rendered"
+    },
+    {
+      "at": "2026-12-28T14:25:09.322Z",
+      "name": "handover detail verified: sections, evidence anchors, omissions"
+    },
+    {
+      "at": "2026-12-28T14:25:11.671Z",
+      "name": "external evidence link opens a new tab",
+      "opened": true,
+      "url": "https://github.com/vercel/next.js"
+    },
+    {
+      "at": "2026-12-28T14:25:12.106Z",
+      "name": "internal evidence link navigated to the Evidence tab"
+    },
+    {
+      "at": "2026-12-28T14:25:12.521Z",
+      "name": "list view shows the first handover"
+    },
+    {
+      "at": "2026-12-28T14:25:14.480Z",
+      "name": "second handover generated after the Yard changed; both rows listed"
+    },
+    {
+      "at": "2026-12-28T14:25:16.009Z",
+      "name": "reviewer read-only view captured"
+    },
+    {
+      "at": "2026-12-28T14:25:17.003Z",
+      "name": "Logbook shows the handover.generated events"
+    },
+    {
+      "at": "2026-12-28T14:25:19.776Z",
+      "name": "mobile Handover list and detail captured at 390x844"
+    },
+    {
+      "at": "2026-12-28T14:25:19.906Z",
+      "name": "authorization and validation refusals recorded from the browser"
+    },
+    {
+      "at": "2026-12-28T14:25:19.953Z",
+      "name": "database truth recorded",
+      "handovers": 3,
+      "events": 39
+    }
+  ],
+  "checks": {
+    "no tokens in web storage; session cookie is httpOnly": {
+      "ok": true,
+      "detail": {
+        "localStorage": 0,
+        "sessionStorage": 0,
+        "cookieNames": [
+          "sy_csrf"
+        ]
+      }
+    },
+    "owner sees the empty Handover tab with an enabled Generate handover button": {
+      "ok": true,
+      "detail": {
+        "buttons": 1
+      }
+    },
+    "generate dialog explains the snapshot and offers an optional note": {
+      "ok": true,
+      "detail": {
+        "dialogText": "Generate handover\n\nFreezes the Yard’s current record into an immutable snapshot. Nothing in it changes later — generate a new handover when the Yard moves on.\n\nNote for the next owneroptional\n0/4000\n\nThe structured snapshot is built from the Yard’s record: act"
+      }
+    },
+    "one handover exists right after generation": {
+      "ok": true,
+      "detail": {
+        "count": 1
+      }
+    },
+    "first handover summary: note stored, 2 active deliverables, 2 evidence links, 3 documents": {
+      "ok": true,
+      "detail": {
+        "evidence": 2,
+        "documents": 3,
+        "openThreads": 1,
+        "deliverables": 2,
+        "logbookEvents": 28,
+        "activeDecisions": 1,
+        "requestedReviews": 1,
+        "archivedDeliverables": 1,
+        "deliverablesByStatus": {
+          "scoped": 0,
+          "verified": 0,
+          "executing": 1,
+          "checks_passing": 1
+        }
+      }
+    },
+    "handover detail renders every snapshot section with the seeded record": {
+      "ok": true,
+      "detail": {
+        "missing": []
+      }
+    },
+    "the snapshot omits superseded decisions, resolved threads, decided reviews and archived deliverables": {
+      "ok": true,
+      "detail": {
+        "leaked": []
+      }
+    },
+    "the GitHub evidence link is a real external anchor (href, target=_blank, rel=noreferrer noopener)": {
+      "ok": true,
+      "detail": {
+        "href": "https://github.com/vercel/next.js",
+        "target": "_blank",
+        "rel": "noreferrer noopener",
+        "text": "vercel/next.js (opens in a new tab)"
+      }
+    },
+    "the manual sign-off evidence link has no URL and offers the Yard Evidence tab instead": {
+      "ok": true,
+      "detail": {
+        "buttons": 1
+      }
+    },
+    "clicking the repo evidence link opens a new tab aimed at GitHub": {
+      "ok": true,
+      "detail": {
+        "opened": true,
+        "url": "https://github.com/vercel/next.js"
+      }
+    },
+    "the manual sign-off link opens the Yard Evidence tab with the sign-off on screen": {
+      "ok": true,
+      "detail": {
+        "search": "?tab=evidence"
+      }
+    },
+    "list shows one handover with note snippet, generator, counts and logbook cursor": {
+      "ok": true,
+      "detail": {
+        "text": "HANDOVER\n1 handover\nGenerate handover\n\nA handover freezes the Yard’s record into one immutable snapshot for the next owner — deliverables with owners and evidence links, decisions that stand, open threads and reviews, documents, momentum, and the logbook position it was taken at. Later changes never"
+      }
+    },
+    "after the Yard changes, the listed handover still reports its frozen counts (2 deliverables, not 3)": {
+      "ok": true,
+      "detail": {
+        "snippet": "HANDOVER 1 handover Generate handover A handover freezes the Yard’s record into one immutable snapshot for the next owner — deliverables with owners and evidence links, decisions that stand, open threads and reviews, doc"
+      }
+    },
+    "the first handover still shows its frozen snapshot: no Pilot dashboard, 60%, 2 active deliverables": {
+      "ok": true,
+      "detail": {
+        "hasPilot": false
+      }
+    },
+    "API: the first handover detail is byte-identical to when it was generated": {
+      "ok": true,
+      "detail": {
+        "same": true
+      }
+    },
+    "second handover captures the moved record: 3 deliverables, Pilot dashboard, 50%, no note block": {
+      "ok": true,
+      "detail": {
+        "snippet": "All handovers New handover IMMUTABLE SNAPSHOT IN DRY DOCK Dec 28, 2026, 19:55 Handover — Harbor Ops Generated just now by Grace Owner · record up to Logbook event #35 (31 events) · latest Dec 28, 2026, 19:55 /harbor-ops · Yard opened Dec 28, 2026 AI dispatch a",
+        "secondNoteBlocks": 0
+      }
+    },
+    "list now holds two handovers, newest first: snapshot-only row on top, note row below": {
+      "ok": true,
+      "detail": {
+        "rowTexts": [
+          "SNAPSHOT 3 DELIVERABLES 2 EVIDENCE LINKS just now Snapshot without a note Generated by Grace Owner · Dec 28, 2026, 19:55 · Record up to Logb",
+          "SNAPSHOT 2 DELIVERABLES 2 EVIDENCE LINKS just now Exports are the riskiest area — start with the signed URL thread. The manifest worker is b"
+        ]
+      }
+    },
+    "API: two handovers newest first with counts 3 then 2 and only the older one carrying a note": {
+      "ok": true,
+      "detail": [
+        {
+          "id": "d5a6daec-2cfb-4281-bba2-fdf931f49d76",
+          "deliverables": 3,
+          "hasNote": false
+        },
+        {
+          "id": "232ae49f-6206-460a-a7dc-51b021c3d1f4",
+          "deliverables": 2,
+          "hasNote": true
+        }
+      ]
+    },
+    "reviewer can read the handover list but the Generate button is locked with the role reason": {
+      "ok": true,
+      "detail": {
+        "disabled": true,
+        "title": "Requires the builder role or above"
+      }
+    },
+    "reviewer reads the full snapshot; New handover is locked with the role reason": {
+      "ok": true,
+      "detail": {
+        "disabled": true,
+        "title": "Requires the builder role or above"
+      }
+    },
+    "Logbook lists both handover.generated events with their snapshot summary": {
+      "ok": true,
+      "detail": {
+        "snippet": "Every recorded action in this yard, newest first. Refresh TODAY Handover generated 19:55 snapshot only · 3 deliverables · 2 evidence links Grace Owner Thread reply 19:55 “Signed URLs for uploads?” Ada Builder Deliverable created 19:55 “Pilot dashboard” · Scoped · 1 stage Ada Builder Handover generat"
+      }
+    },
+    "mobile list has no horizontal overflow at 390px": {
+      "ok": true,
+      "detail": {
+        "doc": 390,
+        "win": 390
+      }
+    },
+    "mobile detail has no horizontal overflow at 390px": {
+      "ok": true,
+      "detail": {
+        "doc": 390,
+        "win": 390
+      }
+    },
+    "anonymous callers are refused all three handover routes with 401": {
+      "ok": true,
+      "detail": {
+        "list": 401,
+        "detail": 401,
+        "create": 401
+      }
+    },
+    "a reviewer can read but cannot generate (403), and builders can read the detail": {
+      "ok": true,
+      "detail": {
+        "reviewerCreate": {
+          "status": 403,
+          "code": "forbidden",
+          "message": "This action requires the builder role or higher.",
+          "count": null
+        },
+        "reviewerList": {
+          "status": 200,
+          "code": null,
+          "message": null,
+          "count": 2
+        }
+      }
+    },
+    "an outsider is refused list, detail and generate with 403": {
+      "ok": true,
+      "detail": {
+        "list": 403,
+        "detail": 403,
+        "create": 403
+      }
+    },
+    "unknown handover and unknown yard are 404, a malformed id is 400 validation_failed": {
+      "ok": true,
+      "detail": {
+        "unknownHandover": 404,
+        "unknownYard": 404,
+        "malformedId": 400
+      }
+    },
+    "an archived yard refuses generation with 422 yard_archived while its handovers stay readable": {
+      "ok": true,
+      "detail": {
+        "create": {
+          "status": 422,
+          "code": "yard_archived",
+          "message": "This yard is archived and read-only. Restore the yard first.",
+          "count": null
+        },
+        "list": 200,
+        "detail": 200
+      }
+    },
+    "database: three handovers — two on Harbor Ops (2 then 3 deliverables) and one on the archived yard (0)": {
+      "ok": true,
+      "detail": [
+        {
+          "id": "232ae49f-6206-460a-a7dc-51b021c3d1f4",
+          "yard": "Harbor Ops",
+          "noteLen": 135,
+          "deliverables": 2,
+          "evidence": 2,
+          "logbookCursor": 32,
+          "deliverableTitles": [
+            "Berth planner API",
+            "Manifest upload worker"
+          ]
+        },
+        {
+          "id": "d5a6daec-2cfb-4281-bba2-fdf931f49d76",
+          "yard": "Harbor Ops",
+          "noteLen": 0,
+          "deliverables": 3,
+          "evidence": 2,
+          "logbookCursor": 35,
+          "deliverableTitles": [
+            "Berth planner API",
+            "Manifest upload worker",
+            "Pilot dashboard"
+          ]
+        },
+        {
+          "id": "f142889e-fb57-4a47-8166-fdf9968a04d3",
+          "yard": "Harbor Archive",
+          "noteLen": 23,
+          "deliverables": 0,
+          "evidence": 0,
+          "logbookCursor": 37,
+          "deliverableTitles": []
+        }
+      ]
+    },
+    "database: the first handover snapshot still carries its frozen deliverable list (no Pilot dashboard)": {
+      "ok": true,
+      "detail": [
+        [
+          {
+            "id": "2661fca6-2634-4bfa-bad4-617cae2d27d1",
+            "owner": {
+              "name": "Ada Builder",
+              "email": "ada.builder@shipyards.local",
+              "userId": "78e8ae64-fcc9-4953-a38a-f1d243c015d9"
+            },
+            "title": "Berth planner API",
+            "stages": [
+              {
+                "id": "d4a1b92f-effa-4564-a767-5459f78d859d",
+                "title": "Design",
+                "completed": true,
+                "completedAt": "2026-12-28T14:25:04.534Z"
+              },
+              {
+                "id": "6fa3fccd-e167-4d65-b402-97afce688411",
+                "title": "Build",
+                "completed": true,
+                "completedAt": "2026-12-28T14:25:04.537Z"
+              },
+              {
+                "id": "94dd9e3f-7bb0-49cf-9d75-d3271cd87ebe",
+                "title": "Test",
+                "completed": true,
+                "completedAt": "2026-12-28T14:25:04.539Z"
+              }
+            ],
+            "status": "checks_passing",
+            "blocked": false,
+            "contract": {
+              "definitionOfDone": "Windows validate and persist",
+              "domainConstraint": "Berth windows stay within the harbor grid",
+              "architecturalBoundary": "Berth planning module only"
+            },
+            "evidence": [
+              {
+                "url": null,
+                "kind": "manual_signoff",
+                "source": "manual",
+                "evidenceId": "1f30984d-6c8f-46ff-b1d7-4dce7614f15b",
+                "observedAt": "2026-12-28T14:25:05.825Z",
+                "externalRef": "2661fca6-2634-4bfa-bad4-617cae2d27d1",
+                "deliverableId": "2661fca6-2634-4bfa-bad4-617cae2d27d1"
+              }
+            ],
+            "position": 0,
+            "progress": {
+              "total": 3,
+              "completed": 3
+            },
+            "blockedBy": [],
+            "dependsOn": [],
+            "updatedAt": "2026-12-28T14:25:04.546Z",
+            "reviewState": "evidence_on_record"
+          },
+          {
+            "id": "bf0008aa-b652-439a-a88a-e41c2b5d6efa",
+            "owner": null,
+            "title": "Manifest upload worker",
+            "stages": [
+              {
+                "id": "515aceb2-24ef-4b1e-b431-d1fc0e711766",
+                "title": "Scope",
+                "completed": false,
+                "completedAt": null
+              },
+              {
+                "id": "7c2c30e2-6d25-493e-999f-529db95bad56",
+                "title": "Draft",
+                "completed": false,
+                "completedAt": null
+              }
+            ],
+            "status": "executing",
+            "blocked": true,
+            "contract": {
+              "definitionOfDone": "Signed uploads land and are recorded",
+              "domainConstraint": "Manifests stay private to their harbor",
+              "architecturalBoundary": "Upload worker only"
+            },
+            "evidence": [],
+            "position": 1,
+            "progress": {
+              "total": 2,
+              "completed": 0
+            },
+            "blockedBy": [
+              {
+                "id": "2661fca6-2634-4bfa-bad4-617cae2d27d1",
+                "title": "Berth planner API",
+                "status": "checks_passing"
+              }
+            ],
+            "dependsOn": [
+              {
+                "id": "2661fca6-2634-4bfa-bad4-617cae2d27d1",
+                "title": "Berth planner API",
+                "status": "checks_passing"
+              }
+            ],
+            "updatedAt": "2026-12-28T14:25:04.561Z",
+            "reviewState": "not_in_review"
+          }
+        ],
+        [
+          {
+            "id": "2661fca6-2634-4bfa-bad4-617cae2d27d1",
+            "owner": {
+              "name": "Ada Builder",
+              "email": "ada.builder@shipyards.local",
+              "userId": "78e8ae64-fcc9-4953-a38a-f1d243c015d9"
+            },
+            "title": "Berth planner API",
+            "stages": [
+              {
+                "id": "d4a1b92f-effa-4564-a767-5459f78d859d",
+                "title": "Design",
+                "completed": true,
+                "completedAt": "2026-12-28T14:25:04.534Z"
+              },
+              {
+                "id": "6fa3fccd-e167-4d65-b402-97afce688411",
+                "title": "Build",
+                "completed": true,
+                "completedAt": "2026-12-28T14:25:04.537Z"
+              },
+              {
+                "id": "94dd9e3f-7bb0-49cf-9d75-d3271cd87ebe",
+                "title": "Test",
+                "completed": true,
+                "completedAt": "2026-12-28T14:25:04.539Z"
+              }
+            ],
+            "status": "checks_passing",
+            "blocked": false,
+            "contract": {
+              "definitionOfDone": "Windows validate and persist",
+              "domainConstraint": "Berth windows stay within the harbor grid",
+              "architecturalBoundary": "Berth planning module only"
+            },
+            "evidence": [
+              {
+                "url": null,
+                "kind": "manual_signoff",
+                "source": "manual",
+                "evidenceId": "1f30984d-6c8f-46ff-b1d7-4dce7614f15b",
+                "observedAt": "2026-12-28T14:25:05.825Z",
+                "externalRef": "2661fca6-2634-4bfa-bad4-617cae2d27d1",
+                "deliverableId": "2661fca6-2634-4bfa-bad4-617cae2d27d1"
+              }
+            ],
+            "position": 0,
+            "progress": {
+              "total": 3,
+              "completed": 3
+            },
+            "blockedBy": [],
+            "dependsOn": [],
+            "updatedAt": "2026-12-28T14:25:04.546Z",
+            "reviewState": "evidence_on_record"
+          },
+          {
+            "id": "bf0008aa-b652-439a-a88a-e41c2b5d6efa",
+            "owner": null,
+            "title": "Manifest upload worker",
+            "stages": [
+              {
+                "id": "515aceb2-24ef-4b1e-b431-d1fc0e711766",
+                "title": "Scope",
+                "completed": false,
+                "completedAt": null
+              },
+              {
+                "id": "7c2c30e2-6d25-493e-999f-529db95bad56",
+                "title": "Draft",
+                "completed": false,
+                "completedAt": null
+              }
+            ],
+            "status": "executing",
+            "blocked": true,
+            "contract": {
+              "definitionOfDone": "Signed uploads land and are recorded",
+              "domainConstraint": "Manifests stay private to their harbor",
+              "architecturalBoundary": "Upload worker only"
+            },
+            "evidence": [],
+            "position": 1,
+            "progress": {
+              "total": 2,
+              "completed": 0
+            },
+            "blockedBy": [
+              {
+                "id": "2661fca6-2634-4bfa-bad4-617cae2d27d1",
+                "title": "Berth planner API",
+                "status": "checks_passing"
+              }
+            ],
+            "dependsOn": [
+              {
+                "id": "2661fca6-2634-4bfa-bad4-617cae2d27d1",
+                "title": "Berth planner API",
+                "status": "checks_passing"
+              }
+            ],
+            "updatedAt": "2026-12-28T14:25:04.561Z",
+            "reviewState": "not_in_review"
+          },
+          {
+            "id": "1447bc2a-af16-4b57-af48-573b338a6a02",
+            "owner": null,
+            "title": "Pilot dashboard",
+            "stages": [
+              {
+                "id": "7fd7d283-f8d5-4541-b4cc-3cbfca208f9c",
+                "title": "Design",
+                "completed": false,
+                "completedAt": null
+              }
+            ],
+            "status": "scoped",
+            "blocked": false,
+            "contract": {
+              "definitionOfDone": "Dispatchers can see berth status",
+              "domainConstraint": "Reads only",
+              "architecturalBoundary": "Dashboard module"
+            },
+            "evidence": [],
+            "position": 3,
+            "progress": {
+              "total": 1,
+              "completed": 0
+            },
+            "blockedBy": [],
+            "dependsOn": [],
+            "updatedAt": "2026-12-28T14:25:12.524Z",
+            "reviewState": "not_in_review"
+          }
+        ]
+      ]
+    },
+    "database: three handover.generated events, each written after its own snapshot cursor": {
+      "ok": true,
+      "detail": [
+        {
+          "id": "33",
+          "yardId": "6726183d-f2ad-498b-8015-ceca9f93e53a",
+          "payload": {
+            "hasNote": true,
+            "deliverables": 2,
+            "evidenceLinks": 2,
+            "logbookEventId": 32
+          }
+        },
+        {
+          "id": "36",
+          "yardId": "6726183d-f2ad-498b-8015-ceca9f93e53a",
+          "payload": {
+            "hasNote": false,
+            "deliverables": 3,
+            "evidenceLinks": 2,
+            "logbookEventId": 35
+          }
+        },
+        {
+          "id": "38",
+          "yardId": "4def09e0-bca1-459d-9f46-d25bb05f351f",
+          "payload": {
+            "hasNote": true,
+            "deliverables": 0,
+            "evidenceLinks": 0,
+            "logbookEventId": 37
+          }
+        }
+      ]
+    },
+    "database: handovers are append-only — UPDATE and DELETE are rejected and the row is unchanged": {
+      "ok": true,
+      "detail": {
+        "update": "handovers is append-only",
+        "remove": "handovers is append-only",
+        "noteIntact": true
+      }
+    },
+    "no unexpected console or page errors": {
+      "ok": true,
+      "detail": {
+        "unexpected": [],
+        "pageErrors": [],
+        "expectedNetworkNoise": [
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+          "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+          "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+          "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+          "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 404 (Not Found)",
+          "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+          "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)"
+        ]
+      }
+    }
+  },
+  "screenshots": [
+    "01-handover-empty.png",
+    "02-generate-dialog.png",
+    "03-handover-detail-top.png",
+    "04-handover-evidence-links.png",
+    "05-internal-evidence-link-opens-tab.png",
+    "06-handover-list.png",
+    "08-older-handover-unchanged.png",
+    "07-two-handovers-list.png",
+    "09-reviewer-readonly.png",
+    "10-logbook-handover-event.png",
+    "11-mobile-handover-list.png",
+    "12-mobile-handover-detail.png"
+  ],
+  "externalLinkClick": {
+    "opened": true,
+    "url": "https://github.com/vercel/next.js"
+  },
+  "authz": {
+    "anonymousList": {
+      "status": 401,
+      "code": "unauthenticated",
+      "message": "Authentication required.",
+      "count": null
+    },
+    "anonymousDetail": {
+      "status": 401,
+      "code": "unauthenticated",
+      "message": "Authentication required.",
+      "count": null
+    },
+    "anonymousCreate": {
+      "status": 401,
+      "code": "unauthenticated",
+      "message": "Authentication required.",
+      "count": null
+    },
+    "reviewerCreate": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "This action requires the builder role or higher.",
+      "count": null
+    },
+    "reviewerList": {
+      "status": 200,
+      "code": null,
+      "message": null,
+      "count": 2
+    },
+    "outsiderList": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "You are not a member of this organization.",
+      "count": null
+    },
+    "outsiderDetail": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "You are not a member of this organization.",
+      "count": null
+    },
+    "outsiderCreate": {
+      "status": 403,
+      "code": "forbidden",
+      "message": "You are not a member of this organization.",
+      "count": null
+    },
+    "unknownHandover": {
+      "status": 404,
+      "code": "not_found",
+      "message": "Handover not found.",
+      "count": null
+    },
+    "unknownYard": {
+      "status": 404,
+      "code": "not_found",
+      "message": "Yard not found.",
+      "count": null
+    },
+    "malformedId": {
+      "status": 400,
+      "code": "validation_failed",
+      "message": "Request failed validation.",
+      "count": null
+    },
+    "archivedCreate": {
+      "status": 422,
+      "code": "yard_archived",
+      "message": "This yard is archived and read-only. Restore the yard first.",
+      "count": null
+    },
+    "archivedList": {
+      "status": 200,
+      "code": null,
+      "message": null,
+      "count": 1
+    },
+    "archivedDetail": {
+      "status": 200,
+      "code": null,
+      "message": null,
+      "count": null
+    },
+    "builderValid": {
+      "status": 200,
+      "code": null,
+      "message": null,
+      "count": null
+    },
+    "archiveYardName": "Harbor Archive"
+  },
+  "ui": {
+    "yardId": "6726183d-f2ad-498b-8015-ceca9f93e53a",
+    "handoverIds": [
+      "d5a6daec-2cfb-4281-bba2-fdf931f49d76",
+      "232ae49f-6206-460a-a7dc-51b021c3d1f4"
+    ],
+    "counts": [
+      {
+        "deliverables": 3,
+        "evidence": 2,
+        "note": false
+      },
+      {
+        "deliverables": 2,
+        "evidence": 2,
+        "note": true
+      }
+    ]
+  },
+  "db": {
+    "handovers": [
+      {
+        "id": "232ae49f-6206-460a-a7dc-51b021c3d1f4",
+        "yard": "Harbor Ops",
+        "noteLen": 135,
+        "deliverables": 2,
+        "evidence": 2,
+        "logbookCursor": 32,
+        "deliverableTitles": [
+          "Berth planner API",
+          "Manifest upload worker"
+        ]
+      },
+      {
+        "id": "d5a6daec-2cfb-4281-bba2-fdf931f49d76",
+        "yard": "Harbor Ops",
+        "noteLen": 0,
+        "deliverables": 3,
+        "evidence": 2,
+        "logbookCursor": 35,
+        "deliverableTitles": [
+          "Berth planner API",
+          "Manifest upload worker",
+          "Pilot dashboard"
+        ]
+      },
+      {
+        "id": "f142889e-fb57-4a47-8166-fdf9968a04d3",
+        "yard": "Harbor Archive",
+        "noteLen": 23,
+        "deliverables": 0,
+        "evidence": 0,
+        "logbookCursor": 37,
+        "deliverableTitles": []
+      }
+    ],
+    "handoverEvents": [
+      {
+        "id": "33",
+        "yardId": "6726183d-f2ad-498b-8015-ceca9f93e53a",
+        "payload": {
+          "hasNote": true,
+          "deliverables": 2,
+          "evidenceLinks": 2,
+          "logbookEventId": 32
+        }
+      },
+      {
+        "id": "36",
+        "yardId": "6726183d-f2ad-498b-8015-ceca9f93e53a",
+        "payload": {
+          "hasNote": false,
+          "deliverables": 3,
+          "evidenceLinks": 2,
+          "logbookEventId": 35
+        }
+      },
+      {
+        "id": "38",
+        "yardId": "4def09e0-bca1-459d-9f46-d25bb05f351f",
+        "payload": {
+          "hasNote": true,
+          "deliverables": 0,
+          "evidenceLinks": 0,
+          "logbookEventId": 37
+        }
+      }
+    ],
+    "events": 39,
+    "appendOnly": {
+      "update": "handovers is append-only",
+      "remove": "handovers is append-only"
+    }
+  },
+  "consoleErrors": [
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T14:25:06.406Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T14:25:06.407Z"
+    },
+    {
+      "page": "reviewer",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T14:25:14.786Z"
+    },
+    {
+      "page": "reviewer",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T14:25:14.789Z"
+    },
+    {
+      "page": "mobile-owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T14:25:17.300Z"
+    },
+    {
+      "page": "mobile-owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T14:25:17.303Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T14:25:19.814Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T14:25:19.818Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 401 (Unauthorized)",
+      "at": "2026-12-28T14:25:19.824Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "at": "2026-12-28T14:25:19.833Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "at": "2026-12-28T14:25:19.843Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "at": "2026-12-28T14:25:19.852Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 403 (Forbidden)",
+      "at": "2026-12-28T14:25:19.858Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "at": "2026-12-28T14:25:19.868Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)",
+      "at": "2026-12-28T14:25:19.873Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 400 (Bad Request)",
+      "at": "2026-12-28T14:25:19.879Z"
+    },
+    {
+      "page": "owner",
+      "text": "Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+      "at": "2026-12-28T14:25:19.885Z"
+    }
+  ],
+  "pageErrors": [],
+  "updatedAt": "2026-12-28T14:25:19.995Z",
+  "finishedAt": "2026-12-28T14:25:19.995Z"
+}
