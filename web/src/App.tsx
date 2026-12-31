@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { LogOut, RefreshCw } from 'lucide-react';
 import { AuthProvider, useAuth } from './state/auth.tsx';
 import { RevisionProvider } from './state/revision.tsx';
+import { LiveProvider } from './state/live.tsx';
 import { Navigate, Link, RouterProvider, useRouter } from './state/router.tsx';
 import { ToastProvider } from './state/toast.tsx';
 import { Button } from './components/ui/Button.tsx';
@@ -13,6 +14,8 @@ import { OverviewPage } from './features/overview/OverviewPage.tsx';
 import { YardPage } from './features/yard/YardPage.tsx';
 import { ApprovalsPage } from './features/approvals/ApprovalsPage.tsx';
 import { MembersPage } from './features/members/MembersPage.tsx';
+import { OrgLogbookPage } from './features/logbook/OrgLogbookPage.tsx';
+import { NotificationsPage } from './features/notifications/NotificationsPage.tsx';
 
 export function App() {
   return (
@@ -20,7 +23,9 @@ export function App() {
       <ToastProvider>
         <AuthProvider>
           <RevisionProvider>
-            <Routes />
+            <LiveProvider>
+              <Routes />
+            </LiveProvider>
           </RevisionProvider>
         </AuthProvider>
       </ToastProvider>
@@ -54,6 +59,20 @@ function Routes() {
     return (
       <RequireAuth>
         <MembersPage />
+      </RequireAuth>
+    );
+  }
+  if (p === '/app/logbook') {
+    return (
+      <RequireAuth>
+        <OrgLogbookPage />
+      </RequireAuth>
+    );
+  }
+  if (p === '/app/notifications') {
+    return (
+      <RequireAuth>
+        <NotificationsPage />
       </RequireAuth>
     );
   }
@@ -96,8 +115,9 @@ function RequireAuth({ children }: { children: ReactNode }) {
   if (!session || !me) {
     if (!meError) return <Navigate to="/signin" replace />;
     return (
-      <div className="grid-backdrop relative flex min-h-dvh items-center justify-center px-6">
-        <div className="w-full max-w-sm animate-fade-up text-center">
+      <div className="relative flex min-h-dvh items-center justify-center bg-ink px-6">
+        <div aria-hidden="true" className="grid-backdrop pointer-events-none absolute inset-0" />
+        <div className="relative w-full max-w-sm animate-fade-up text-center">
           <div className="mx-auto flex size-11 items-center justify-center rounded-[10px] border border-line-strong bg-surface text-fg">
             <LogoMark className="size-6" />
           </div>
@@ -141,19 +161,22 @@ function RequireAuth({ children }: { children: ReactNode }) {
 
 function NotFoundPage() {
   return (
-    <div className="grid-backdrop relative flex min-h-dvh flex-col items-center justify-center px-6 text-center">
-      <LogoMark className="size-8 text-fg-muted" />
-      <p className="mono-label mt-6 text-fg-subtle">404 · Off the chart</p>
-      <h1 className="mt-2 text-[24px] font-bold tracking-[-0.03em] text-fg">This page doesn’t exist</h1>
-      <p className="mt-2 max-w-sm text-[13px] leading-relaxed text-fg-muted">
-        The address may be mistyped, or the yard was moved. Head back to your yards.
-      </p>
-      <Link
-        to="/app"
-        className="mt-6 inline-flex h-9 items-center rounded-[5px] bg-fg px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
-      >
-        Back to yards
-      </Link>
+    <div className="relative flex min-h-dvh flex-col items-center justify-center bg-ink px-6 text-center">
+      <div aria-hidden="true" className="grid-backdrop pointer-events-none absolute inset-0" />
+      <div className="relative flex flex-col items-center">
+        <LogoMark className="size-8 text-fg-muted" />
+        <p className="mono-label mt-6 text-fg-subtle">404 · Off the chart</p>
+        <h1 className="mt-2 text-[24px] font-bold tracking-[-0.03em] text-fg">This page doesn’t exist</h1>
+        <p className="mt-2 max-w-sm text-[13px] leading-relaxed text-fg-muted">
+          The address may be mistyped, or the yard was moved. Head back to your yards.
+        </p>
+        <Link
+          to="/app"
+          className="mt-6 inline-flex h-9 items-center rounded-[5px] bg-fg px-3.5 text-[13px] font-medium text-ink transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          Back to yards
+        </Link>
+      </div>
     </div>
   );
 }

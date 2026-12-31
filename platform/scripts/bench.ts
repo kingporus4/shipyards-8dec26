@@ -15,6 +15,9 @@ const CONNECTIONS = Number(process.env.BENCH_CONNECTIONS ?? 16);
 const DURATION_SEC = Number(process.env.BENCH_DURATION ?? 4);
 const BENCH_MODE: 'strict' | 'smoke' =
   (process.env.BENCH_MODE ?? 'strict').toLowerCase() === 'smoke' ? 'smoke' : 'strict';
+// Run lifecycle (M3.1): a non-zero stub delay simulates a slow AI provider so
+// the run benches can show request latency is unaffected by how long a run takes.
+const AI_STUB_DELAY_MS = process.env.BENCH_AI_STUB_DELAY_MS ?? '0';
 
 // autocannon reports p97.5 rather than p95; p97.5 is a strictly harder gate,
 // so passing it proves the p95 target holds.
@@ -42,7 +45,8 @@ async function resetBenchDatabase(): Promise<void> {
   try {
     await migrate(pool);
     await pool.query(
-      `TRUNCATE TABLE idempotency_keys, events, evidence, approvals, agent_runs, stages, deliverables,
+      `TRUNCATE TABLE idempotency_keys, notifications, handovers, allocation_requests, allocations, events, evidence, approvals, agent_runs, stages, deliverables,
+         thread_comments, threads, document_versions, documents, review_comments, reviews, decisions,
          yards, memberships, sessions, organizations, users RESTART IDENTITY CASCADE`
     );
   } finally {
@@ -82,6 +86,8 @@ async function startServer(): Promise<ServerProc> {
       LOG_REQUESTS: 'false',
       AUTH_RATE_LIMIT_PER_MIN: '1000000',
       AI_RATE_LIMIT_PER_MIN: '1000000',
+      AI_STUB_DELAY_MS,
+      RUN_WORKER_POLL_MS: '30',
     },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -121,7 +127,7 @@ async function startServer(): Promise<ServerProc> {
 
 interface BenchSpec {
   name: string;
-  method: 'GET' | 'POST';
+  method: 'GET' | 'POST' | 'PUT';
   path?: string;
   body?: unknown;
   /** Round-robin request set, used to spread writes across independent yards. */
@@ -152,15 +158,20 @@ async function main(): Promise<void> {
 
   try {
     // ---- seed a realistic yard through the real API -------------------------
-    const auth = await call<{ token: string }>('POST', '/api/v1/auth/register', null, {
+    const auth = await call<{ token: string; user: { id: string } }>('POST', '/api/v1/auth/register', null, {
       email: 'bench@shipyards.local',
       name: 'Bench User',
       password: 'password-1234',
     });
     const token = auth.token;
+    const ownerUserId = auth.user.id;
     const { organization } = await call('POST', '/api/v1/orgs', token, { name: 'Bench Org', slug: 'bench-org' });
+    // Strict runs can issue thousands of creates, and each yard holds at most
+    // 500 active deliverables by design. 40 yards keep a full run an order of
+    // magnitude below that cap; the read benches still sample the first 8.
+    const WRITE_POOL_SIZE = 40;
     const yards: Array<{ id: string }> = [];
-    for (let y = 0; y < 8; y += 1) {
+    for (let y = 0; y < WRITE_POOL_SIZE; y += 1) {
       const { yard } = await call('POST', `/api/v1/orgs/${organization.id}/yards`, token, {
         name: y === 0 ? 'Bench Yard' : `Bench Yard ${y + 1}`,
         productBrief: 'Seeded for the performance harness.',
@@ -188,21 +199,196 @@ async function main(): Promise<void> {
       }
     }
 
+    // Wardroom work objects on the read Yard: threads, documents, decisions, reviews.
+    const seededThread = await call<{ thread: { id: string } }>('POST', `/api/v1/yards/${yard.id}/threads`, token, {
+      title: 'Bench thread seed',
+      body: 'Seeded so the threads list bench has rows to read.',
+    });
+    for (let t = 0; t < 2; t += 1) {
+      await call('POST', `/api/v1/threads/${seededThread.thread.id}/comments`, token, {
+        body: `Bench comment ${t + 1}`,
+      });
+    }
+    for (const kind of ['requirements', 'architecture', 'runbook']) {
+      await call('POST', `/api/v1/yards/${yard.id}/documents`, token, {
+        title: `Bench ${kind} document`,
+        kind,
+        body: `Seeded ${kind} body for the bench.`,
+      });
+    }
+    const firstDecision = await call<{ decision: { id: string } }>(
+      'POST',
+      `/api/v1/yards/${yard.id}/decisions`,
+      token,
+      { title: 'Bench decision one', rationale: 'Seeded decision for the bench list.', threadId: seededThread.thread.id }
+    );
+    await call('POST', `/api/v1/yards/${yard.id}/decisions`, token, {
+      title: 'Bench decision two',
+      rationale: 'Supersedes the first seeded decision.',
+      supersedesId: firstDecision.decision.id,
+    });
+    const seededReview = await call<{ review: { id: string } }>('POST', `/api/v1/yards/${yard.id}/reviews`, token, {
+      title: 'Bench review seed',
+      summary: 'Seeded review for the bench list.',
+    });
+    await call('POST', `/api/v1/reviews/${seededReview.review.id}/comments`, token, { body: 'Bench review comment' });
+
+    // Handover (M2.5): one generated handover so list and detail have rows to read.
+    const seededHandover = await call<{ handover: { id: string } }>('POST', `/api/v1/yards/${yard.id}/handovers`, token, {
+      note: 'Seeded handover for the bench.',
+    });
+
+    // Allocation (M2.6): a yard budget far above stub usage (stub tokens are 0) so
+    // the state read has a budget row and admission never refuses in the bench.
+    await call('PUT', `/api/v1/yards/${yard.id}/allocations`, token, { scope: 'yard', limitTokens: 500000001 });
+
+    // Run lifecycle (M3.1): queue one draft run and wait for the worker to finish
+    // it, so the run status read has a terminal run to return.
+    const seededRun = await call<{ run: { id: string } }>('POST', `/api/v1/yards/${yard.id}/agent-runs`, token, {
+      mode: 'draft-deliverable',
+      prompt: 'Bench status seed',
+    });
+    // Assignment depth (M3.2, OD-47): one approval per connection is too little
+    // to spread 16 connections over, so seed a small pool of pending approvals
+    // (one per run) for the assign bench to round-robin across.
+    const runIds = [seededRun.run.id];
+    for (let r = 2; r <= 8; r += 1) {
+      const extra = await call<{ run: { id: string } }>('POST', `/api/v1/yards/${yard.id}/agent-runs`, token, {
+        mode: 'draft-deliverable',
+        prompt: `Bench approval seed ${r}`,
+      });
+      runIds.push(extra.run.id);
+    }
+    const runDeadline = Date.now() + 20_000;
+    const approvalByRun = new Map<string, string>();
+    while (approvalByRun.size < runIds.length) {
+      for (const runId of runIds) {
+        if (approvalByRun.has(runId)) continue;
+        const status = await call<{ run: { status: string }; approval?: { id: string } }>(
+          'GET',
+          `/api/v1/agent-runs/${runId}`,
+          token
+        );
+        if (['succeeded', 'failed', 'cancelled'].includes(status.run.status)) {
+          if (!status.approval) throw new Error(`Seeded run ${runId} produced no pending approval (${status.run.status})`);
+          approvalByRun.set(runId, status.approval.id);
+        }
+      }
+      if (approvalByRun.size < runIds.length) {
+        if (Date.now() > runDeadline) throw new Error('Seeded agent runs did not reach a terminal status in 20s');
+        await delay(50);
+      }
+    }
+    const seededApprovalIds = runIds.map((id) => approvalByRun.get(id)!);
+
+    // Notifications (M2.4): a supervisor requests a review so the bench user's inbox has a row to read.
+    const supervisorAuth = await call<{ token: string; user: { id: string } }>('POST', '/api/v1/auth/register', null, {
+      email: 'bench-supervisor@shipyards.local',
+      name: 'Bench Supervisor',
+      password: 'password-1234',
+    });
+    const supervisorUserId = supervisorAuth.user.id;
+    await call('POST', `/api/v1/orgs/${organization.id}/members`, token, {
+      email: 'bench-supervisor@shipyards.local',
+      role: 'supervisor',
+    });
+    await call('POST', `/api/v1/yards/${yard.id}/reviews`, supervisorAuth.token, {
+      title: 'Bench live review',
+      summary: 'Seeds a notification for the bench inbox.',
+    });
+
+    // Repository connection (M4.1): the bench has no network, so the pinned
+    // snapshot row is written directly; the two repository GET benches read it.
+    const BENCH_SHA = '0000000000000000000000000000000000000000';
+    const seedPool = createPool(BENCH_DB_URL, 1);
+    try {
+      await seedPool.query(
+        `INSERT INTO repository_connections
+           (org_id, yard_id, provider, repo, html_url, default_branch, is_private, paths, snapshot_ref, snapshot, snapshot_at, connected_by)
+         VALUES ($1, $2, 'github', $3, $4, 'main', false, $5, $6, $7::jsonb, now(), $8)`,
+        [
+          organization.id,
+          yard.id,
+          'bench/shop',
+          'https://github.com/bench/shop',
+          ['README.md'],
+          BENCH_SHA,
+          JSON.stringify({
+            ref: BENCH_SHA,
+            refKind: 'commit',
+            htmlUrl: `https://github.com/bench/shop/tree/${BENCH_SHA}`,
+            commit: {
+              sha: BENCH_SHA,
+              shortSha: '0000000',
+              message: 'Bench snapshot',
+              author: 'bench',
+              date: '2026-12-31T00:00:00Z',
+              url: null,
+            },
+            files: [{ path: 'README.md', sha: null, bytes: 18, truncated: false, content: '# Bench repository' }],
+            missing: [],
+            unread: [],
+            omitted: [],
+            totalBytes: 18,
+            fetchedAt: '2026-12-31T00:00:00Z',
+          }),
+          ownerUserId,
+        ]
+      );
+    } finally {
+      await seedPool.end();
+    }
+
     const benches: BenchSpec[] = [
       { name: 'health', method: 'GET', path: '/api/health', kind: 'get' },
       { name: 'me', method: 'GET', path: '/api/v1/me', kind: 'get' },
       { name: 'yards list', method: 'GET', path: `/api/v1/orgs/${organization.id}/yards`, kind: 'get' },
       { name: 'yard detail', method: 'GET', path: `/api/v1/yards/${yard.id}`, kind: 'get' },
       { name: 'logbook page', method: 'GET', path: `/api/v1/yards/${yard.id}/logbook?limit=50`, kind: 'get' },
+      { name: 'org logbook', method: 'GET', path: `/api/v1/orgs/${organization.id}/logbook?limit=50`, kind: 'get' },
       { name: 'approvals list', method: 'GET', path: `/api/v1/orgs/${organization.id}/approvals`, kind: 'get' },
+      { name: 'autonomy table', method: 'GET', path: '/api/v1/autonomy', kind: 'get' },
+      { name: 'context contracts', method: 'GET', path: '/api/v1/context-contracts', kind: 'get' },
+      { name: 'providers list', method: 'GET', path: '/api/v1/providers', kind: 'get' },
+      { name: 'evaluations list', method: 'GET', path: `/api/v1/orgs/${organization.id}/evaluations`, kind: 'get' },
+      { name: 'agent installs', method: 'GET', path: `/api/v1/yards/${yard.id}/agent-installs`, kind: 'get' },
+      { name: 'repository get', method: 'GET', path: `/api/v1/yards/${yard.id}/repository`, kind: 'get' },
+      { name: 'repository context', method: 'GET', path: `/api/v1/yards/${yard.id}/repository/context`, kind: 'get' },
+      { name: 'agent run status', method: 'GET', path: `/api/v1/agent-runs/${seededRun.run.id}`, kind: 'get' },
+      { name: 'threads list', method: 'GET', path: `/api/v1/yards/${yard.id}/threads?limit=50`, kind: 'get' },
+      { name: 'documents list', method: 'GET', path: `/api/v1/yards/${yard.id}/documents?limit=50`, kind: 'get' },
+      { name: 'decisions list', method: 'GET', path: `/api/v1/yards/${yard.id}/decisions?limit=50`, kind: 'get' },
+      { name: 'reviews list', method: 'GET', path: `/api/v1/yards/${yard.id}/reviews?limit=50`, kind: 'get' },
+      { name: 'handovers list', method: 'GET', path: `/api/v1/yards/${yard.id}/handovers?limit=20`, kind: 'get' },
+      { name: 'handover detail', method: 'GET', path: `/api/v1/handovers/${seededHandover.handover.id}`, kind: 'get' },
+      { name: 'allocation state', method: 'GET', path: `/api/v1/yards/${yard.id}/allocations`, kind: 'get' },
+      { name: 'allocation requests', method: 'GET', path: `/api/v1/yards/${yard.id}/allocation-requests?limit=100`, kind: 'get' },
+      { name: 'notifications list', method: 'GET', path: '/api/v1/notifications?limit=50', kind: 'get' },
       {
-        // Writes are spread round-robin over 8 independent yards, because a
+        // Writes are spread round-robin over independent yards, because a
         // single yard serialises deliverable creates on its row lock by design.
         name: 'create deliverable',
         method: 'POST',
         variants: yards.map((y) => ({
           path: `/api/v1/yards/${y.id}/deliverables`,
-          body: { title: 'Bench write', stages: [{ title: 'Step' }] },
+          body: {
+            title: 'Bench write',
+            contract: {
+              domainConstraint: 'Within bench scope',
+              architecturalBoundary: 'Bench module only',
+              definitionOfDone: 'All stages complete',
+            },
+            stages: [{ title: 'Step' }],
+          },
+        })),
+        kind: 'mutation',
+      },
+      {
+        name: 'create thread',
+        method: 'POST',
+        variants: yards.map((y) => ({
+          path: `/api/v1/yards/${y.id}/threads`,
+          body: { title: 'Bench thread', body: 'Bench thread body' },
         })),
         kind: 'mutation',
       },
@@ -215,10 +401,51 @@ async function main(): Promise<void> {
         })),
         kind: 'mutation',
       },
+      {
+        name: 'generate handover',
+        method: 'POST',
+        variants: yards.map((y) => ({
+          path: `/api/v1/yards/${y.id}/handovers`,
+          body: { note: 'Bench handover note' },
+        })),
+        kind: 'mutation',
+      },
+      {
+        // One budget per yard: the first PUT on each yard creates it (201); later
+        // PUTs repeat the same limit and take the same-limit no-op path (200, no event).
+        name: 'set allocation',
+        method: 'PUT',
+        variants: yards.map((y, i) => ({
+          path: `/api/v1/yards/${y.id}/allocations`,
+          body: { scope: 'yard', limitTokens: i % 2 === 0 ? 500000001 : 500000002 },
+        })),
+        kind: 'mutation',
+      },
+      {
+        name: 'read notifications',
+        method: 'POST',
+        path: '/api/v1/notifications/read-all',
+        body: {},
+        kind: 'mutation',
+      },
+      {
+        // Assignment depth (M3.2, OD-47): flip each seeded pending approval between
+        // the owner and the supervisor; both are eligible deciders, so every call
+        // takes the real update + approval.assigned event path and never 4xx.
+        // Writes are spread round-robin over the seeded approvals so 16 connections
+        // do not all queue on one approval row lock.
+        name: 'assign approval',
+        method: 'POST',
+        variants: seededApprovalIds.flatMap((approvalId) => [
+          { path: `/api/v1/approvals/${approvalId}/assign`, body: { assigneeId: supervisorUserId } },
+          { path: `/api/v1/approvals/${approvalId}/assign`, body: { assigneeId: ownerUserId } },
+        ]),
+        kind: 'mutation',
+      },
     ];
 
     console.log(
-      `ShipYards Platform bench (${BENCH_MODE} mode) — server in its own process, ${CONNECTIONS} connections, ${DURATION_SEC}s per endpoint, real Postgres, stub AI`
+      `ShipYards Platform bench (${BENCH_MODE} mode) — server in its own process, ${CONNECTIONS} connections, ${DURATION_SEC}s per endpoint, real Postgres, stub AI (simulated run time ${AI_STUB_DELAY_MS} ms)`
     );
     console.log(
       `${'METHOD'.padEnd(6)} ${'ENDPOINT'.padEnd(20)} ${'REQ/S'.padStart(7)} ${'P50'.padStart(8)} ${'P97.5'.padStart(8)} ${'P99'.padStart(8)} ${'ERR'.padStart(4)}  GATE`

@@ -91,7 +91,7 @@ function AuthFrame({ children }: { children: ReactNode }) {
             <>
               <Dot tone="danger" />
               <span className="text-fg-muted">Platform unreachable.</span>
-              <span>Start it with “npm run dev” in platform/.</span>
+              <span>The service could not be reached. Try again shortly.</span>
             </>
           ) : (
             <>

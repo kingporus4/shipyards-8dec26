@@ -57,21 +57,35 @@ interface FieldProps {
   label: string;
   htmlFor?: string;
   hint?: string;
+  hintPlacement?: 'inline' | 'below';
   error?: string;
   optional?: boolean;
   className?: string;
   children: ReactNode;
 }
 
-export function Field({ label, htmlFor, hint, error, optional, className, children }: FieldProps) {
+export function Field({
+  label,
+  htmlFor,
+  hint,
+  hintPlacement = 'inline',
+  error,
+  optional,
+  className,
+  children,
+}: FieldProps) {
   return (
     <div className={cn('space-y-1.5', className)}>
-      <div className="flex items-baseline justify-between gap-3">
-        <label htmlFor={htmlFor} className="text-[12.5px] font-medium text-fg">
+      <div className={cn('flex items-baseline justify-between gap-2', hintPlacement === 'below' && 'flex-col gap-0.5')}>
+        <label htmlFor={htmlFor} className="whitespace-nowrap text-[12.5px] font-medium text-fg">
           {label}
-          {optional && <span className="ml-1.5 font-normal text-fg-subtle">optional</span>}
+          {optional && <span className="ml-1.5 whitespace-nowrap font-normal text-fg-subtle">optional</span>}
         </label>
-        {hint && !error && <span className="text-[11.5px] text-fg-subtle">{hint}</span>}
+        {hint && !error && (
+          <span className={cn('text-[11.5px] text-fg-subtle', hintPlacement === 'below' && 'whitespace-nowrap')}>
+            {hint}
+          </span>
+        )}
       </div>
       {children}
       {error && (

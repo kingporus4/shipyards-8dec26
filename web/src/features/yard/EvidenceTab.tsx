@@ -1,12 +1,12 @@
-import { useState, type FormEvent } from 'react';
-import { AlertTriangle, CheckCircle2, FileCheck2, GitBranch } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
+import { AlertTriangle, CheckCircle2, FileCheck2, GitBranch, ShieldCheck } from 'lucide-react';
 import { api, toApiError, type ApiError } from '../../lib/api.ts';
-import { errorMeta, errorTitle } from '../../lib/describe.ts';
-import type { Deliverable, Evidence, GitHubSummary } from '../../lib/types.ts';
+import { STATUS_LABEL, errorMeta, errorTitle } from '../../lib/describe.ts';
+import { roleAtLeast, type Deliverable, type Evidence, type GitHubSummary, type OrgRole } from '../../lib/types.ts';
 import { useAuth } from '../../state/auth.tsx';
 import { useToast } from '../../state/toast.tsx';
 import { Button } from '../../components/ui/Button.tsx';
-import { Field, Input, useFieldIds } from '../../components/ui/Field.tsx';
+import { Field, Input, Select, Textarea, useFieldIds } from '../../components/ui/Field.tsx';
 import { SectionHeading } from '../../components/ui/SectionHeading.tsx';
 import { EmptyState, ErrorState, InlineNotice, Skeleton } from '../../components/ui/States.tsx';
 import { EvidenceCard } from './EvidenceCard.tsx';
@@ -17,6 +17,7 @@ interface EvidenceTabProps {
   loading: boolean;
   error: ApiError | null;
   onRetry(): void;
+  role: OrgRole;
   canBuild: boolean;
   deliverables: Deliverable[];
   onChanged(): void;
@@ -26,6 +27,7 @@ interface CheckResult {
   tone: 'ok' | 'warn' | 'danger';
   title: string;
   detail: string;
+  meta?: string;
 }
 
 function summarizeResult(status: GitHubSummary): CheckResult {
@@ -42,14 +44,42 @@ function summarizeResult(status: GitHubSummary): CheckResult {
   return { tone, title: `GitHub check: ${status.status.replace('_', ' ')}`, detail: status.message };
 }
 
-export function EvidenceTab({ yardId, evidence, loading, error, onRetry, canBuild, deliverables, onChanged }: EvidenceTabProps) {
+export function EvidenceTab({
+  yardId,
+  evidence,
+  loading,
+  error,
+  onRetry,
+  role,
+  canBuild,
+  deliverables,
+  onChanged,
+}: EvidenceTabProps) {
   const { session } = useAuth();
   const toast = useToast();
   const ids = useFieldIds('github-repo');
+  const signoffDelivIds = useFieldIds('signoff-deliverable');
+  const signoffNoteIds = useFieldIds('signoff-note');
+
+  const canSignoff = roleAtLeast(role, 'admin');
+  const openDeliverables = deliverables.filter((d) => d.status !== 'verified');
+
   const [repo, setRepo] = useState('');
   const [repoError, setRepoError] = useState<string | null>(null);
   const [checking, setChecking] = useState(false);
   const [result, setResult] = useState<CheckResult | null>(null);
+
+  const [signoffDeliverableId, setSignoffDeliverableId] = useState<string>(openDeliverables[0]?.id ?? '');
+  const [signoffNote, setSignoffNote] = useState('');
+  const [signoffError, setSignoffError] = useState<string | null>(null);
+  const [signingOff, setSigningOff] = useState(false);
+  const [signoffResult, setSignoffResult] = useState<CheckResult | null>(null);
+
+  useEffect(() => {
+    if (!openDeliverables.some((d) => d.id === signoffDeliverableId)) {
+      setSignoffDeliverableId(openDeliverables[0]?.id ?? '');
+    }
+  }, [openDeliverables, signoffDeliverableId]);
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -81,12 +111,127 @@ export function EvidenceTab({ yardId, evidence, loading, error, onRetry, canBuil
     }
   }
 
+  async function onSignoffSubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!session || signingOff || !canSignoff) return;
+    const cleanNote = signoffNote.trim();
+    if (!signoffDeliverableId) {
+      setSignoffError('Select a deliverable to sign off.');
+      return;
+    }
+    if (cleanNote.length < 5) {
+      setSignoffError('Write a brief rationale of at least 5 characters.');
+      return;
+    }
+    setSignoffError(null);
+    setSignoffResult(null);
+    setSigningOff(true);
+    try {
+      await api.manualSignoff(yardId, { deliverableId: signoffDeliverableId, note: cleanNote });
+      const target = deliverables.find((d) => d.id === signoffDeliverableId);
+      const resSummary: CheckResult = {
+        tone: 'ok',
+        title: 'Manual sign-off recorded',
+        detail: target
+          ? `Linked to “${target.title}”. Complete all stages to verify.`
+          : 'Linked to deliverable. Complete all stages to verify.',
+      };
+      setSignoffResult(resSummary);
+      setSignoffNote('');
+      toast.success(resSummary.title, resSummary.detail);
+      onChanged();
+    } catch (err) {
+      const e2 = toApiError(err);
+      const meta = errorMeta(e2);
+      setSignoffResult({ tone: 'danger', title: errorTitle(e2), detail: e2.message, meta });
+      toast.error(errorTitle(e2), e2.message, meta);
+    } finally {
+      setSigningOff(false);
+    }
+  }
+
   return (
     <div className="space-y-7">
+      <section aria-label="Manual sign-off" className="rounded-[10px] border border-line bg-surface p-4 surface-sheen sm:p-5">
+        <SectionHeading className="mb-1.5">Manual sign-off</SectionHeading>
+        <p className="mb-3.5 max-w-2xl text-[12.5px] leading-relaxed text-fg-muted">
+          Records an owner or admin approval with a written rationale directly against a deliverable. Manual sign-off satisfies the evidence gate
+          once every stage is complete.
+        </p>
+        {openDeliverables.length === 0 ? (
+          <p className="text-[12.5px] text-fg-subtle">
+            {deliverables.length === 0
+              ? 'Create a deliverable before recording a manual sign-off.'
+              : 'All deliverables in this yard are already verified and frozen.'}
+          </p>
+        ) : (
+          <form onSubmit={onSignoffSubmit} noValidate className="space-y-3.5">
+            <div className="grid gap-3.5 sm:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
+              <Field label="Deliverable" htmlFor={signoffDelivIds.id}>
+                <Select
+                  id={signoffDelivIds.id}
+                  value={signoffDeliverableId}
+                  onChange={(e) => setSignoffDeliverableId(e.target.value)}
+                  disabled={!canSignoff || signingOff}
+                >
+                  {openDeliverables.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.title} ({STATUS_LABEL[d.status]})
+                    </option>
+                  ))}
+                </Select>
+              </Field>
+              <Field label="Sign-off note" htmlFor={signoffNoteIds.id} error={signoffError ?? undefined}>
+                <Textarea
+                  id={signoffNoteIds.id}
+                  rows={2}
+                  value={signoffNote}
+                  onChange={(e) => {
+                    setSignoffNote(e.target.value);
+                    if (signoffError) setSignoffError(null);
+                  }}
+                  placeholder="Why this deliverable is safe to verify (min. 5 characters)"
+                  maxLength={2000}
+                  aria-invalid={signoffError ? true : undefined}
+                  disabled={!canSignoff || signingOff}
+                />
+              </Field>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              {!canSignoff ? (
+                <p className="text-[12px] text-fg-subtle">Manual sign-off requires the owner or admin role.</p>
+              ) : (
+                <span className="text-[12px] text-fg-subtle">Recorded with your name, role ({role}), and timestamp in the logbook.</span>
+              )}
+              <Button
+                variant="ok"
+                type="submit"
+                icon={<ShieldCheck />}
+                loading={signingOff}
+                disabled={!canSignoff || signingOff}
+              >
+                {signingOff ? 'Recording…' : 'Record sign-off'}
+              </Button>
+            </div>
+          </form>
+        )}
+        {signoffResult && (
+          <InlineNotice
+            tone={signoffResult.tone}
+            icon={signoffResult.tone === 'ok' ? <CheckCircle2 /> : <AlertTriangle />}
+            className="mt-3.5"
+          >
+            <p className="font-medium text-fg">{signoffResult.title}</p>
+            <p className="mt-0.5 text-fg-muted">{signoffResult.detail}</p>
+            {signoffResult.meta && <p className="mt-1 font-mono text-[11px] text-fg-subtle">{signoffResult.meta}</p>}
+          </InlineNotice>
+        )}
+      </section>
+
       <section aria-label="Check a GitHub repository" className="rounded-[10px] border border-line bg-surface p-4 surface-sheen sm:p-5">
         <SectionHeading className="mb-1.5">Check a GitHub repository</SectionHeading>
         <p className="mb-3.5 max-w-2xl text-[12.5px] leading-relaxed text-fg-muted">
-          Records a live snapshot of a public repository — or a private one when the server token has access — including default branch,
+          Records a snapshot of a public repository — or a private one when the server token has access — including default branch,
           stars, open issues and latest commit, as evidence in this yard.
         </p>
         <form onSubmit={onSubmit} noValidate>

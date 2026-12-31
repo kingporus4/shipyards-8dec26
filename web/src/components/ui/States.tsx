@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { AlertTriangle, Loader2, RefreshCw } from 'lucide-react';
 import { cn } from './cn.ts';
-import { errorTitle } from '../../lib/describe.ts';
+import { errorMeta, errorTitle } from '../../lib/describe.ts';
 import type { ApiError } from '../../lib/api.ts';
 
 export function Skeleton({ className }: { className?: string }) {
@@ -70,8 +70,7 @@ export function ErrorState({
         <p className="text-[13px] font-medium text-fg">{errorTitle(error)}</p>
         <p className="mt-0.5 break-words text-[12.5px] leading-relaxed text-fg-muted">
           {error.message}
-          <span className="ml-1.5 font-mono text-[11px] text-fg-subtle">{error.code}</span>
-          {error.requestId ? <span className="ml-1.5 font-mono text-[11px] text-fg-subtle">ref {error.requestId.slice(0, 8)}</span> : null}
+          <span className="ml-1.5 font-mono text-[11px] text-fg-subtle">{errorMeta(error)}</span>
         </p>
         {onRetry && (
           <button

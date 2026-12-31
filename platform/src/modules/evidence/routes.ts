@@ -5,12 +5,17 @@ import type { AppDeps } from '../../deps.ts';
 import { AppError } from '../../http/errors.ts';
 import type { Api } from '../../http/route.ts';
 import { limitQuery, strictObject, uuidSchema } from '../../http/validate.ts';
-import { assertYardAccess } from '../keel/service.ts';
+import { assertYardAccess, assertYardWritable } from '../keel/service.ts';
 import { parseGitHubRepoSlug } from './github.ts';
-import { recordGithubEvidence, listEvidence } from './service.ts';
+import { listEvidence, recordGithubEvidence, recordManualSignoff } from './service.ts';
 
 const githubCheckSchema = strictObject({
   repo: z.string().trim().min(3).max(200),
+});
+
+const manualSignoffSchema = strictObject({
+  deliverableId: uuidSchema,
+  note: z.string().trim().min(5, 'Sign-off note must be at least 5 characters.').max(2000),
 });
 
 export function evidenceRoutes(api: Api, deps: AppDeps): Router {
@@ -26,7 +31,7 @@ export function evidenceRoutes(api: Api, deps: AppDeps): Router {
       },
       async (ctx) => {
         const yardId = uuidSchema.parse(ctx.params.yardId);
-        const access = await assertYardAccess(ctx.db, yardId, ctx.auth!.userId, 'builder');
+        const access = await assertYardWritable(ctx.db, yardId, ctx.auth!.userId, 'builder');
         const input = githubCheckSchema.parse(ctx.body);
         const slug = parseGitHubRepoSlug(input.repo);
         if (!slug) {
@@ -45,6 +50,24 @@ export function evidenceRoutes(api: Api, deps: AppDeps): Router {
         return { status: 201, body: { evidence, status } };
       }
     )
+  );
+
+  r.post(
+    '/yards/:yardId/evidence/manual-signoff',
+    api.handle({ auth: true, tx: true }, async (ctx) => {
+      const yardId = uuidSchema.parse(ctx.params.yardId);
+      const access = await assertYardWritable(ctx.db, yardId, ctx.auth!.userId, 'admin');
+      const input = manualSignoffSchema.parse(ctx.body);
+      const evidence = await recordManualSignoff(ctx.db, {
+        yardId,
+        orgId: access.orgId,
+        deliverableId: input.deliverableId,
+        actorUserId: ctx.auth!.userId,
+        actorRole: access.role,
+        note: input.note,
+      });
+      return { status: 201, body: { evidence } };
+    })
   );
 
   r.get(

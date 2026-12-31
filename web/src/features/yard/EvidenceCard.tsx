@@ -1,5 +1,15 @@
 import { ArrowUpRight, GitCommitHorizontal } from 'lucide-react';
-import { asAiAudit, asGitHubSummary, evidenceKindLabel } from '../../lib/describe.ts';
+import {
+  asAiAudit,
+  asAiRiskReview,
+  asAiTestPlan,
+  asGitHubSummary,
+  asManualSignoff,
+  evidenceKindLabel,
+  formatGitHubMessage,
+  githubStatusLabel,
+  type Tone,
+} from '../../lib/describe.ts';
 import { compactNumber, formatDateTime, formatTime, relativeTime, shortId, truncate } from '../../lib/format.ts';
 import type { Deliverable, Evidence } from '../../lib/types.ts';
 import { Chip } from '../../components/ui/Badge.tsx';
@@ -37,12 +47,18 @@ export function EvidenceCard({ evidence: e, deliverables = [], compact = false }
             </ul>
           </div>
         )}
-        {!compact && (
+        {!compact ? (
           <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-2.5 font-mono text-[10.5px] text-fg-subtle">
             <div className="flex gap-1">
               <dt>agent</dt>
               <dd className="text-fg-muted">deliverable-auditor</dd>
             </div>
+            {audit.requestedByName && (
+              <div className="flex gap-1">
+                <dt>requested by</dt>
+                <dd className="text-fg-muted">{audit.requestedByName}</dd>
+              </div>
+            )}
             {audit.model && (
               <div className="flex gap-1">
                 <dt>model</dt>
@@ -57,6 +73,12 @@ export function EvidenceCard({ evidence: e, deliverables = [], compact = false }
               <dd className="text-fg-muted">{shortId(e.externalRef)}</dd>
             </div>
           </dl>
+        ) : (
+          audit.requestedByName && (
+            <p className="mt-2 font-mono text-[10.5px] text-fg-subtle">
+              requested by <span className="text-fg-muted">{audit.requestedByName}</span>
+            </p>
+          )
         )}
       </article>
     );
@@ -67,14 +89,14 @@ export function EvidenceCard({ evidence: e, deliverables = [], compact = false }
     return (
       <article className={cardClass(compact)}>
         <div className="flex flex-wrap items-center gap-2">
-          <Chip tone={gh.ok ? 'ok' : gh.status === 'rate_limited' ? 'warn' : 'danger'}>GitHub · {gh.status.replace('_', ' ')}</Chip>
+          <Chip tone={gh.ok ? 'ok' : gh.status === 'rate_limited' ? 'warn' : 'danger'}>GitHub · {githubStatusLabel(gh.status)}</Chip>
           <span className="truncate font-mono text-[12px] text-fg">{gh.repo}</span>
           <time className="ml-auto shrink-0 text-[11.5px] text-fg-subtle" dateTime={e.observedAt} title={formatDateTime(e.observedAt)}>
             {relativeTime(e.observedAt)}
           </time>
         </div>
 
-        <p className="mt-2.5 text-[12.5px] leading-relaxed text-fg-muted">{gh.message}</p>
+        <p className="mt-2.5 text-[12.5px] leading-relaxed text-fg-muted">{formatGitHubMessage(gh.message)}</p>
 
         {gh.ok && (
           <>
@@ -121,7 +143,156 @@ export function EvidenceCard({ evidence: e, deliverables = [], compact = false }
     );
   }
 
-  // manual_signoff or any future kind: show what the summary says without assuming a shape.
+  if (e.kind === 'manual_signoff') {
+    const signoff = asManualSignoff(e.summary);
+    return (
+      <article className={cardClass(compact)}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Chip tone="ok">{evidenceKindLabel(e.kind)}</Chip>
+          {linked && <span className="truncate text-[12px] text-fg-muted">{linked.title}</span>}
+          <time className="ml-auto shrink-0 text-[11.5px] text-fg-subtle" dateTime={e.observedAt} title={formatDateTime(e.observedAt)}>
+            {relativeTime(e.observedAt)}
+          </time>
+        </div>
+        <p className="mt-2.5 whitespace-pre-wrap text-[12.5px] leading-relaxed text-fg">{signoff.note || 'Manual sign-off recorded.'}</p>
+        {(signoff.signedOffByName || signoff.signedOffByRole) && (
+          <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-2.5 font-mono text-[10.5px] text-fg-subtle">
+            {signoff.signedOffByName && (
+              <div className="flex gap-1">
+                <dt>signed off by</dt>
+                <dd className="text-fg-muted">{signoff.signedOffByName}</dd>
+              </div>
+            )}
+            {signoff.signedOffByRole && (
+              <div className="flex gap-1">
+                <dt>role</dt>
+                <dd className="text-fg-muted">{signoff.signedOffByRole}</dd>
+              </div>
+            )}
+          </dl>
+        )}
+      </article>
+    );
+  }
+
+  if (e.kind === 'ai_test_plan') {
+    const plan = asAiTestPlan(e.summary);
+    const shown = compact ? plan.cases.slice(0, 3) : plan.cases;
+    return (
+      <article className={cardClass(compact)}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Chip tone="neutral">{evidenceKindLabel(e.kind)}</Chip>
+          <Chip tone="neutral">advisory</Chip>
+          {linked && <span className="truncate text-[12px] text-fg-muted">{linked.title}</span>}
+          <time className="ml-auto shrink-0 text-[11.5px] text-fg-subtle" dateTime={e.observedAt} title={formatDateTime(e.observedAt)}>
+            {relativeTime(e.observedAt)}
+          </time>
+        </div>
+        {plan.summary && <p className="mt-2.5 text-[12.5px] leading-relaxed text-fg-muted">{plan.summary}</p>}
+        {plan.cases.length > 0 && (
+          <div className="mt-2.5">
+            <p className="mono-label text-fg-subtle">
+              {plan.cases.length} {plan.cases.length === 1 ? 'case' : 'cases'}
+              {compact && plan.cases.length > shown.length ? ` · showing ${shown.length}` : ''}
+            </p>
+            <ol className="mt-1.5 space-y-2">
+              {shown.map((c, i) => (
+                <li key={i} className="rounded-[6px] border border-line bg-ink/40 px-3 py-2">
+                  <p className="text-[12.5px] font-medium text-fg">
+                    <span className="mr-1.5 font-mono text-[10.5px] text-fg-subtle">{i + 1}.</span>
+                    {c.title}
+                  </p>
+                  {c.steps.length > 0 && (
+                    <ol className="mt-1 list-decimal space-y-0.5 pl-4 text-[12px] leading-relaxed text-fg-muted marker:text-fg-subtle">
+                      {c.steps.map((step, j) => (
+                        <li key={j}>{step}</li>
+                      ))}
+                    </ol>
+                  )}
+                  {c.expected && (
+                    <p className="mt-1 text-[12px] leading-relaxed text-fg-muted">
+                      <span className="text-fg-subtle">Expected:</span> {c.expected}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ol>
+            {compact && plan.cases.length > shown.length && (
+              <p className="mt-1.5 text-[11.5px] text-fg-subtle">+{plan.cases.length - shown.length} more in the Evidence tab.</p>
+            )}
+          </div>
+        )}
+        {!compact ? (
+          <EvidenceFooter agent="qa-engineer" model={plan.model} provider={plan.provider} requestedByName={plan.requestedByName} runId={e.externalRef} />
+        ) : (
+          plan.requestedByName && (
+            <p className="mt-2 font-mono text-[10.5px] text-fg-subtle">
+              requested by <span className="text-fg-muted">{plan.requestedByName}</span>
+            </p>
+          )
+        )}
+      </article>
+    );
+  }
+
+  if (e.kind === 'ai_risk_review') {
+    const review = asAiRiskReview(e.summary);
+    const severityTone: Record<string, Tone> = { low: 'ok', medium: 'warn', high: 'danger', critical: 'danger' };
+    const shown = compact ? review.findings.slice(0, 2) : review.findings;
+    return (
+      <article className={cardClass(compact)}>
+        <div className="flex flex-wrap items-center gap-2">
+          <Chip tone={severityTone[review.risk] ?? 'neutral'}>Risk · {review.risk}</Chip>
+          <Chip tone="neutral">advisory</Chip>
+          {linked && <span className="truncate text-[12px] text-fg-muted">{linked.title}</span>}
+          <time className="ml-auto shrink-0 text-[11.5px] text-fg-subtle" dateTime={e.observedAt} title={formatDateTime(e.observedAt)}>
+            {relativeTime(e.observedAt)}
+          </time>
+        </div>
+        {review.summary && <p className="mt-2.5 text-[12.5px] leading-relaxed text-fg-muted">{review.summary}</p>}
+        {review.findings.length > 0 ? (
+          <div className="mt-2.5">
+            <p className="mono-label text-fg-subtle">
+              {review.findings.length} {review.findings.length === 1 ? 'finding' : 'findings'}
+              {compact && review.findings.length > shown.length ? ` · showing ${shown.length}` : ''}
+            </p>
+            <ul className="mt-1.5 space-y-2">
+              {shown.map((f, i) => (
+                <li key={i} className="rounded-[6px] border border-line bg-ink/40 px-3 py-2">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-[12.5px] font-medium text-fg">{f.title}</p>
+                    <Chip tone={severityTone[f.severity] ?? 'neutral'}>{f.severity}</Chip>
+                  </div>
+                  {f.detail && <p className="mt-1 text-[12px] leading-relaxed text-fg-muted">{f.detail}</p>}
+                  {f.recommendation && (
+                    <p className="mt-1 text-[12px] leading-relaxed text-fg-muted">
+                      <span className="text-fg-subtle">Recommendation:</span> {f.recommendation}
+                    </p>
+                  )}
+                </li>
+              ))}
+            </ul>
+            {compact && review.findings.length > shown.length && (
+              <p className="mt-1.5 text-[11.5px] text-fg-subtle">+{review.findings.length - shown.length} more in the Evidence tab.</p>
+            )}
+          </div>
+        ) : (
+          <p className="mt-2.5 text-[12px] text-fg-subtle">No findings were raised.</p>
+        )}
+        {!compact ? (
+          <EvidenceFooter agent="security-reviewer" model={review.model} provider={review.provider} requestedByName={review.requestedByName} runId={e.externalRef} />
+        ) : (
+          review.requestedByName && (
+            <p className="mt-2 font-mono text-[10.5px] text-fg-subtle">
+              requested by <span className="text-fg-muted">{review.requestedByName}</span>
+            </p>
+          )
+        )}
+      </article>
+    );
+  }
+
+  // Any future kind: show what the summary says without assuming a shape.
   const text = typeof e.summary.summary === 'string' ? e.summary.summary : '';
   return (
     <article className={cardClass(compact)}>
@@ -141,6 +312,48 @@ function cardClass(compact: boolean): string {
   return compact
     ? 'rounded-[7px] border border-line bg-ink/30 px-3.5 py-3'
     : 'rounded-[8px] border border-line bg-surface px-4 py-3.5 transition-colors hover:border-line-strong';
+}
+
+function EvidenceFooter({
+  agent,
+  model,
+  provider,
+  requestedByName,
+  runId,
+}: {
+  agent: string;
+  model?: string;
+  provider?: string;
+  requestedByName?: string;
+  runId: string;
+}) {
+  return (
+    <dl className="mt-3 flex flex-wrap gap-x-4 gap-y-1 border-t border-line pt-2.5 font-mono text-[10.5px] text-fg-subtle">
+      <div className="flex gap-1">
+        <dt>agent</dt>
+        <dd className="text-fg-muted">{agent}</dd>
+      </div>
+      {requestedByName && (
+        <div className="flex gap-1">
+          <dt>requested by</dt>
+          <dd className="text-fg-muted">{requestedByName}</dd>
+        </div>
+      )}
+      {model && (
+        <div className="flex gap-1">
+          <dt>model</dt>
+          <dd className="text-fg-muted">
+            {provider ? `${provider} · ` : ''}
+            {model}
+          </dd>
+        </div>
+      )}
+      <div className="flex gap-1">
+        <dt>run</dt>
+        <dd className="text-fg-muted">{shortId(runId)}</dd>
+      </div>
+    </dl>
+  );
 }
 
 function GhStat({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {

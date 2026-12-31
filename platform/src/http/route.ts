@@ -30,6 +30,8 @@ export interface Result {
   status?: number;
   body?: unknown;
   headers?: Record<string, string | string[]>;
+  /** The handler has taken over the response (SSE) and ended it; the pipeline sends nothing more. */
+  streamed?: boolean;
 }
 
 export type RouteHandler = (ctx: Ctx) => Promise<Result>;
@@ -210,6 +212,13 @@ export class Api {
           ip: req.ip ?? 'unknown',
         };
         const result = await fn(ctx);
+        if (result.streamed) {
+          if (client && txOpen) {
+            await client.query('COMMIT');
+            txOpen = false;
+          }
+          return;
+        }
         const status = result.status ?? 200;
 
         if (idemPlaceholder && idemKey && idemUser && client) {

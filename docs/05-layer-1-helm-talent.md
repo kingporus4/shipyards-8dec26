@@ -58,7 +58,7 @@ Each invariant names where it is enforced and its proof. The first group is buil
 - **INV-HELM-5 — No member changes their own role.** A member attempting to change their own role answers `422 cannot_change_own_role`.
   *Enforced by:* `upsertMember`. *Tests:* `helm.test.ts` (self-role guard).
 - **INV-HELM-6 — Server-side role checks.** Every route that touches an organization's data checks the caller's membership in *that* organization against a minimum role before reading or writing. Non-members get `403`; roles below the requirement get `403`; a missing organization or object gets `404`. Handlers never read auth from raw headers.
-  *Enforced by:* `assertOrgRole` (Helm), `assertYardAccess` (Keel, which resolves Yard → organization → membership), per-route declarations. *Tests:* `helm.test.ts`, `keel.test.ts` (reviewers read but cannot mutate, outsiders rejected), `foundry.test.ts`, `spine.test.ts`.
+  *Enforced by:* `assertOrgRole` (Helm), `assertYardAccess` (Keel, which resolves Yard → organization → membership), per-route declarations. *Tests:* `helm.test.ts`, `keel.test.ts` (reviewers read but cannot mutate, outsiders rejected), `foundry.test.ts`, `logbook.test.ts` (organization Logbook: reviewer+ reads, outsider `403`), `spine.test.ts`.
 - **INV-HELM-7 — Membership changes are admin+ and recorded.** Adding a member or changing a role requires `admin` or higher and writes `organization.member_added` or `organization.member_role_changed` in the same transaction.
   *Enforced by:* `upsertMember`. *Tests:* `helm.test.ts` (membership RBAC).
 - **INV-HELM-8 — Unknown input is rejected.** All request bodies pass strict schemas; unknown fields fail with `400 validation_failed`, never silently ignored.
@@ -108,7 +108,7 @@ Notes on the built behaviour:
 | Keel | `assertYardAccess(db, yardId, userId, min)` — resolves Yard → organization → membership | Yard |
 | Foundry | `assertYardAccess` for runs; `assertOrgRole` for approvals list and decisions | Yard / organization |
 | Evidence | `assertYardAccess` for checks and list | Yard |
-| Logbook | `assertYardAccess(…, 'reviewer')` | Yard |
+| Logbook | `assertYardAccess(…, 'reviewer')` for the Yard Logbook; `assertOrgRole(…, 'reviewer')` for the organization Logbook (M2.2, `OD-37`) | Yard / organization |
 
 `assertOrgRole` returns the caller's role; the only callers that branch on the role are the self-decision guard in Foundry and the self-role guard in Helm.
 
@@ -130,7 +130,7 @@ Behaviours worth knowing:
 - **Session lifetime:** `SESSION_TTL_DAYS`, default 30 days. Logout revokes only the session used for the call. There is no "sign out everywhere", no session list, no cleanup job for expired rows.
 - **Idempotency:** `POST /orgs` honours `Idempotency-Key` (as do Yard, Deliverable creation) — retries return the original response.
 - **Member add is an upsert:** adding by email requires the person to have registered already; the response's `change` says what happened. `unchanged` writes no event.
-- **No Logbook events for accounts:** sign-up, sign-in, sign-out are not in the Logbook (events are organization-scoped and the Logbook is read per Yard).
+- **No Logbook events for accounts:** sign-up, sign-in, sign-out are not in the Logbook (events are organization-scoped: Yard events are read in the Yard Logbook, and every event, including organization-level ones, in the organization Logbook — M2.2).
 - **Interface:** `web/` contains sign-in, register, onboarding and members screens (`built · unverified`, frozen).
 
 ## 6. Target shape — identity, access and talent
@@ -188,7 +188,7 @@ Nothing here is built. What the product must offer:
 
 ## 9. How we prove it
 
-- **Automated:** `platform/tests/helm.test.ts` — 4 tests: register / duplicate email / weak password; login → `/me` → logout lifecycle; organization creation (owner membership, slug rules, idempotency); membership RBAC (add/change roles, self-role guard, last-owner guard, non-member `403`). Cross-layer refusals live in `keel.test.ts`, `foundry.test.ts`, and the golden path in `spine.test.ts`.
+- **Automated:** `platform/tests/helm.test.ts` — 5 tests: register / duplicate email / weak password; login → `/me` → logout lifecycle; organization creation (owner membership, slug rules, idempotency); membership RBAC (add/change roles, self-role guard, last-owner guard, non-member `403`); cookie auth (D16: `HttpOnly` attributes, `Secure` switching, CSRF enforcement, logout clearing, bearer precedence). Cross-layer refusals live in `keel.test.ts`, `foundry.test.ts`, `logbook.test.ts` (organization Logbook read authorization), and the golden path in `spine.test.ts`.
 - **Test strategy:** real PostgreSQL, real HTTP, no DB mocks (INV-SYS-2, `docs/04-system.md` §8).
 - **DoD for a slice here:** `npm run typecheck`, `npm test`, and — when a measured route changes — `npm run bench`; plus new allowed *and* refused tests for every new rule.
 - **When the talent layer is built**, its proof is a hiring walkthrough with real accounts against the real store: a profile, a verified signal traceable to its source, a shortlist, an invitation that leads to a Yard membership with the minimum role; and refusal tests for accessing another organization's profile data or escalating one's own access.
@@ -198,7 +198,7 @@ Nothing here is built. What the product must offer:
 The register is `docs/17-decisions.md`. None of these may be assumed by a builder:
 
 - **Account lifecycle gaps** — there is no email verification, no password reset, no change-password endpoint, no session list, no "sign out everywhere". Which of these is required before real users exist?
-- **Account-level audit** — sign-up/sign-in/sign-out and membership changes outside a Yard have no home in today's Yard-scoped Logbook. Does account security get its own audit trail (organization- or platform-scoped)?
+- **Account-level audit** — sign-up/sign-in/sign-out are not in the Logbook. Membership and organization changes do have a home since M2.2: `organization.created`, `organization.member_added` and `organization.member_role_changed` are organization-level events readable through the organization Logbook (`OD-37`). Account security events still have none — does account security get its own audit trail (organization- or platform-scoped)?
 - **Who may grant `owner`** — today any admin+ can assign any role, including owner. Should granting ownership be owner-only?
 - **Expiring and guest access; per-Yard roles** — how narrow can access get, and does the five-role hierarchy stay as the base?
 - **Finer-grained permissions** — the vision names read, propose, edit, merge, deploy, administer, manage-secret. How much of that replaces or extends the hierarchy?

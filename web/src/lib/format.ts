@@ -107,3 +107,8 @@ export function percent(part: number, total: number): number {
   if (total <= 0) return 0;
   return Math.max(0, Math.min(100, Math.round((part / total) * 100)));
 }
+
+/** Thousands-separated token count — "1,250". */
+export function formatTokens(n: number): string {
+  return Math.trunc(n).toLocaleString('en-US');
+}

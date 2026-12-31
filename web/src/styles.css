@@ -10,23 +10,30 @@
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --color-ink: hsl(240 10% 3.9%);
+  --color-sidebar: hsl(240 14% 4.7%);
   --color-surface: hsl(240 9% 6.8%);
   --color-raised: hsl(240 8% 9.6%);
   --color-overlay: hsl(240 8% 12.5%);
 
   --color-fg: hsl(240 6% 96%);
   --color-fg-muted: hsl(240 5% 66%);
-  --color-fg-subtle: hsl(240 4% 46%);
+  --color-fg-subtle: hsl(240 5% 56%);
 
   --color-line: rgb(255 255 255 / 0.08);
   --color-line-strong: rgb(255 255 255 / 0.17);
 
   --color-ok: hsl(156 72% 67%);
   --color-ok-strong: hsl(158 64% 44%);
+  --color-ok-strong-hover: hsl(158 64% 50%);
+  --color-ok-ink: hsl(154 73% 4.3%);
   --color-warn: hsl(38 92% 64%);
   --color-warn-strong: hsl(32 92% 52%);
   --color-danger: hsl(0 84% 71%);
   --color-focus: hsl(240 6% 80%);
+
+  --color-selection-bg: hsl(158 64% 44% / 0.35);
+  --color-selection-fg: hsl(0 0% 100%);
+  --color-mask-solid: hsl(0 0% 0%);
 
   --animate-fade-up: fade-up 240ms cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-fade-in: fade-in 160ms ease-out both;
@@ -98,8 +105,8 @@
   }
 
   ::selection {
-    background: hsl(158 64% 44% / 0.35);
-    color: #fff;
+    background: var(--color-selection-bg);
+    color: var(--color-selection-fg);
   }
 
   :focus-visible {
@@ -137,8 +144,8 @@
     linear-gradient(to right, rgb(255 255 255 / 0.04) 1px, transparent 1px),
     linear-gradient(to bottom, rgb(255 255 255 / 0.04) 1px, transparent 1px);
   background-size: 44px 44px;
-  mask-image: radial-gradient(ellipse 85% 70% at 50% 0%, #000 30%, transparent 100%);
-  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 0%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 85% 70% at 50% 0%, var(--color-mask-solid) 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 70% at 50% 0%, var(--color-mask-solid) 30%, transparent 100%);
 }
 
 /* Hairline top highlight on raised surfaces. */

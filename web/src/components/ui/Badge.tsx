@@ -55,7 +55,7 @@ export function Chip({
 const STATUS_STYLE: Record<DeliverableStatus, { cls: string; tone: Tone }> = {
   scoped: { cls: 'border-line bg-white/[0.03] text-fg-muted', tone: 'neutral' },
   executing: { cls: 'border-warn/25 bg-warn/10 text-warn', tone: 'warn' },
-  checks_passing: { cls: 'border-ok/25 bg-ok/10 text-ok', tone: 'ok' },
+  checks_passing: { cls: 'border-warn/35 bg-warn/10 text-warn', tone: 'warn' },
   verified: { cls: 'border-ok/45 bg-ok/15 text-ok', tone: 'ok' },
 };
 

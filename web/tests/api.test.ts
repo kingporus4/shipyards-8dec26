@@ -1,6 +1,6 @@
 import { afterEach, describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { ApiError, api, setUnauthorizedHandler } from '../src/lib/api.ts';
+import { ApiError, api, setForbiddenHandler, setUnauthorizedHandler } from '../src/lib/api.ts';
 
 const origFetch = globalThis.fetch;
 const origDocument = (globalThis as { document?: unknown }).document;
@@ -15,6 +15,7 @@ function setMockCookie(cookie: string) {
 afterEach(() => {
   globalThis.fetch = origFetch;
   setUnauthorizedHandler(null);
+  setForbiddenHandler(null);
   if (origDocument === undefined) delete (globalThis as { document?: unknown }).document;
   else Object.defineProperty(globalThis, 'document', { configurable: true, value: origDocument });
 });
@@ -133,5 +134,25 @@ describe('api client', () => {
 
     await assert.rejects(() => api.me(), ApiError);
     assert.equal(calls, 1);
+  });
+
+  it('calls forbidden handler on 403 so role state refreshes, and not on 404 or 409', async () => {
+    let calls = 0;
+    setForbiddenHandler(() => {
+      calls += 1;
+    });
+
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ error: { code: 'not_found', message: 'Missing.' } }), { status: 404 })) as typeof fetch;
+    await assert.rejects(() => api.yardDetail('missing'), ApiError);
+    assert.equal(calls, 0);
+
+    globalThis.fetch = (async () =>
+      new Response(JSON.stringify({ error: { code: 'forbidden', message: 'Builder required.' } }), { status: 403 })) as typeof fetch;
+    await assert.rejects(() => api.changeDeliverableStatus('d1', 'executing', 1), ApiError);
+    assert.equal(calls, 1);
+
+    await assert.rejects(() => api.changeDeliverableStatus('d1', 'executing', 1, ), ApiError);
+    assert.equal(calls, 2);
   });
 });

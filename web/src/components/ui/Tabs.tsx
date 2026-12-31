@@ -65,7 +65,7 @@ export function Tabs<T extends string>({ label, items, value, onChange }: TabsPr
               }
             }}
             className={cn(
-              'relative -mb-px inline-flex h-10 shrink-0 items-center gap-2 border-b-2 px-3 text-[13px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
+              'relative -mb-px inline-flex h-10 shrink-0 items-center gap-1 whitespace-nowrap border-b-2 px-1.5 text-[12px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus sm:gap-2 sm:px-3 sm:text-[13px]',
               active ? 'border-fg text-fg' : 'border-transparent text-fg-muted hover:text-fg'
             )}
           >

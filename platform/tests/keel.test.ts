@@ -20,8 +20,17 @@ describe('Keel — yards, deliverables, lifecycle, verification gate', () => {
     return { owner, org, yard };
   }
 
+  const fullContract = {
+    domainConstraint: 'Within yard scope',
+    architecturalBoundary: 'Target module only',
+    definitionOfDone: 'All stages done and passing evidence recorded',
+  };
+
   async function makeDeliverable(token: string, yardId: string, body: Record<string, unknown>) {
-    const res = await app.api('POST', `/api/v1/yards/${yardId}/deliverables`, { token, body });
+    const res = await app.api('POST', `/api/v1/yards/${yardId}/deliverables`, {
+      token,
+      body: { contract: fullContract, ...body },
+    });
     assert.equal(res.status, 201, JSON.stringify(res.body));
     return { deliverable: res.body.deliverable, etag: res.headers.get('etag') };
   }
@@ -242,6 +251,18 @@ describe('Keel — yards, deliverables, lifecycle, verification gate', () => {
     assert.equal(checks.status, 200);
     assert.equal(checks.body.deliverable.version, 3);
 
+    // Stage is still incomplete → gate refuses with stages_incomplete first (OD-26).
+    const openStage = await app.api('POST', statusPath, { token: owner.token, body: { to: 'verified' } });
+    assert.equal(openStage.status, 422);
+    assert.equal(openStage.body.error.code, 'stages_incomplete');
+
+    // Complete the stage before checking evidence_required.
+    const doneStage = await app.api('POST', `/api/v1/stages/${deliverable.stages[0].id}/complete`, {
+      token: owner.token,
+      body: { completed: true },
+    });
+    assert.equal(doneStage.status, 200);
+
     const noEvidence = await app.api('POST', statusPath, { token: owner.token, body: { to: 'verified' } });
     assert.equal(noEvidence.status, 422);
     assert.equal(noEvidence.body.error.code, 'evidence_required');
@@ -338,5 +359,179 @@ describe('Keel — yards, deliverables, lifecycle, verification gate', () => {
     });
     assert.equal(missing.status, 404);
     assert.equal(missing.body.error.code, 'not_found');
+  });
+
+  test('OD-24: contract completeness enforced on create, patch, and leaving scoped', async () => {
+    const { owner, yard } = await freshYard();
+
+    // Missing contract object on manual create → 422 contract_incomplete.
+    const noContract = await app.api('POST', `/api/v1/yards/${yard.id}/deliverables`, {
+      token: owner.token,
+      body: { title: 'Incomplete deliverable' },
+    });
+    assert.equal(noContract.status, 422);
+    assert.equal(noContract.body.error.code, 'contract_incomplete');
+    assert.deepEqual(noContract.body.error.details.missingFields, [
+      'domainConstraint',
+      'architecturalBoundary',
+      'definitionOfDone',
+    ]);
+
+    // Whitespace-only contract field on create → 422 contract_incomplete.
+    const blankField = await app.api('POST', `/api/v1/yards/${yard.id}/deliverables`, {
+      token: owner.token,
+      body: {
+        title: 'Blank field deliverable',
+        contract: { domainConstraint: 'Payments', architecturalBoundary: '   ', definitionOfDone: 'Tests pass' },
+      },
+    });
+    assert.equal(blankField.status, 422);
+    assert.equal(blankField.body.error.code, 'contract_incomplete');
+    assert.deepEqual(blankField.body.error.details.missingFields, ['architecturalBoundary']);
+
+    // Complete deliverable allowed, then blanking a field via PATCH is refused.
+    const { deliverable } = await makeDeliverable(owner.token, yard.id, { title: 'Complete scope' });
+    const blankPatch = await app.api('PATCH', `/api/v1/deliverables/${deliverable.id}`, {
+      token: owner.token,
+      body: { contract: { definitionOfDone: '  ' } },
+      headers: { 'if-match': '"v1"' },
+    });
+    assert.equal(blankPatch.status, 422);
+    assert.equal(blankPatch.body.error.code, 'contract_incomplete');
+    assert.deepEqual(blankPatch.body.error.details.missingFields, ['definitionOfDone']);
+
+    // Simulate a pre-existing incomplete deliverable in DB: cannot leave scoped until completed.
+    const legacy = await app.pool.query<{ id: string }>(
+      `INSERT INTO deliverables
+         (yard_id, title, contract_domain_constraint, contract_architectural_boundary,
+          contract_definition_of_done, position, created_by)
+       VALUES ($1, 'Legacy draft', 'Domain only', '', '', 9, $2)
+       RETURNING id`,
+      [yard.id, owner.userId]
+    );
+    const legacyId = legacy.rows[0]!.id;
+    const blocked = await app.api('POST', `/api/v1/deliverables/${legacyId}/status`, {
+      token: owner.token,
+      body: { to: 'executing' },
+    });
+    assert.equal(blocked.status, 422);
+    assert.equal(blocked.body.error.code, 'contract_incomplete');
+    assert.deepEqual(blocked.body.error.details.missingFields, ['architecturalBoundary', 'definitionOfDone']);
+
+    // Filling the missing contract fields allows advancing past scoped.
+    const fixed = await app.api('PATCH', `/api/v1/deliverables/${legacyId}`, {
+      token: owner.token,
+      body: {
+        contract: {
+          architecturalBoundary: 'src/legacy',
+          definitionOfDone: 'Verified end to end',
+        },
+      },
+      headers: { 'if-match': '"v1"' },
+    });
+    assert.equal(fixed.status, 200);
+    const advanced = await app.api('POST', `/api/v1/deliverables/${legacyId}/status`, {
+      token: owner.token,
+      body: { to: 'executing' },
+    });
+    assert.equal(advanced.status, 200);
+    assert.equal(advanced.body.deliverable.status, 'executing');
+  });
+
+  test('OD-26: verification gate refuses incomplete stages with stages_incomplete even when evidence exists', async () => {
+    const { owner, yard } = await freshYard();
+    const { deliverable } = await makeDeliverable(owner.token, yard.id, {
+      title: 'Gated deliverable',
+      stages: [{ title: 'Stage A' }, { title: 'Stage B' }],
+    });
+    const statusPath = `/api/v1/deliverables/${deliverable.id}/status`;
+    await app.api('POST', statusPath, { token: owner.token, body: { to: 'executing' } });
+    await app.api('POST', statusPath, { token: owner.token, body: { to: 'checks_passing' } });
+
+    // Record passing manual sign-off before completing stages.
+    const signoff = await app.api('POST', `/api/v1/yards/${yard.id}/evidence/manual-signoff`, {
+      token: owner.token,
+      body: { deliverableId: deliverable.id, note: 'Reviewed spec and ready after stages.' },
+    });
+    assert.equal(signoff.status, 201);
+
+    // Complete only Stage A → Stage B remains incomplete.
+    await app.api('POST', `/api/v1/stages/${deliverable.stages[0].id}/complete`, {
+      token: owner.token,
+      body: { completed: true },
+    });
+
+    const blocked = await app.api('POST', statusPath, { token: owner.token, body: { to: 'verified' } });
+    assert.equal(blocked.status, 422);
+    assert.equal(blocked.body.error.code, 'stages_incomplete');
+    assert.deepEqual(
+      blocked.body.error.details.incompleteStages.map((s: any) => s.title),
+      ['Stage B']
+    );
+
+    // Complete Stage B → manual sign-off + complete stages unlocks verified.
+    await app.api('POST', `/api/v1/stages/${deliverable.stages[1].id}/complete`, {
+      token: owner.token,
+      body: { completed: true },
+    });
+    const verified = await app.api('POST', statusPath, { token: owner.token, body: { to: 'verified' } });
+    assert.equal(verified.status, 200);
+    assert.equal(verified.body.deliverable.status, 'verified');
+  });
+
+  test('OD-28: verified deliverables freeze title, contract, and stages', async () => {
+    const { owner, yard } = await freshYard();
+    const { deliverable } = await makeDeliverable(owner.token, yard.id, {
+      title: 'Frozen deliverable',
+      stages: [{ title: 'Ship it' }],
+    });
+    const statusPath = `/api/v1/deliverables/${deliverable.id}/status`;
+    await app.api('POST', `/api/v1/stages/${deliverable.stages[0].id}/complete`, {
+      token: owner.token,
+      body: { completed: true },
+    });
+    await app.api('POST', statusPath, { token: owner.token, body: { to: 'executing' } });
+    await app.api('POST', statusPath, { token: owner.token, body: { to: 'checks_passing' } });
+    await app.api('POST', `/api/v1/yards/${yard.id}/evidence/manual-signoff`, {
+      token: owner.token,
+      body: { deliverableId: deliverable.id, note: 'Approved for freeze test.' },
+    });
+    const verified = await app.api('POST', statusPath, { token: owner.token, body: { to: 'verified' } });
+    assert.equal(verified.status, 200);
+    const v = verified.body.deliverable.version;
+
+    // PATCH title/contract with current version → 422 deliverable_frozen.
+    const patchTitle = await app.api('PATCH', `/api/v1/deliverables/${deliverable.id}`, {
+      token: owner.token,
+      body: { title: 'Post-verification rename' },
+      headers: { 'if-match': `"v${v}"` },
+    });
+    assert.equal(patchTitle.status, 422);
+    assert.equal(patchTitle.body.error.code, 'deliverable_frozen');
+
+    const patchContract = await app.api('PATCH', `/api/v1/deliverables/${deliverable.id}`, {
+      token: owner.token,
+      body: { contract: { definitionOfDone: 'Moving the goalposts' } },
+      headers: { 'if-match': `"v${v}"` },
+    });
+    assert.equal(patchContract.status, 422);
+    assert.equal(patchContract.body.error.code, 'deliverable_frozen');
+
+    // Stale version still reports 409 version_conflict first.
+    const stale = await app.api('PATCH', `/api/v1/deliverables/${deliverable.id}`, {
+      token: owner.token,
+      body: { title: 'Stale edit' },
+      headers: { 'if-match': '"v1"' },
+    });
+    assert.equal(stale.status, 409);
+    assert.equal(stale.body.error.code, 'version_conflict');
+
+    // Stage toggle on verified deliverable → 422 deliverable_frozen.
+    const reopen = await app.api('POST', `/api/v1/stages/${deliverable.stages[0].id}/complete`, {
+      token: owner.token,
+      body: { completed: false },
+    });
+    assert.equal(reopen.status, 422);
+    assert.equal(reopen.body.error.code, 'deliverable_frozen');
   });
 });

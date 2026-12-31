@@ -1,14 +1,31 @@
-import { useState } from 'react';
-import { Check, MessageSquare, ShieldCheck, X } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { ArrowRight, Check, MessageSquare, ShieldCheck, UserCheck, X } from 'lucide-react';
 import { api, toApiError, type ApiError } from '../../lib/api.ts';
-import { APPROVAL_KIND_LABEL, APPROVAL_STATUS_LABEL, errorMeta, errorTitle, type Tone } from '../../lib/describe.ts';
+import {
+  APPROVAL_KIND_LABEL,
+  APPROVAL_STATUS_LABEL,
+  DOCUMENT_KIND_LABEL,
+  STATUS_LABEL,
+  STATUS_TONE,
+  asDocumentDraftProposal,
+  errorMeta,
+  errorTitle,
+  type Tone,
+} from '../../lib/describe.ts';
 import { formatDateTime, relativeTime, shortId } from '../../lib/format.ts';
-import { roleAtLeast, type Approval, type DeliverableDraftProposal, type Member, type OrgRole } from '../../lib/types.ts';
-import { useAuth } from '../../state/auth.tsx';
+import {
+  roleAtLeast,
+  type Approval,
+  type DeliverableDraftProposal,
+  type DeliverableStatus,
+  type Member,
+  type OrgRole,
+  type StatusTransitionProposal,
+} from '../../lib/types.ts';
 import { useToast } from '../../state/toast.tsx';
 import { Button } from '../../components/ui/Button.tsx';
 import { Chip } from '../../components/ui/Badge.tsx';
-import { Field, Textarea, useFieldIds } from '../../components/ui/Field.tsx';
+import { Field, Select, Textarea, useFieldIds } from '../../components/ui/Field.tsx';
 import { SectionHeading } from '../../components/ui/SectionHeading.tsx';
 import { EmptyState, ErrorState, Skeleton } from '../../components/ui/States.tsx';
 
@@ -18,10 +35,13 @@ interface ApprovalsTabProps {
   error: ApiError | null;
   onRetry(): void;
   role: OrgRole;
+  /** The signed-in user, so the card knows whether it is theirs to decide. */
+  currentUserId: string;
   members: Member[];
   /** yardId → yard name, for org-wide views that span several yards. */
   yardLabels?: Record<string, string>;
-  onDecided(): void;
+  /** Called after any decision or assignment so the host can reload. */
+  onChanged(): void;
 }
 
 export function ApprovalsTab({
@@ -30,9 +50,10 @@ export function ApprovalsTab({
   error,
   onRetry,
   role,
+  currentUserId,
   members,
   yardLabels,
-  onDecided,
+  onChanged,
 }: ApprovalsTabProps) {
   const pending = approvals
     .filter((a) => a.status === 'pending')
@@ -59,7 +80,7 @@ export function ApprovalsTab({
       <EmptyState
         icon={<ShieldCheck />}
         title="No approvals yet"
-        description="When an agent drafts a deliverable, the proposal lands here for a human to approve or reject before anything is created in the yard."
+        description="When an agent drafts a deliverable, drafts a document or proposes a status move, the proposal lands here for a human to approve or reject before anything changes in the yard."
       />
     );
   }
@@ -77,9 +98,10 @@ export function ApprovalsTab({
               key={a.id}
               approval={a}
               role={role}
+              currentUserId={currentUserId}
               members={members}
               yardLabel={yardLabels?.[a.yardId]}
-              onDecided={onDecided}
+              onChanged={onChanged}
             />
           ))}
         </section>
@@ -95,9 +117,10 @@ export function ApprovalsTab({
               key={a.id}
               approval={a}
               role={role}
+              currentUserId={currentUserId}
               members={members}
               yardLabel={yardLabels?.[a.yardId]}
-              onDecided={onDecided}
+              onChanged={onChanged}
             />
           ))}
         </section>
@@ -108,7 +131,7 @@ export function ApprovalsTab({
 
 // ---------------------------------------------------------------------------
 
-const STATUS_TONE: Record<string, Tone> = {
+const STATUS_TONE_MAP: Record<string, Tone> = {
   pending: 'warn',
   approved: 'ok',
   applied: 'ok',
@@ -118,27 +141,41 @@ const STATUS_TONE: Record<string, Tone> = {
 interface ApprovalCardProps {
   approval: Approval;
   role: OrgRole;
+  currentUserId: string;
   members: Member[];
   yardLabel?: string;
-  onDecided(): void;
+  onChanged(): void;
 }
 
-function ApprovalCard({ approval: a, role, members, yardLabel, onDecided }: ApprovalCardProps) {
-  const { session } = useAuth();
+function ApprovalCard({ approval: a, role, currentUserId, members, yardLabel, onChanged }: ApprovalCardProps) {
   const toast = useToast();
   const ids = useFieldIds('approval-note');
+  const assignIds = useFieldIds('approval-assign');
   const [note, setNote] = useState('');
-  const [busy, setBusy] = useState<'approved' | 'rejected' | null>(null);
+  const [busy, setBusy] = useState<'approved' | 'rejected' | 'assign' | null>(null);
+  const [assignTarget, setAssignTarget] = useState(a.assignedTo ?? '');
+
+  useEffect(() => {
+    setAssignTarget(a.assignedTo ?? '');
+  }, [a.assignedTo]);
 
   const pending = a.status === 'pending';
-  const isSelf = Boolean(session && a.requestedBy === session.user.id);
+  const isTransition = a.kind === 'status_transition';
+  const isDocument = a.kind === 'document_draft';
+  const isSelf = Boolean(currentUserId && a.requestedBy === currentUserId);
   const canDecideRole = roleAtLeast(role, 'supervisor');
   const selfBlocked = isSelf && role !== 'owner' && role !== 'admin';
-  const canDecide = pending && canDecideRole && !selfBlocked;
+  const isAssignedToOther = pending && a.assignedTo !== null && a.assignedTo !== currentUserId;
+  const canDecide = pending && canDecideRole && !selfBlocked && !isAssignedToOther;
+  const canAssign = pending && canDecideRole;
 
   const requester = memberName(members, a.requestedBy);
   const decider = a.decidedBy ? memberName(members, a.decidedBy) : null;
+  const assigneeName = a.assignedTo ? memberName(members, a.assignedTo) : null;
+  const eligibleDeciders = members.filter((m) => roleAtLeast(m.role, 'supervisor'));
   const draft = a.kind === 'deliverable_draft' ? parseDraftProposal(a.proposal) : null;
+  const transition = isTransition ? parseTransitionProposal(a.proposal) : null;
+  const docDraft = isDocument ? asDocumentDraftProposal(a.proposal) : null;
 
   async function decide(decision: 'approved' | 'rejected') {
     if (!canDecide || busy) return;
@@ -147,23 +184,65 @@ function ApprovalCard({ approval: a, role, members, yardLabel, onDecided }: Appr
       const cleanNote = note.trim();
       const res = await api.decideApproval(a.id, { decision, ...(cleanNote ? { note: cleanNote } : {}) });
       if (decision === 'approved') {
-        toast.success(
-          'Draft approved',
-          res.deliverable ? `“${res.deliverable.title}” was created in the yard.` : 'The proposal was applied.'
-        );
+        if (isTransition) {
+          toast.success(
+            'Status change approved',
+            res.deliverable
+              ? `“${res.deliverable.title}” moved to ${STATUS_LABEL[res.deliverable.status]}.`
+              : 'The deliverable was moved.'
+          );
+        } else if (isDocument) {
+          toast.success(
+            'Document created',
+            res.document ? `“${res.document.title}” was added to Documents.` : 'The document draft was applied.'
+          );
+        } else {
+          toast.success(
+            'Draft approved',
+            res.deliverable ? `“${res.deliverable.title}” was created in the yard.` : 'The proposal was applied.'
+          );
+        }
+      } else if (isTransition) {
+        toast.info('Status change rejected', cleanNote ? 'Your note was recorded in the logbook.' : 'The status is unchanged.');
+      } else if (isDocument) {
+        toast.info('Document draft rejected', cleanNote ? 'Your note was recorded in the logbook.' : 'No document was created.');
       } else {
         toast.info('Draft rejected', cleanNote ? 'Your note was recorded in the logbook.' : 'No changes were made.');
       }
       setNote('');
-      onDecided();
+      onChanged();
     } catch (err) {
       const e = toApiError(err);
       if (e.status === 409) {
         toast.error(errorTitle(e), e.message, errorMeta(e));
-        onDecided();
+        onChanged();
       } else {
         toast.error(errorTitle(e), e.message, errorMeta(e));
       }
+    } finally {
+      setBusy(null);
+    }
+  }
+
+  async function assign() {
+    if (!canAssign || busy) return;
+    const assigneeId = assignTarget === '' ? null : assignTarget;
+    setBusy('assign');
+    try {
+      await api.assignApproval(a.id, assigneeId);
+      if (assigneeId) {
+        toast.success(
+          'Approval assigned',
+          `${memberName(members, assigneeId)} is now the only decider until it is reassigned or returned to the pool.`
+        );
+      } else {
+        toast.success('Returned to the pool', 'Any supervisor, admin or owner can decide it again.');
+      }
+      onChanged();
+    } catch (err) {
+      const e = toApiError(err);
+      toast.error(errorTitle(e), e.message, errorMeta(e));
+      if (e.status === 409) onChanged();
     } finally {
       setBusy(null);
     }
@@ -173,7 +252,8 @@ function ApprovalCard({ approval: a, role, members, yardLabel, onDecided }: Appr
     <article className="rounded-[10px] border border-line bg-surface p-4 surface-sheen sm:p-5">
       <div className="flex flex-wrap items-center gap-2">
         <Chip tone={pending ? 'warn' : 'neutral'}>{APPROVAL_KIND_LABEL[a.kind] ?? a.kind}</Chip>
-        {!pending && <Chip tone={STATUS_TONE[a.status] ?? 'neutral'}>{APPROVAL_STATUS_LABEL[a.status] ?? a.status}</Chip>}
+        {!pending && <Chip tone={STATUS_TONE_MAP[a.status] ?? 'neutral'}>{APPROVAL_STATUS_LABEL[a.status] ?? a.status}</Chip>}
+        {pending && assigneeName && <Chip tone="ok">Assigned · {assigneeName}</Chip>}
         {yardLabel && <Chip>{yardLabel}</Chip>}
         <time
           className="ml-auto shrink-0 text-[11.5px] text-fg-subtle"
@@ -185,7 +265,7 @@ function ApprovalCard({ approval: a, role, members, yardLabel, onDecided }: Appr
       </div>
 
       <h3 className="mt-3 text-[15px] font-semibold leading-snug tracking-[-0.01em] text-fg">
-        {draft ? draft.title : a.summary}
+        {docDraft ? docDraft.title : draft ? draft.title : transition ? transition.deliverableTitle : a.summary}
       </h3>
       <p className="mt-1 text-[12.5px] leading-relaxed text-fg-muted">
         Requested by {requester}
@@ -214,65 +294,147 @@ function ApprovalCard({ approval: a, role, members, yardLabel, onDecided }: Appr
             </>
           )}
         </div>
+      ) : transition ? (
+        <div className="mt-4 rounded-[8px] border border-line bg-ink/40 p-3.5">
+          <p className="mono-label mb-2 text-fg-subtle">Proposed move</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <Chip tone={STATUS_TONE[transition.from] ?? 'neutral'}>{STATUS_LABEL[transition.from] ?? transition.from}</Chip>
+            <ArrowRight className="size-3.5 shrink-0 text-fg-subtle" aria-hidden="true" />
+            <Chip tone={STATUS_TONE[transition.to] ?? 'neutral'}>{STATUS_LABEL[transition.to] ?? transition.to}</Chip>
+          </div>
+          <p className="mt-3 text-[12.5px] leading-relaxed text-fg/90">{transition.rationale}</p>
+        </div>
+      ) : isDocument && docDraft ? (
+        <div className="mt-4 rounded-[8px] border border-line bg-ink/40 p-3.5">
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="mono-label text-fg-subtle">Proposed document</p>
+            <Chip>{DOCUMENT_KIND_LABEL[docDraft.kind] ?? docDraft.kind}</Chip>
+            {docDraft.deliverableTitle && (
+              <span className="text-[12px] text-fg-muted">for {docDraft.deliverableTitle}</span>
+            )}
+          </div>
+          <pre className="mt-2.5 max-h-[280px] overflow-auto whitespace-pre-wrap break-words rounded-[6px] border border-line bg-ink/50 p-3 font-sans text-[12.5px] leading-relaxed text-fg/90">
+            {docDraft.body}
+          </pre>
+        </div>
       ) : (
         <p className="mt-3 text-[12.5px] leading-relaxed text-fg-muted">{a.summary}</p>
       )}
 
       {pending ? (
-        <div className="mt-4 space-y-3 border-t border-line pt-4">
-          {canDecide ? (
-            <>
-              <Field label="Note" htmlFor={ids.id} optional hint="why — recorded in the logbook">
-                <Textarea
-                  id={ids.id}
-                  rows={2}
-                  value={note}
-                  onChange={(e) => setNote(e.target.value)}
-                  placeholder={role === 'owner' || role === 'admin' ? undefined : 'Optional context for the requester'}
-                  maxLength={1000}
+        <>
+          {canAssign && (
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-3">
+              <Chip tone={a.assignedTo ? 'ok' : 'neutral'} icon={<UserCheck />}>
+                {a.assignedTo ? `Assigned to ${assigneeName}` : 'Open to any decider'}
+              </Chip>
+              <div className="ml-auto flex flex-wrap items-center gap-2">
+                <label className="sr-only" htmlFor={assignIds.id}>
+                  Assign decider
+                </label>
+                <Select
+                  id={assignIds.id}
+                  value={assignTarget}
+                  onChange={(e) => setAssignTarget(e.target.value)}
                   disabled={busy !== null}
-                />
-              </Field>
-              <div className="flex flex-wrap items-center justify-end gap-2">
-                <span className="mr-auto hidden items-center gap-1.5 text-[11.5px] text-fg-subtle sm:inline-flex">
-                  <MessageSquare className="size-3.5" aria-hidden="true" />
-                  Approving creates the deliverable; rejecting leaves the yard unchanged.
-                </span>
-                <Button
-                  variant="danger"
-                  icon={<X />}
-                  loading={busy === 'rejected'}
-                  disabled={busy !== null}
-                  onClick={() => decide('rejected')}
+                  className="w-auto min-w-[170px]"
                 >
-                  Reject
-                </Button>
+                  <option value="">Anyone (pool)</option>
+                  {eligibleDeciders.map((m) => (
+                    <option key={m.userId} value={m.userId}>
+                      {m.name}
+                    </option>
+                  ))}
+                </Select>
                 <Button
-                  variant="ok"
-                  icon={<Check />}
-                  loading={busy === 'approved'}
-                  disabled={busy !== null}
-                  onClick={() => decide('approved')}
+                  variant="secondary"
+                  size="sm"
+                  loading={busy === 'assign'}
+                  disabled={busy !== null || assignTarget === (a.assignedTo ?? '')}
+                  onClick={assign}
                 >
-                  Approve & create deliverable
+                  {a.assignedTo ? 'Reassign' : 'Assign'}
                 </Button>
               </div>
-            </>
-          ) : (
-            <p className="text-[12.5px] text-fg-subtle">
-              {!canDecideRole
-                ? 'Only supervisors, admins and owners can decide approvals.'
-                : selfBlocked
-                  ? 'You requested this draft — an owner, admin or another supervisor has to decide it.'
-                  : 'This approval can no longer be decided.'}
-            </p>
+            </div>
           )}
-        </div>
+          <div className="mt-4 space-y-3 border-t border-line pt-4">
+            {canDecide ? (
+              <>
+                <Field label="Note" htmlFor={ids.id} optional hint="why — recorded in the logbook">
+                  <Textarea
+                    id={ids.id}
+                    rows={2}
+                    value={note}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder={role === 'owner' || role === 'admin' ? undefined : 'Optional context for the requester'}
+                    maxLength={1000}
+                    disabled={busy !== null}
+                  />
+                </Field>
+                <div className="flex flex-wrap items-center justify-end gap-2">
+                  <span className="mr-auto hidden items-center gap-1.5 text-[11.5px] text-fg-subtle sm:inline-flex">
+                    <MessageSquare className="size-3.5" aria-hidden="true" />
+                    {isTransition
+                      ? 'Approving moves the deliverable; rejecting leaves its status unchanged.'
+                      : isDocument
+                        ? 'Approving creates the document in Documents; rejecting leaves the yard unchanged.'
+                        : 'Approving creates the deliverable; rejecting leaves the yard unchanged.'}
+                  </span>
+                  <Button
+                    variant="danger"
+                    icon={<X />}
+                    loading={busy === 'rejected'}
+                    disabled={busy !== null}
+                    onClick={() => decide('rejected')}
+                  >
+                    Reject
+                  </Button>
+                  <Button
+                    variant="ok"
+                    icon={<Check />}
+                    loading={busy === 'approved'}
+                    disabled={busy !== null}
+                    onClick={() => decide('approved')}
+                  >
+                    {isTransition
+                      ? 'Approve & move deliverable'
+                      : isDocument
+                        ? 'Approve & create document'
+                        : 'Approve & create deliverable'}
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <p className="text-[12.5px] text-fg-subtle">
+                {!canDecideRole
+                  ? 'Only supervisors, admins and owners can decide approvals.'
+                  : selfBlocked
+                    ? isTransition
+                      ? 'You requested this move — an owner, admin or another supervisor has to decide it.'
+                      : isDocument
+                        ? 'You requested this document draft — an owner, admin or another supervisor has to decide it.'
+                        : 'You requested this draft — an owner, admin or another supervisor has to decide it.'
+                    : isAssignedToOther
+                      ? `Assigned to ${assigneeName} — only the assigned decider can decide it. A supervisor can reassign it or return it to the pool.`
+                      : 'This approval can no longer be decided.'}
+              </p>
+            )}
+          </div>
+        </>
       ) : (
         <p className="mt-4 border-t border-line pt-3 text-[12px] text-fg-subtle">
-          {decider ? (a.status === 'rejected' ? `Rejected by ${decider}` : `Approved by ${decider}`) : APPROVAL_STATUS_LABEL[a.status]}
+          {decider
+            ? a.status === 'rejected'
+              ? `Rejected by ${decider}`
+              : a.status === 'applied'
+                ? `Approved & applied by ${decider}`
+                : `Approved by ${decider}`
+            : APPROVAL_STATUS_LABEL[a.status]}
           {a.decidedAt ? ` · ${formatDateTime(a.decidedAt)}` : ''}
           {a.decisionNote ? ` — “${a.decisionNote}”` : ''}
+          {a.documentId ? ` · document ${shortId(a.documentId)}` : ''}
+          {a.assignedTo ? ` · assigned to ${memberName(members, a.assignedTo)}` : ''}
         </p>
       )}
     </article>
@@ -313,5 +475,22 @@ function parseDraftProposal(proposal: Record<string, unknown>): DeliverableDraft
       definitionOfDone: typeof c.definitionOfDone === 'string' ? c.definitionOfDone : '',
     },
     stages,
+  };
+}
+
+function isDeliverableStatus(v: unknown): v is DeliverableStatus {
+  return v === 'scoped' || v === 'executing' || v === 'checks_passing' || v === 'verified';
+}
+
+/** Defensive read of a status_transition proposal: unknown shapes fall back to the summary. */
+function parseTransitionProposal(proposal: Record<string, unknown>): StatusTransitionProposal | null {
+  if (!isDeliverableStatus(proposal.from) || !isDeliverableStatus(proposal.to)) return null;
+  if (typeof proposal.rationale !== 'string' || !proposal.rationale.trim()) return null;
+  if (typeof proposal.deliverableTitle !== 'string' || !proposal.deliverableTitle.trim()) return null;
+  return {
+    from: proposal.from,
+    to: proposal.to,
+    rationale: proposal.rationale,
+    deliverableTitle: proposal.deliverableTitle,
   };
 }

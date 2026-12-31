@@ -6,7 +6,7 @@ export type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'ok';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 const BASE =
-  'inline-flex select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-[5px] font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 active:translate-y-px disabled:pointer-events-none disabled:opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
+  'inline-flex select-none items-center justify-center gap-1.5 whitespace-nowrap rounded-[5px] font-medium transition-[background-color,border-color,color,box-shadow,transform] duration-150 active:translate-y-px disabled:pointer-events-none disabled:cursor-not-allowed focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
 
 const SIZES: Record<ButtonSize, string> = {
   sm: 'h-8 px-3 text-[12.5px]',
@@ -15,11 +15,14 @@ const SIZES: Record<ButtonSize, string> = {
 };
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-fg text-ink shadow-[inset_0_-1px_0_rgb(0_0_0/0.14)] hover:bg-white',
-  secondary: 'border border-line bg-white/[0.03] text-fg hover:border-line-strong hover:bg-white/[0.06]',
-  ghost: 'text-fg-muted hover:bg-white/[0.05] hover:text-fg',
-  danger: 'border border-danger/30 bg-danger/10 text-danger hover:border-danger/50 hover:bg-danger/15',
-  ok: 'bg-ok-strong text-[#03130c] shadow-[inset_0_-1px_0_rgb(0_0_0/0.18)] hover:bg-[hsl(158_64%_50%)]',
+  primary:
+    'bg-fg text-ink shadow-[inset_0_-1px_0_rgb(0_0_0/0.14)] hover:bg-white disabled:border disabled:border-line disabled:bg-overlay disabled:text-fg-muted disabled:shadow-none',
+  secondary:
+    'border border-line bg-white/[0.03] text-fg hover:border-line-strong hover:bg-white/[0.06] disabled:border-line disabled:bg-surface disabled:text-fg-subtle',
+  ghost: 'text-fg-muted hover:bg-white/[0.05] hover:text-fg disabled:text-fg-subtle',
+  danger:
+    'border border-danger/30 bg-danger/10 text-danger hover:border-danger/50 hover:bg-danger/15 disabled:border-line disabled:bg-overlay disabled:text-fg-muted',
+  ok: 'bg-ok-strong text-ok-ink shadow-[inset_0_-1px_0_rgb(0_0_0/0.18)] hover:bg-ok-strong-hover disabled:border disabled:border-line-strong disabled:bg-overlay disabled:text-fg-muted disabled:shadow-none',
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

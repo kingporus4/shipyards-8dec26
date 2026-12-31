@@ -4,10 +4,11 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
-import { api, ApiError, setUnauthorizedHandler, toApiError } from '../lib/api.ts';
+import { api, ApiError, setForbiddenHandler, setUnauthorizedHandler, toApiError } from '../lib/api.ts';
 import { clearLegacyStoredSession } from '../lib/session.ts';
 import type { MeResponse, MyOrganization, User } from '../lib/types.ts';
 
@@ -47,6 +48,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [meLoading, setMeLoading] = useState<boolean>(true);
   const [meError, setMeError] = useState<ApiError | null>(null);
 
+  const forbiddenRefreshRef = useRef<boolean>(false);
+
   // Any 401 outside login/register and the boot /me probe means the session is gone.
   useEffect(() => {
     setUnauthorizedHandler(() => {
@@ -56,6 +59,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setMeLoading(false);
     });
     return () => setUnauthorizedHandler(null);
+  }, []);
+
+  // Any 403 may mean our role changed on the server — silently reconcile /me so RoleChip stays accurate.
+  useEffect(() => {
+    setForbiddenHandler(() => {
+      if (forbiddenRefreshRef.current) return;
+      forbiddenRefreshRef.current = true;
+      api
+        .me({ skipAuthHandler: true })
+        .then((res) => {
+          setMe(res);
+          setActiveOrgId((prev) => reconcileOrgId(prev, res.organizations));
+        })
+        .catch(() => {
+          // Keep the original 403 surface intact if the background refresh fails.
+        })
+        .finally(() => {
+          forbiddenRefreshRef.current = false;
+        });
+    });
+    return () => setForbiddenHandler(null);
   }, []);
 
   // Remove any legacy bearer token left in localStorage and probe the cookie session on boot.

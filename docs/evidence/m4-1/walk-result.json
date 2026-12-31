@@ -1,0 +1,465 @@
+{
+  "runId": "538659",
+  "startedAt": "2026-12-31T08:55:16.429Z",
+  "finishedAt": "2026-12-31T08:55:29.955Z",
+  "entities": {
+    "owner": {
+      "id": "0402cc1c-4baf-47d3-827a-445de4eb524f",
+      "email": "grace.538659@m41.local",
+      "name": "Grace Owner"
+    },
+    "builder": {
+      "id": "5472b22d-7b08-48fc-b593-c5f7b3e1e8e6",
+      "email": "ada.538659@m41.local",
+      "name": "Ada Builder"
+    },
+    "reviewer": {
+      "id": "1e73308b-98b5-474b-9aa0-7a5534000975",
+      "email": "rita.538659@m41.local",
+      "name": "Rita Reviewer"
+    },
+    "outsider": {
+      "id": "66ca6edc-7691-48b6-8fd4-5e1b53e38e93",
+      "email": "otto.538659@m41.local",
+      "name": "Otto Outsider"
+    },
+    "otherOwner": {
+      "id": "2fd34d01-339d-4572-90f3-4ae1dba321fe",
+      "email": "bea.538659@m41.local",
+      "name": "Bea Owner"
+    },
+    "orgId": "dc2b15f9-1461-4466-a2b9-76115bba60ef",
+    "orgBId": "7b6fcc1b-af14-4fe3-a756-3f3b67815394",
+    "yardId": "21738089-47b6-4526-a783-522b15c9be02",
+    "deliverableId": "8687dd92-d182-4e9d-9776-559a62acae03",
+    "designStageId": "ef2a2dab-428f-4ce2-b057-666a0fd206fb",
+    "github": {
+      "repo": "expressjs/express",
+      "defaultBranch": "master",
+      "headShaAtWalk": "2b40687138943154feb41dbf378b3c795db54c72",
+      "readmeBytes": 10087,
+      "packageBytes": 2762
+    },
+    "qaRunId": "5b402bd9-8812-4d0a-b2e2-b3efca998727",
+    "qaEvaluationId": "10141961-6057-4c1b-9d77-bfb65d2e65dd",
+    "qaEvidenceId": "961218a4-5017-4da0-aee3-f9cb6dc88c85",
+    "draftRunId": "1ccc020b-7ce3-46d1-84d0-09e21fd4ce6d",
+    "qaContextLine": "Test plan context: Yard v1 · Deliverable v1 · Evidence ×0 · Repository @2b40687 ×2 · 14520 B · Secret assignments ×1, Email addresses ×8 · qa-engineer v1.0.0",
+    "redactions": [
+      {
+        "kind": "secret_assignment",
+        "count": 1
+      },
+      {
+        "kind": "email",
+        "count": 8
+      }
+    ],
+    "dbRows": 1,
+    "dbEvents": [
+      {
+        "verb": "repository.connected",
+        "n": 1
+      },
+      {
+        "verb": "repository.disconnected",
+        "n": 1
+      }
+    ],
+    "connectionId": "e272bfb9-a575-4cd7-acc9-21d8c41e76ce"
+  },
+  "screenshots": [
+    "01-repository-empty-owner.png",
+    "02-repository-connected-owner.png",
+    "03-repository-file-content.png",
+    "04-specialist-panel-repository-context.png",
+    "05-repository-reviewer-readonly.png",
+    "06-repository-mobile-connected.png",
+    "07-repository-disconnected-owner.png",
+    "08-logbook-repository-disconnected.png",
+    "09-logbook-repository-connected.png"
+  ],
+  "checks": [
+    {
+      "name": "setup: Harbor Billing, Billing engine (Design complete, Build open), five accounts",
+      "ok": true,
+      "yardId": "21738089-47b6-4526-a783-522b15c9be02",
+      "deliverableId": "8687dd92-d182-4e9d-9776-559a62acae03"
+    },
+    {
+      "name": "before connect: GET repository is 200 with connection null",
+      "ok": true
+    },
+    {
+      "name": "before connect: GET repository context is 404 repository_not_connected",
+      "ok": true,
+      "status": 404,
+      "code": "repository_not_connected"
+    },
+    {
+      "name": "connect refusals: builder 403, reviewer 403, outsider 403, other-org owner 403, anonymous 401",
+      "ok": true,
+      "statuses": {
+        "builder": 403,
+        "reviewer": 403,
+        "outsider": 403,
+        "otherOrgOwner": 403,
+        "anonymous": 401
+      }
+    },
+    {
+      "name": "connect rejects invalid repo (400 invalid_repo) and invalid path (400 invalid_path); nothing is connected",
+      "ok": true,
+      "invalidRepo": "invalid_repo",
+      "invalidPath": "invalid_path",
+      "invalidPathDetails": {
+        "invalidPaths": [
+          "../etc/passwd"
+        ]
+      }
+    },
+    {
+      "name": "connect refuses a repo the server token cannot see (422 repo_not_found) and nothing is connected",
+      "ok": true,
+      "status": 422,
+      "code": "repo_not_found",
+      "note": "no GITHUB_TOKEN in this walk: an unknown/private repo is not readable"
+    },
+    {
+      "name": "owner UI: Repository tab shows the empty state and the connect form (default paths README.md)",
+      "ok": true,
+      "screenshot": "01-repository-empty-owner.png"
+    },
+    {
+      "name": "owner UI: Connect repository pins expressjs/express and shows the connected card",
+      "ok": true,
+      "screenshot": "02-repository-connected-owner.png",
+      "connectionId": "e272bfb9-a575-4cd7-acc9-21d8c41e76ce"
+    },
+    {
+      "name": "connection is pinned to one commit SHA of the default branch (40 hex, matches GitHub HEAD at connect time)",
+      "ok": true,
+      "ref": "2b40687138943154feb41dbf378b3c795db54c72",
+      "headAtWalk": "2b40687138943154feb41dbf378b3c795db54c72",
+      "headAtCheck": "2b40687138943154feb41dbf378b3c795db54c72",
+      "commitMessage": "refactor: use spread syntax, name functions and simplify helpers (#6136)",
+      "commitAuthor": "Ayoub-Mabrouk"
+    },
+    {
+      "name": "connection fields: provider github, public, default branch, connected by Grace Owner, declared paths in order",
+      "ok": true,
+      "defaultBranch": "master",
+      "isPrivate": false,
+      "connectedByName": "Grace Owner",
+      "paths": [
+        "Readme.md",
+        "package.json",
+        "docs/missing.md"
+      ]
+    },
+    {
+      "name": "snapshot: 2 files read (Readme.md, package.json), docs/missing.md recorded as missing, no unread/omitted, byte total is the two GitHub sizes",
+      "ok": true,
+      "files": [
+        {
+          "path": "Readme.md",
+          "sha": "06917b21ffb8bdc93dad08e73e010d7b3e0a1483",
+          "bytes": 10087,
+          "truncated": false
+        },
+        {
+          "path": "package.json",
+          "sha": "65dedc85bb2d523f3ea9c82901a484ad3ae7efae",
+          "bytes": 2762,
+          "truncated": false
+        }
+      ],
+      "missing": [
+        "docs/missing.md"
+      ],
+      "totalBytes": 12849,
+      "expectedBytes": 12849
+    },
+    {
+      "name": "repository context returns the two file contents at the pinned commit, byte-identical to GitHub raw",
+      "ok": true,
+      "status": 200,
+      "ref": "2b40687138943154feb41dbf378b3c795db54c72",
+      "readmeChars": 10084,
+      "packageChars": 2762
+    },
+    {
+      "name": "owner UI: Readme.md expands to its snapshot content; missing path and pinned SHA are shown",
+      "ok": true,
+      "screenshot": "03-repository-file-content.png",
+      "previewChars": 10084
+    },
+    {
+      "name": "context read: owner/builder/reviewer 200 with content; outsider 403, other-org owner 403, anonymous 401",
+      "ok": true,
+      "statuses": {
+        "owner": 200,
+        "builder": 200,
+        "reviewer": 200,
+        "outsider": 403,
+        "otherOrgOwner": 403,
+        "anonymous": 401
+      }
+    },
+    {
+      "name": "repository read: outsiders refused 403/401 and only members see the connection",
+      "ok": true,
+      "statuses": {
+        "owner": 200,
+        "builder": 200,
+        "reviewer": 200,
+        "outsider": 403,
+        "otherOrgOwner": 403,
+        "anonymous": 401
+      }
+    },
+    {
+      "name": "connect while connected is refused 409 already_connected with the active repo",
+      "ok": true,
+      "status": 409,
+      "code": "already_connected",
+      "details": {
+        "yardId": "21738089-47b6-4526-a783-522b15c9be02",
+        "repo": "expressjs/express",
+        "connectionId": "e272bfb9-a575-4cd7-acc9-21d8c41e76ce"
+      }
+    },
+    {
+      "name": "disconnect refusals: builder 403, reviewer 403, outsider 403, other-org owner 403, anonymous 401; the connection stays active",
+      "ok": true,
+      "statuses": {
+        "builder": 403,
+        "reviewer": 403,
+        "outsider": 403,
+        "otherOrgOwner": 403,
+        "anonymous": 401
+      }
+    },
+    {
+      "name": "no repository response carries a token or credential (connection, context)",
+      "ok": true,
+      "note": "the walk server has no GITHUB_TOKEN set; the token is server-side only by design"
+    },
+    {
+      "name": "draft-deliverable run does not declare the repository source (sources yard + deliverables; no repository in context)",
+      "ok": true,
+      "runId": "1ccc020b-7ce3-46d1-84d0-09e21fd4ce6d",
+      "kinds": [
+        "yard",
+        "deliverables"
+      ],
+      "contractVersion": 2
+    },
+    {
+      "name": "Ada UI: Write test plan runs qa-engineer; the panel line shows the repository at the pinned commit",
+      "ok": true,
+      "screenshot": "04-specialist-panel-repository-context.png",
+      "runId": "5b402bd9-8812-4d0a-b2e2-b3efca998727",
+      "contextLine": "Test plan context: Yard v1 · Deliverable v1 · Evidence ×0 · Repository @2b40687 ×2 · 14520 B · Secret assignments ×1, Email addresses ×8 · qa-engineer v1.0.0"
+    },
+    {
+      "name": "QA run context manifest records the repository source at the pinned commit (ref = repo + commit SHA, rows 2)",
+      "ok": true,
+      "runId": "5b402bd9-8812-4d0a-b2e2-b3efca998727",
+      "kinds": [
+        "yard",
+        "deliverable",
+        "evidence",
+        "repository"
+      ],
+      "repositorySource": {
+        "kind": "repository",
+        "refs": [
+          {
+            "id": "expressjs/express",
+            "version": "2b40687138943154feb41dbf378b3c795db54c72"
+          }
+        ],
+        "rows": 2,
+        "bytes": 14046,
+        "label": "Repository snapshot",
+        "truncated": false
+      },
+      "agent": "qa-engineer v1.0.0",
+      "provider": "stub/stub-1"
+    },
+    {
+      "name": "QA run input context carries the snapshot files (repo, ref, 2 files, missing path, pinned SHA on the run row)",
+      "ok": true,
+      "repoValueKeys": [
+        "ref",
+        "repo",
+        "files",
+        "commit",
+        "missing",
+        "omitted"
+      ],
+      "files": [
+        {
+          "path": "Readme.md",
+          "chars": 10084,
+          "truncated": false
+        },
+        {
+          "path": "package.json",
+          "chars": 2736,
+          "truncated": false
+        }
+      ]
+    },
+    {
+      "name": "redaction: emails in package.json are redacted in the run context; the stored snapshot stays raw",
+      "ok": true,
+      "redactions": [
+        {
+          "kind": "secret_assignment",
+          "count": 1
+        },
+        {
+          "kind": "email",
+          "count": 8
+        }
+      ],
+      "runPackageHasRawEmail": false,
+      "snapshotHasRawEmail": true
+    },
+    {
+      "name": "reviewer UI: sees the connected repository and snapshot; no Disconnect button and no connect form",
+      "ok": true,
+      "screenshot": "05-repository-reviewer-readonly.png",
+      "disconnectButtons": 0,
+      "roleNote": 1
+    },
+    {
+      "name": "mobile 390x844: Repository tab renders the connected snapshot with no horizontal overflow",
+      "ok": true,
+      "screenshot": "06-repository-mobile-connected.png",
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "bodyScrollWidth": 390
+    },
+    {
+      "name": "owner UI: Disconnect repository returns the Repository tab to the empty state",
+      "ok": true,
+      "screenshot": "07-repository-disconnected-owner.png"
+    },
+    {
+      "name": "after disconnect: GET repository is null; context reads are 404 repository_not_connected for owner and reviewer; a second disconnect is 404",
+      "ok": true,
+      "owner": {
+        "status": 404,
+        "code": "repository_not_connected"
+      },
+      "reviewer": {
+        "status": 404,
+        "code": "repository_not_connected"
+      },
+      "secondDelete": 404
+    },
+    {
+      "name": "owner UI: Logbook tab shows Repository connected and Repository disconnected with repo, pinned SHA and paths",
+      "ok": true,
+      "screenshots": "08-logbook-repository-disconnected.png, 09-logbook-repository-connected.png",
+      "expectedConnected": "expressjs/express · @ 2b40687 · public · Readme.md, package.json, docs/missing.md",
+      "expectedDisconnected": "expressjs/express · pinned at 2b40687"
+    },
+    {
+      "name": "logbook API: exactly one repository.connected and one repository.disconnected, by Grace Owner, payloads carry ref/repo/paths, no file content and no token",
+      "ok": true,
+      "connected": {
+        "verb": "repository.connected",
+        "subjectType": "repository_connection",
+        "subjectId": "e272bfb9-a575-4cd7-acc9-21d8c41e76ce",
+        "payloadKeys": [
+          "ref",
+          "repo",
+          "files",
+          "paths",
+          "unread",
+          "htmlUrl",
+          "missing",
+          "omitted",
+          "refKind",
+          "provider",
+          "isPrivate",
+          "totalBytes",
+          "defaultBranch"
+        ],
+        "payload": {
+          "ref": "2b40687138943154feb41dbf378b3c795db54c72",
+          "repo": "expressjs/express",
+          "files": [
+            "Readme.md",
+            "package.json"
+          ],
+          "paths": [
+            "Readme.md",
+            "package.json",
+            "docs/missing.md"
+          ],
+          "unread": [],
+          "htmlUrl": "https://github.com/expressjs/express",
+          "missing": [
+            "docs/missing.md"
+          ],
+          "omitted": [],
+          "refKind": "commit",
+          "provider": "github",
+          "isPrivate": false,
+          "totalBytes": 12849,
+          "defaultBranch": "master"
+        }
+      },
+      "disconnected": {
+        "verb": "repository.disconnected",
+        "subjectType": "repository_connection",
+        "subjectId": "e272bfb9-a575-4cd7-acc9-21d8c41e76ce",
+        "payloadKeys": [
+          "ref",
+          "repo",
+          "provider"
+        ],
+        "payload": {
+          "ref": "2b40687138943154feb41dbf378b3c795db54c72",
+          "repo": "expressjs/express",
+          "provider": "github"
+        }
+      }
+    },
+    {
+      "name": "after disconnect: a qa-test-plan run records the repository source with rows 0, no refs, and null in its context",
+      "ok": true,
+      "runId": "be37bd56-7cd0-4784-9f5b-64ff6222428b",
+      "repositorySource": {
+        "kind": "repository",
+        "refs": [],
+        "rows": 0,
+        "bytes": 4,
+        "label": "Repository snapshot",
+        "truncated": false
+      }
+    },
+    {
+      "name": "DB truth: one repository_connections row for the Yard, disconnected, history kept, snapshot raw (redaction never rewrites it)",
+      "ok": true,
+      "connectionId": "e272bfb9-a575-4cd7-acc9-21d8c41e76ce",
+      "rows": 1,
+      "activeRows": 0,
+      "connectedAt": "2026-12-31T08:55:19.357Z",
+      "disconnectedAt": "2026-12-31T08:55:27.504Z",
+      "snapshotBytes": 12849,
+      "snapshotHasRawEmail": true
+    },
+    {
+      "name": "browser: no uncaught page errors and no unexpected console errors across all sessions",
+      "ok": true,
+      "pageErrors": [],
+      "consoleErrors": []
+    }
+  ]
+}

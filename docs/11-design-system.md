@@ -62,21 +62,24 @@ All tokens live in `@theme` in `web/src/styles.css` (Tailwind v4). Values record
 | Token | Value | Role |
 |---|---|---|
 | `--color-ink` | `hsl(240 10% 3.9%)` | Page background (also `theme-color` `#09090d`) |
-| `--color-surface` | `hsl(240 9% 6.8%)` | Panels, sidebar |
+| `--color-sidebar` | `hsl(240 14% 4.7%)` | Sidebar chrome background |
+| `--color-surface` | `hsl(240 9% 6.8%)` | Panels, cards |
 | `--color-raised` | `hsl(240 8% 9.6%)` | Raised surfaces, dialogs |
-| `--color-overlay` | `hsl(240 8% 12.5%)` | Overlays, popovers |
+| `--color-overlay` | `hsl(240 8% 12.5%)` | Overlays, popovers, disabled fills |
 | `--color-fg` | `hsl(240 6% 96%)` | Primary text |
 | `--color-fg-muted` | `hsl(240 5% 66%)` | Secondary text |
-| `--color-fg-subtle` | `hsl(240 4% 46%)` | Labels, metadata, placeholders |
+| `--color-fg-subtle` | `hsl(240 5% 56%)` | Labels, metadata, placeholders (raised from `46%` for AA contrast in M2.0) |
 | `--color-line` | `rgb(255 255 255 / 0.08)` | Hairline borders |
 | `--color-line-strong` | `rgb(255 255 255 / 0.17)` | Emphasised borders, hover |
+| `--color-selection-bg` / `--color-selection-fg` | `hsl(158 64% 44% / 0.35)` / `hsl(0 0% 100%)` | Text selection highlight |
+| `--color-mask-solid` | `hsl(0 0% 0%)` | Mask utility stop (`.grid-backdrop`) |
 
 **Signal colours**
 
 | Token | Value | Meaning |
 |---|---|---|
-| `--color-ok` / `--color-ok-strong` | `hsl(156 72% 67%)` / `hsl(158 64% 44%)` | Healthy / verified / passing |
-| `--color-warn` / `--color-warn-strong` | `hsl(38 92% 64%)` / `hsl(32 92% 52%)` | In progress / needs attention |
+| `--color-ok` / `--color-ok-strong` / `--color-ok-strong-hover` / `--color-ok-ink` | `hsl(156 72% 67%)` / `hsl(158 64% 44%)` / `hsl(158 64% 50%)` / `hsl(154 73% 4.3%)` | Healthy / verified / passing (and dark ink on `ok-strong`) |
+| `--color-warn` / `--color-warn-strong` | `hsl(38 92% 64%)` / `hsl(32 92% 52%)` | In progress / checks awaiting sign-off / needs attention |
 | `--color-danger` | `hsl(0 84% 71%)` | Failure / refusal / destructive |
 | `--color-focus` | `hsl(240 6% 80%)` | Focus ring (global `:focus-visible`: 2 px solid, 2 px offset) |
 
@@ -89,7 +92,7 @@ All tokens live in `@theme` in `web/src/styles.css` (Tailwind v4). Values record
 | `mono-label` utility | IBM Plex Mono 10.5 px / 1.5, tracking 0.14em, uppercase, weight 500 | Section headings, eyebrows, metadata |
 | `tabular` utility | `font-variant-numeric: tabular-nums` | Numbers that change (counts, percentages) |
 
-Fonts are loaded from Google Fonts in `web/index.html` (preconnect + one stylesheet); this is an external request — whether to self-host is open (§13).
+Fonts are self-hosted via `@fontsource/plus-jakarta-sans` and `@fontsource/ibm-plex-mono` (latin subsets, imported in `web/src/main.tsx`); zero external font requests (`OD-74`, decided 2026-12-27).
 
 **Motion tokens** — `--animate-fade-up` (240 ms), `--animate-fade-in` (160 ms), `--animate-scale-in` (200 ms), `--animate-slide-in` (240 ms), `--animate-shimmer` (2.6 s loop, used on a full progress bar). Easing is `cubic-bezier(0.16, 1, 0.3, 1)` except fade-in.
 
@@ -189,7 +192,7 @@ The bar is `docs/01-aim.md` §5.2. Defects specific to this layer:
 
 ## 12. How we prove it
 
-- **Today:** nothing has been proven in a browser. `web/` typechecks clean (`tsc --noEmit`, exit 0, 2026-12-26) but was never rendered against the API; contrast has not been measured; no keyboard walkthrough has been done. The tag stays `built · unverified`.
+- **Today (M2.0, 2026-12-27):** dark obsidian identity accepted (`OD-73`) and verified in headless Chromium (`docs/evidence/m2-0/`, 18 screenshots): live WCAG AA contrast measured (`mono-label` `5.75:1` ink / `5.71:1` sidebar, disabled `ok` `6.79:1`, `404` route `18.1:1`), `prefers-reduced-motion: reduce` honoured (`1e-05s`), `0` external font requests (`OD-74`), `390×844` mobile tabs and stepper clean (`0px` overflow), `200%` zoom (`720×450`) clean (`0px` overflow). Screen-reader walkthrough remains undone.
 - **For any screen or component slice:**
   1. Render it against the real backend in a real browser; exercise loading, empty, error, disabled, success and refusal states (`docs/00-how-we-build.md` §4.2).
   2. Keyboard-only pass: reach and operate every control; visible focus; dialog trap and escape; tab arrow keys.
@@ -203,8 +206,8 @@ The bar is `docs/01-aim.md` §5.2. Defects specific to this layer:
 
 The register is `docs/17-decisions.md`. None may be assumed by a builder:
 
-- **Is the current dark obsidian identity the direction?** It exists in code (`web/src/styles.css`) and has never been shown to the owner. Approve, redirect or replace — the owner's call at the first frontend checkpoint.
-- **Fonts** — Google Fonts external request vs self-hosted/bundled fonts; offline and privacy implications.
+- **Is the current dark obsidian identity the direction?** **Decided 2026-12-27 (OD-73):** accepted by the owner from `docs/evidence/m1-5/`; polish list closed in M2.0 (`docs/evidence/m2-0/`).
+- **Fonts** — **Decided 2026-12-27 (OD-74, builder default):** self-hosted `@fontsource/plus-jakarta-sans` and `@fontsource/ibm-plex-mono` (latin subsets) in `web/`.
 - **Light theme** — not planned; is that final?
 - **Icon library** — `lucide-react` is in use; whether it stays is significant (a dependency).
 - **Mobile and narrow layouts** — supported scope: laptop-first only, or phone-usable screens for the founder's status checks?

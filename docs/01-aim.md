@@ -2,7 +2,7 @@
 
 > **Orientation.** What ShipYards is for, what winning looks like, and what it must never become. This is the top of the "why": the mission (§3), the principles that may not be traded away (§6), the anti-goals (§7), how success is measured (§8), and the honest distance between the aim and what exists today (§9). Every layer doc and every slice should trace back to a principle or an anti-goal here.
 >
-> Read after `docs/README.md`. Product details: `docs/02-product.md`. Full original intent: `docs/reference/vision.md`, `docs/reference/charter.md`. State as of 2026-12-26: a verified backend spine exists (`platform/`); a frontend in `web/` covers the built routes but is unverified (`built · unverified`, OD-11); collaboration depth, delivery and hosting are not built.
+> Read after `docs/README.md`. Product details: `docs/02-product.md`. Full original intent: `docs/reference/vision.md`, `docs/reference/charter.md`. State as of 2026-12-31: a verified backend spine exists (`platform/`) covering identity, Yards and Deliverables, evidence, approvals, the Logbook (per Yard and per organization), work objects (threads, documents, decisions, reviews — M2.3), notifications and live updates over server-sent events (M2.4), handover snapshots (M2.5), allocation budgets, capacity requests and run admission (M2.6), background agent runs with cancel, timeout and crash recovery (M3.1, `OD-41`, `OD-48`), the autonomy table, `status_transition` approvals applied through Keel and approval assignment (M3.2, `OD-42`, `OD-47`), context contracts per task class with recorded manifests, redaction before storage or provider call and stated provider data terms (M3.3, `OD-44`, `OD-10`), and per-Yard agent installs with pinned versions and tool scopes and the agent version recorded on every run (M3.4, `OD-20`, `OD-43`), approved-provider routing (Gemini, OpenAI, stub) with a per-task-class routing rule plus one evaluation per finished run with audit-verdict regression flags, isolated per organization and Yard (M3.5, `OD-45`, `OD-46`), and three specialist agent roles installed by default — QA Engineer and Security Reviewer recording advisory evidence that never satisfies the gate, and Documentation Engineer drafting a Document that exists only after approval (M3.6, `OD-5`; stub only), and the first Slipway slice — per-Yard GitHub repository connection (`admin`+), a declared-path snapshot pinned to one commit, the `repository` source in context contract v2 for the five deliverable-bound task classes, and `read:repository` on the six repository-reading built-ins (M4.1, `OD-49`, `OD-50`, `OD-56`, `OD-58` builder defaults; public repository read live, private-repo token path proven against a fake GitHub only); the M3 technical proofs are recorded but the M3 exit owner checkpoint is awaiting the owner; the console in `web/` covers the built routes, has 175 tests in 34 suites and is browser-walked (M1.5–M4.1); text mentions, notification email, cost or money budgets, budget reservation, run retry/backoff, the rest of Slipway, hosting and talent are not built.
 
 ## Contents
 
@@ -59,9 +59,9 @@ The platform is six layers sharing identity, project context, permissions, event
 |---|---|---|---|
 | 1 | Identity and talent | Companies and contributors; evidence, skills and trust | accounts, organizations, roles `built · verified`; talent marketplace & profiles `planned` |
 | 2 | Project and planning | Translate an idea into a brief, scope and work plan | Yards, Deliverables, Contracts, Stages `built · verified`; product briefs & planning depth `planned` |
-| 3 | Yard collaboration | Coordinate people, agents, code and decisions in one persistent workspace | basics (Momentum, Logbook, evidence, approvals) `built · verified`; threads, documents, decisions `planned` |
-| 4 | AI development and agent runtime | Give agents bounded tools and context to do engineering work | registry, runs, approval gate, evidence via AI audit `built · verified` (stub AI); richer runtime `planned` |
-| 5 | Build and delivery | Connect source code, environments, builds, tests, releases | `planned` (Slipway) |
+| 3 | Yard collaboration | Coordinate people, agents, code and decisions in one persistent workspace | basics (Momentum, Logbook, evidence, approvals) `built · verified`; threads, documents, decisions, reviews `built · verified` (M2.3, `OD-32`–`OD-35`); notifications, live updates (SSE) `built · verified` (M2.4, `OD-38`, `OD-40`, `OD-87`, single-process); handover snapshots `built · verified` (M2.5, `OD-39`); allocation budgets, capacity requests and run admission `built · verified` (M2.6, `OD-36`); background agent runs with cancel, timeout and crash recovery `built · verified` (M3.1, `OD-41`, `OD-48`); autonomy table, `status_transition` approvals and approval assignment `built · verified` (M3.2, `OD-42`, `OD-47`); text mentions, notification email `planned` |
+| 4 | AI development and agent runtime | Give agents bounded tools and context to do engineering work | registry, runs, approval gate (drafts and status transitions, with the autonomy table and assignment), evidence via AI audit `built · verified` (stub AI); richer runtime `planned` |
+| 5 | Build and delivery | Connect source code, environments, builds, tests, releases | partly built (Slipway — repository connection and pinned read context, M4.1); environments, builds, tests, releases `planned` |
 | 6 | Hosting and operations | Run applications and manage reliability, security, maintenance | `planned` |
 
 ### 3.4 The bet on how software gets made
@@ -192,21 +192,35 @@ The measures that would show ShipYards is achieving its aim. They are product an
 | Operations | Service availability; incident detection and resolution time; backup success; recovery test success; recurring incident rate |
 | User experience | Founder confidence in project status; contributor clarity about ownership; setup friction; usability of permissions and approvals |
 
-## 9. Where we are against the aim (2026-12-26)
+## 9. Where we are against the aim (2026-12-28)
 
 | Area | State | Evidence / note |
 |---|---|---|
 | Verified backend spine — Helm (auth, orgs, members, RBAC), Keel (Yards, Deliverables, Contracts, Stages, lifecycle, Verification Gate, Momentum), Evidence (GitHub check, AI audit), Foundry (registry, provider gateway, runs, Approval Gate), Logbook, Ops | `built · verified` | `platform/docs/ARCHITECTURE.md` §10; `platform/README.md`: 27 integration tests on real PostgreSQL and real HTTP; benchmark measured 2026-12-26 |
-| Foundry with a real model (Gemini) | `built · unverified` | Code exists; no `GEMINI_API_KEY` has been used here — real model calls not yet verified |
-| GitHub private repositories / token path | `built · unverified` | Public repository checks verified live; token path not exercised (no `GITHUB_TOKEN`) |
-| Fresh frontend `web/` | `built · unverified` | Covers every built backend route; typechecks clean (2026-12-26); never run in a browser; never built; no tests — no browser proof. Frozen until the owner decides (OD-11) |
+| Foundry with a real model (Gemini or OpenAI-compatible) | `built · unverified` | Code exists for Gemini and OpenAI-compatible providers (`OpenAiProvider` added in M3.5); no `GEMINI_API_KEY` or `OPENAI_API_KEY` has been used here — real model calls not yet verified |
+| GitHub private repositories / token path | `built · unverified` | Public repository checks and the public `expressjs/express` snapshot verified live (M4.1); private-repo connect/read with a token proven only against a fake GitHub (no `GITHUB_TOKEN`) |
+| Fresh frontend `web/` | `built · verified` (local; M2.1b–M4.1 self-built — independent review due) | Covers every built backend route; typechecks clean; 175 unit/SSR tests in 34 suites (2026-12-31); browser-walked in headless Chromium from M1.1 through M4.1 (`docs/evidence/`); never deployed; no production build verified; not run in CI |
 | Frontend wiring of the old prototype (`work-7pm`) | `planned` | Untouched legacy prototype |
-| Collaboration depth — threads, documents, decisions, mentions | `planned` | Layer 3 |
-| Delivery — repositories in-app, environments, builds, checks, previews, releases (Slipway) | `planned` | Layer 5 |
+| Collaboration depth — threads, documents, decisions, reviews | `built · verified` (M2.3, `OD-32`–`OD-35`) | Layer 3 |
+| Collaboration depth — in-app notifications and live updates (SSE) | `built · verified` (M2.4, `OD-38`, `OD-40`, `OD-87`; single-process) | Layer 3 |
+| Collaboration depth — handover snapshots | `built · verified` (M2.5, `OD-39`; append-only `handovers`) | Layer 3 |
+| Collaboration depth — allocation budgets, capacity requests and run admission | `built · verified` (M2.6, `OD-36`; `allocations`, `allocation_requests`; self-built — independent review due at M2 end) | Layer 3 |
+| Collaboration depth — text mentions, notification email | `planned` | Layer 3 |
+| Delivery — environments, builds, checks, previews, releases (Slipway) | `planned` | Layer 5 |
 | Hosting and operations | `planned` | Layer 6 |
 | Talent — evidence-led profiles, discovery, hiring | `planned` | Layer 1 beyond identity |
-| Allocation — token/compute budgets per Yard or agent, requests and limits | `planned` | Term adopted; no schema yet |
-| Sonar (search and matching), Realtime (SSE Yard activity) | `planned` | Later steps per `platform/docs/ARCHITECTURE.md` §10 |
+| Allocation — token budgets per Yard, member or agent; requests and limits | `built · verified` (M2.6, `OD-36`; monthly token limits, usage from succeeded runs, capacity requests, admission gate) | `docs/13-backend-api.md` §7.10 — cost or money budgets, reservation and stopping running agents `planned` |
+| Sonar (search and matching) | `planned` | Later steps per `platform/docs/ARCHITECTURE.md` §10 |
+| Realtime (SSE notification stream and Yard Logbook stream) | `built · verified` (M2.4, `OD-40`, `OD-87`; single-process, 300 ms poll) | `docs/13-backend-api.md` §7.8 |
+| Handover (frozen Yard snapshot) | `built · verified` (M2.5, `OD-39`; append-only `handovers`) | `docs/13-backend-api.md` §7.9 |
+| Allocation (token budgets and run admission) | `built · verified` (M2.6, `OD-36`; migration `0007_allocation.sql`) | `docs/13-backend-api.md` §7.10 |
+| Run lifecycle (background runs, cancel, provider timeout, crash recovery) | `built · verified` (M3.1, `OD-41`, `OD-48`; migration `0008_run_lifecycle.sql`; single-process worker) | `docs/13-backend-api.md` §7.4 |
+| Approval gate depth (autonomy table, `status_transition` approvals applied through Keel, approval assignment) | `built · verified` (M3.2, `OD-42`, `OD-47`; migration `0009_approval_gate_depth.sql`; manual assignment only — no routing or notifications) | `docs/13-backend-api.md` §7.4; `docs/08-layer-4-foundry.md` §5.3–§5.4 |
+| Context and data (context contract per task class, redaction, recorded manifest, provider data terms) | `built · verified` (M3.3, `OD-44`, `OD-10`; migration `0010_context_and_data.sql`; pattern-based redaction; stub provider proved, live Gemini with an assembled context not exercised) | `docs/13-backend-api.md` §7.4; `docs/08-layer-4-foundry.md` §5.1; `docs/14-data-security.md` §7 |
+| Agent identities, installs, versions (agents as explicit run attributes, per-Yard installs with tool scopes and pinned versions, `agent_version` on runs) | `built · verified` (M3.4, `OD-20`, `OD-43`; migration `0011_agent_installs.sql`; tool scopes are declared and checked against the task class's contract — no executable tools yet; catalog agents are migration-seeded, no third-party submission or review flow) | `docs/13-backend-api.md` §7.4; `docs/08-layer-4-foundry.md` §4.4; `docs/14-data-security.md` §7 |
+| Provider routing and evaluation (approved-provider catalog with a per-task-class routing rule, one evaluation per finished run, audit-verdict regression flags) | `built · verified` (M3.5, `OD-45`, `OD-46`; migration `0012_routing_and_evaluations.sql`; the routing rule and the OpenAI/Gemini wire paths are covered by tests with fake providers — the stub provider is the one proved in the walk, live Gemini and OpenAI calls not exercised; the evaluator is deterministic `rules-v1`, no model-graded evaluation) | `docs/13-backend-api.md` §7.4; `docs/08-layer-4-foundry.md` §4.3, §5.5; `docs/14-data-security.md` §7 |
+| Next agent roles — QA Engineer, Security Reviewer, Documentation Engineer | `built · verified` (M3.6, `OD-5`; migration `0013_next_agent_roles.sql`; three approved built-ins installed by default; advisory evidence never satisfies the gate; a `document_draft` approval creates the Document only when a supervisor, admin or owner approves; stub only — live provider runs not exercised; no code-writing or repository access) | `docs/13-backend-api.md` §7.4; `docs/08-layer-4-foundry.md` §5.6; `docs/evidence/m3-6/` |
+| Repository connection and read context (Slipway) — one GitHub repository per Yard, declared-path snapshot pinned to one commit, context contract v2 repository source, `read:repository` | `built · verified` (M4.1, `OD-49`, `OD-50`, `OD-56`, `OD-58` builder defaults — owner may redirect; migration `0014_slipway_repository.sql`; public repo read live, private-repo token path proven against a fake GitHub only; self-built — independent review due) | `docs/13-backend-api.md` §7.11; `docs/09-layer-5-slipway.md` §4.2; `docs/evidence/m4-1/` |
 
 **In one paragraph.** The backend spine already demonstrates the core loop: an organization and a Yard exist; a Deliverable is scoped with a three-part contract and ordered stages; an agent can draft a Deliverable, which waits as a pending approval until a human decides; a human completes stages, records evidence (a live GitHub snapshot, an AI audit verdict, or a manual sign-off); the Verification Gate refuses `verified` without evidence; Momentum is computed from persisted state; and every step lands in the append-only Logbook. What the aim still needs: a founder-facing product that meets §5, the collaboration, delivery and hosting layers, and the talent layer the vision opens with. That is everything a founder would actually touch.
 
@@ -219,7 +233,7 @@ These belong to the owner and are tracked in `docs/17-decisions.md` as `OD-<n>`.
 - **Minimum verification standard for a contributor profile** — which signals are verified, which are self-reported, how are they labelled?
 - **The smallest end-to-end workflow** that proves ShipYards is more valuable than separate tools.
 - **Hosting approach** — a deployment orchestration layer over external providers, or a narrower managed hosting product?
-- **Fate of the frozen frontends** — `web/` (fresh, unverified) and `work-7pm/` (legacy) — finish, replace, or retire?
+- **Fate of the frozen frontends** — `web/` (fresh; built and browser-walked locally, never deployed) and `work-7pm/` (legacy) — finish, replace, or retire?
 
 ## 11. Tensions and risks
 

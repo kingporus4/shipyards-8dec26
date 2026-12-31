@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
 import { UnconfiguredProvider } from '../src/modules/foundry/provider.ts';
-import { setupTestApp, type TestApp } from './helpers.ts';
+import { setupTestApp, waitForRun, type TestApp } from './helpers.ts';
 
 describe('Foundry — agents, runs, approval gate, AI audit', () => {
   let app: TestApp;
@@ -31,20 +31,25 @@ describe('Foundry — agents, runs, approval gate, AI audit', () => {
   test('GET /agents lists the seeded registry', async () => {
     const res = await app.api('GET', '/api/v1/agents', { token: builder.token });
     assert.equal(res.status, 200);
-    assert.equal(res.body.agents.length, 3);
+    assert.equal(res.body.agents.length, 9);
     const bySlug = Object.fromEntries(res.body.agents.map((a: any) => [a.slug, a]));
     assert.equal(bySlug['solution-architect'].defaultMode, 'draft-deliverable');
     assert.equal(bySlug['spec-writer'].defaultMode, 'draft-deliverable');
     assert.equal(bySlug['deliverable-auditor'].defaultMode, 'audit-deliverable');
     assert.equal(bySlug['deliverable-auditor'].kind, 'reviewer');
+    assert.equal(bySlug['transition-planner'].defaultMode, 'transition-deliverable');
+    assert.equal(bySlug['transition-planner'].kind, 'builder');
   });
 
   test('draft run produces a pending approval; nothing lands until a supervisor approves', async () => {
-    const runRes = await app.api('POST', `/api/v1/yards/${yardId}/agent-runs`, {
+    const queued = await app.api('POST', `/api/v1/yards/${yardId}/agent-runs`, {
       token: builder.token,
       body: { mode: 'draft-deliverable', prompt: 'Billing engine' },
     });
-    assert.equal(runRes.status, 201, JSON.stringify(runRes.body));
+    assert.equal(queued.status, 202, JSON.stringify(queued.body));
+    assert.equal(queued.body.run.status, 'queued');
+    assert.equal(queued.body.approval, undefined);
+    const runRes = await waitForRun(app, builder.token, queued.body.run.id);
     const { run, approval } = runRes.body;
     assert.equal(run.status, 'succeeded');
     assert.equal(run.provider, 'stub');
@@ -134,11 +139,13 @@ describe('Foundry — agents, runs, approval gate, AI audit', () => {
   });
 
   test('a supervisor cannot approve their own request; an owner can', async () => {
-    const runRes = await app.api('POST', `/api/v1/yards/${yardId}/agent-runs`, {
+    const queued = await app.api('POST', `/api/v1/yards/${yardId}/agent-runs`, {
       token: supervisor.token,
       body: { mode: 'draft-deliverable', prompt: 'Self draft' },
     });
-    assert.equal(runRes.status, 201);
+    assert.equal(queued.status, 202);
+    const runRes = await waitForRun(app, supervisor.token, queued.body.run.id);
+    assert.equal(runRes.body.run.status, 'succeeded');
     const approvalId = runRes.body.approval.id;
 
     const self = await app.api('POST', `/api/v1/approvals/${approvalId}/decide`, {
@@ -161,11 +168,13 @@ describe('Foundry — agents, runs, approval gate, AI audit', () => {
     const before = await app.api('GET', `/api/v1/yards/${yardId}`, { token: owner.token });
     const countBefore = before.body.deliverables.length;
 
-    const runRes = await app.api('POST', `/api/v1/yards/${yardId}/agent-runs`, {
+    const queued = await app.api('POST', `/api/v1/yards/${yardId}/agent-runs`, {
       token: builder.token,
       body: { mode: 'draft-deliverable', prompt: 'Rejected draft' },
     });
-    assert.equal(runRes.status, 201);
+    assert.equal(queued.status, 202);
+    const runRes = await waitForRun(app, builder.token, queued.body.run.id);
+    assert.equal(runRes.body.run.status, 'succeeded');
     const approvalId = runRes.body.approval.id;
 
     const rejected = await app.api('POST', `/api/v1/approvals/${approvalId}/decide`, {
@@ -191,24 +200,36 @@ describe('Foundry — agents, runs, approval gate, AI audit', () => {
   test('audit-deliverable: needs-work until stages complete, then pass; passing evidence unlocks verification', async () => {
     const created = await app.api('POST', `/api/v1/yards/${yardId}/deliverables`, {
       token: builder.token,
-      body: { title: 'Search index', stages: [{ title: 'Indexer' }, { title: 'Query API' }] },
+      body: {
+        title: 'Search index',
+        contract: {
+          domainConstraint: 'Index workspace documents only',
+          architecturalBoundary: 'Search module',
+          definitionOfDone: 'Indexer and query API stages complete with passing audit',
+        },
+        stages: [{ title: 'Indexer' }, { title: 'Query API' }],
+      },
     });
     assert.equal(created.status, 201);
     const deliverable = created.body.deliverable;
 
-    const firstAudit = await app.api('POST', `/api/v1/yards/${yardId}/agent-runs`, {
+    const firstQueued = await app.api('POST', `/api/v1/yards/${yardId}/agent-runs`, {
       token: builder.token,
       body: { mode: 'audit-deliverable', deliverableId: deliverable.id },
     });
-    assert.equal(firstAudit.status, 201, JSON.stringify(firstAudit.body));
+    assert.equal(firstQueued.status, 202, JSON.stringify(firstQueued.body));
+    const firstAudit = await waitForRun(app, builder.token, firstQueued.body.run.id);
     assert.equal(firstAudit.body.run.status, 'succeeded');
     assert.equal(firstAudit.body.run.agentSlug, 'deliverable-auditor');
     assert.equal(firstAudit.body.run.deliverableId, deliverable.id);
+    assert.equal(firstAudit.body.run.requestedBy, builder.userId);
     const ev1 = firstAudit.body.evidence;
     assert.equal(ev1.kind, 'ai_audit');
     assert.equal(ev1.deliverableId, deliverable.id);
     assert.equal(ev1.externalRef, firstAudit.body.run.id);
     assert.equal(ev1.summary.verdict, 'needs-work');
+    assert.equal(ev1.summary.requestedByUserId, builder.userId);
+    assert.ok(typeof ev1.summary.requestedByName === 'string' && ev1.summary.requestedByName.length > 0);
     assert.deepEqual(ev1.summary.gaps, ['Stage not completed: Indexer', 'Stage not completed: Query API']);
 
     for (const stage of deliverable.stages) {
@@ -219,11 +240,13 @@ describe('Foundry — agents, runs, approval gate, AI audit', () => {
       assert.equal(done.status, 200);
     }
 
-    const secondAudit = await app.api('POST', `/api/v1/yards/${yardId}/agent-runs`, {
+    const secondQueued = await app.api('POST', `/api/v1/yards/${yardId}/agent-runs`, {
       token: builder.token,
       body: { mode: 'audit-deliverable', deliverableId: deliverable.id },
     });
-    assert.equal(secondAudit.status, 201);
+    assert.equal(secondQueued.status, 202);
+    const secondAudit = await waitForRun(app, builder.token, secondQueued.body.run.id);
+    assert.equal(secondAudit.body.run.status, 'succeeded');
     assert.equal(secondAudit.body.evidence.summary.verdict, 'pass');
     assert.deepEqual(secondAudit.body.evidence.summary.gaps, []);
 
@@ -243,7 +266,39 @@ describe('Foundry — agents, runs, approval gate, AI audit', () => {
 
     const runs = await app.api('GET', `/api/v1/yards/${yardId}/agent-runs?limit=50`, { token: owner.token });
     assert.ok(runs.body.runs.length >= 2);
-    assert.ok(runs.body.runs.some((r: any) => r.mode === 'audit-deliverable'));
+    assert.ok(runs.body.runs.some((r: any) => r.mode === 'audit-deliverable' && r.requestedBy === builder.userId));
+
+    const logbook = await app.api('GET', `/api/v1/yards/${yardId}/logbook?limit=50`, { token: owner.token });
+    const recorded = logbook.body.events.find((e: any) => e.verb === 'evidence.recorded');
+    assert.equal(recorded.payload.requestedByUserId, builder.userId);
+  });
+
+  test('OD-24: approving a draft proposal with missing or blank contract fields returns 422 contract_incomplete', async () => {
+    const inserted = await app.pool.query<{ id: string }>(
+      `INSERT INTO approvals (yard_id, kind, summary, proposal, requested_by)
+       VALUES ($1, 'deliverable_draft', 'Incomplete draft', $2::jsonb, $3)
+       RETURNING id`,
+      [
+        yardId,
+        JSON.stringify({
+          title: 'Bad Draft',
+          contract: {
+            domainConstraint: 'Defined',
+            architecturalBoundary: '   ',
+            definitionOfDone: '',
+          },
+          stages: [{ title: 'Step 1' }],
+        }),
+        builder.userId,
+      ]
+    );
+    const res = await app.api('POST', `/api/v1/approvals/${inserted.rows[0]!.id}/decide`, {
+      token: supervisor.token,
+      body: { decision: 'approved' },
+    });
+    assert.equal(res.status, 422);
+    assert.equal(res.body.error.code, 'contract_incomplete');
+    assert.deepEqual(res.body.error.details.missingFields, ['architecturalBoundary', 'definitionOfDone']);
   });
 
   test('run validation: missing/unknown input is 4xx, never a 500', async () => {
@@ -318,7 +373,7 @@ describe('Foundry — agents, runs, approval gate, AI audit', () => {
 
       for (let i = 0; i < 2; i += 1) {
         const ok = await app3.api('POST', `/api/v1/yards/${yard.id}/agent-runs`, { token: u.token, body });
-        assert.equal(ok.status, 201, `request ${i + 1}`);
+        assert.equal(ok.status, 202, `request ${i + 1}`);
       }
       const limited = await app3.api('POST', `/api/v1/yards/${yard.id}/agent-runs`, { token: u.token, body });
       assert.equal(limited.status, 429);

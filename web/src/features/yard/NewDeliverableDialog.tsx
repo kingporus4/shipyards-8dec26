@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { Plus, X } from 'lucide-react';
 import { api, toApiError } from '../../lib/api.ts';
+import { errorMeta } from '../../lib/describe.ts';
 import type { Deliverable } from '../../lib/types.ts';
 import { useAuth } from '../../state/auth.tsx';
 import { useToast } from '../../state/toast.tsx';
@@ -27,7 +28,12 @@ export function NewDeliverableDialog({ open, onClose, yardId, onCreated }: NewDe
   const [definitionOfDone, setDefinitionOfDone] = useState('');
   const [stages, setStages] = useState<string[]>(DEFAULT_STAGES);
   const [titleError, setTitleError] = useState<string | null>(null);
-  const [formError, setFormError] = useState<string | null>(null);
+  const [contractErrors, setContractErrors] = useState<{
+    domainConstraint?: string;
+    architecturalBoundary?: string;
+    definitionOfDone?: string;
+  }>({});
+  const [formError, setFormError] = useState<{ message: string; meta?: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -38,6 +44,7 @@ export function NewDeliverableDialog({ open, onClose, yardId, onCreated }: NewDe
       setDefinitionOfDone('');
       setStages(DEFAULT_STAGES);
       setTitleError(null);
+      setContractErrors({});
       setFormError(null);
       setSubmitting(false);
     }
@@ -55,20 +62,25 @@ export function NewDeliverableDialog({ open, onClose, yardId, onCreated }: NewDe
     e.preventDefault();
     if (!session || submitting) return;
     const cleanTitle = title.trim();
-    if (cleanTitle.length < 2) {
-      setTitleError('Give the deliverable a title of at least 2 characters.');
-      return;
-    }
-    setTitleError(null);
-    setFormError(null);
-    setSubmitting(true);
-
-    const stageInputs = stages.map((s) => s.trim()).filter(Boolean).map((t) => ({ title: t }));
     const contract = {
       domainConstraint: domainConstraint.trim(),
       architecturalBoundary: architecturalBoundary.trim(),
       definitionOfDone: definitionOfDone.trim(),
     };
+    const nextContractErrors: typeof contractErrors = {};
+    if (!contract.domainConstraint) nextContractErrors.domainConstraint = 'Required.';
+    if (!contract.architecturalBoundary) nextContractErrors.architecturalBoundary = 'Required.';
+    if (!contract.definitionOfDone) nextContractErrors.definitionOfDone = 'Required.';
+
+    const badTitle = cleanTitle.length < 2;
+    setTitleError(badTitle ? 'Give the deliverable a title of at least 2 characters.' : null);
+    setContractErrors(nextContractErrors);
+    if (badTitle || Object.keys(nextContractErrors).length > 0) return;
+
+    setFormError(null);
+    setSubmitting(true);
+
+    const stageInputs = stages.map((s) => s.trim()).filter(Boolean).map((t) => ({ title: t }));
 
     try {
       const { deliverable } = await api.createDeliverable(yardId, {
@@ -79,7 +91,8 @@ export function NewDeliverableDialog({ open, onClose, yardId, onCreated }: NewDe
       toast.success('Deliverable created', `“${deliverable.title}” is scoped at v${deliverable.version}.`);
       onCreated(deliverable);
     } catch (err) {
-      setFormError(toApiError(err).message);
+      const apiErr = toApiError(err);
+      setFormError({ message: apiErr.message, meta: errorMeta(apiErr) });
       setSubmitting(false);
     }
   }
@@ -90,7 +103,7 @@ export function NewDeliverableDialog({ open, onClose, yardId, onCreated }: NewDe
       onClose={onClose}
       size="lg"
       title="New deliverable"
-      description="One shippable unit of work. The contract keeps scope honest; stages track how far the build has got."
+      description="One shippable unit of work. All three contract fields are required to keep scope honest; stages track build progress."
       footer={
         <>
           <Button variant="ghost" onClick={onClose} disabled={submitting}>
@@ -103,7 +116,12 @@ export function NewDeliverableDialog({ open, onClose, yardId, onCreated }: NewDe
       }
     >
       <form id="new-deliverable-form" onSubmit={onSubmit} noValidate className="space-y-4">
-        {formError && <InlineNotice tone="danger">{formError}</InlineNotice>}
+        {formError && (
+          <InlineNotice tone="danger">
+            <p>{formError.message}</p>
+            {formError.meta && <p className="mt-1 font-mono text-[11px] text-fg-subtle">{formError.meta}</p>}
+          </InlineNotice>
+        )}
 
         <Field label="Title" htmlFor="deliverable-title" error={titleError ?? undefined}>
           <Input
@@ -119,38 +137,70 @@ export function NewDeliverableDialog({ open, onClose, yardId, onCreated }: NewDe
         </Field>
 
         <div>
-          <p className="mono-label mb-2 text-fg-subtle">Contract</p>
+          <p className="mono-label mb-2 text-fg-subtle">Contract · all three required</p>
           <div className="grid gap-3.5 sm:grid-cols-3">
-            <Field label="Domain constraint" htmlFor="deliverable-domain" optional hint="business rules">
+            <Field
+              label="Domain constraint"
+              htmlFor="deliverable-domain"
+              hint="Business rules"
+              hintPlacement="below"
+              error={contractErrors.domainConstraint}
+            >
               <Textarea
                 id="deliverable-domain"
                 rows={3}
                 value={domainConstraint}
-                onChange={(e) => setDomainConstraint(e.target.value)}
+                onChange={(e) => {
+                  setDomainConstraint(e.target.value);
+                  if (contractErrors.domainConstraint) setContractErrors((c) => ({ ...c, domainConstraint: undefined }));
+                }}
                 placeholder="What the domain allows and forbids"
                 maxLength={2000}
+                aria-invalid={contractErrors.domainConstraint ? true : undefined}
                 disabled={submitting}
               />
             </Field>
-            <Field label="Architectural boundary" htmlFor="deliverable-arch" optional hint="where it lives">
+            <Field
+              label="Architectural boundary"
+              htmlFor="deliverable-arch"
+              hint="Where it lives"
+              hintPlacement="below"
+              error={contractErrors.architecturalBoundary}
+            >
               <Textarea
                 id="deliverable-arch"
                 rows={3}
                 value={architecturalBoundary}
-                onChange={(e) => setArchitecturalBoundary(e.target.value)}
+                onChange={(e) => {
+                  setArchitecturalBoundary(e.target.value);
+                  if (contractErrors.architecturalBoundary) {
+                    setContractErrors((c) => ({ ...c, architecturalBoundary: undefined }));
+                  }
+                }}
                 placeholder="What this touches — and what it must not"
                 maxLength={2000}
+                aria-invalid={contractErrors.architecturalBoundary ? true : undefined}
                 disabled={submitting}
               />
             </Field>
-            <Field label="Definition of done" htmlFor="deliverable-dod" optional hint="how we know">
+            <Field
+              label="Definition of done"
+              htmlFor="deliverable-dod"
+              hint="How we know"
+              hintPlacement="below"
+              error={contractErrors.definitionOfDone}
+            >
               <Textarea
                 id="deliverable-dod"
                 rows={3}
                 value={definitionOfDone}
-                onChange={(e) => setDefinitionOfDone(e.target.value)}
+                onChange={(e) => {
+                  setDefinitionOfDone(e.target.value);
+                  if (contractErrors.definitionOfDone) setContractErrors((c) => ({ ...c, definitionOfDone: undefined }));
+                }}
                 placeholder="The observable result that means it is finished"
                 maxLength={2000}
+                aria-invalid={contractErrors.definitionOfDone ? true : undefined}
                 disabled={submitting}
               />
             </Field>

@@ -1,9 +1,10 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { LayoutGrid, LogOut, Menu, Plus, ShieldCheck, Users, X } from 'lucide-react';
+import { Bell, BookOpen, LayoutGrid, LogOut, Menu, Plus, ShieldCheck, Users, X } from 'lucide-react';
 import { api, type ApiError } from '../../lib/api.ts';
 import { momentumTone } from '../../lib/describe.ts';
 import { roleAtLeast, type MyOrganization, type YardWithMomentum } from '../../lib/types.ts';
 import { useAuth } from '../../state/auth.tsx';
+import { LiveIndicator, useLive, type LiveStatus } from '../../state/live.tsx';
 import { useResource } from '../../state/resource.ts';
 import { useRevision } from '../../state/revision.tsx';
 import { Link, useRouter } from '../../state/router.tsx';
@@ -32,6 +33,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   const { session, me, activeOrg, setActiveOrg, signOut } = useAuth();
   const { path, navigate } = useRouter();
   const { revision, bump } = useRevision();
+  const { status: liveStatus } = useLive();
   const toast = useToast();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [newYardOpen, setNewYardOpen] = useState(false);
@@ -44,6 +46,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   );
   const pendingRes = useResource<{ approvals: Array<{ id: string }> }>(orgId ? `pending:${orgId}:${revision}` : null, () =>
     api.listApprovals(orgId!, { status: 'pending' })
+  );
+  const unreadRes = useResource<{ unreadCount: number }>(orgId ? `unread:${orgId}:${revision}` : null, () =>
+    api.listNotifications({ orgId: orgId!, unread: true, limit: 1 })
   );
   const healthRes = useResource(hasSession ? 'health' : null, () => api.health());
   const metaRes = useResource(hasSession ? 'meta' : null, () => api.meta());
@@ -73,6 +78,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   if (!session || !me || !activeOrg) return null;
 
   const pendingCount = pendingRes.data?.approvals.length ?? 0;
+  const unreadCount = unreadRes.data?.unreadCount ?? 0;
   const canBuild = roleAtLeast(activeOrg.role, 'builder');
 
   const sidebar = <SidebarContent
@@ -85,6 +91,8 @@ export function AppShell({ children }: { children: ReactNode }) {
     yardsError={yardsRes.error}
     onRetryYards={yardsRes.reload}
     pendingCount={pendingCount}
+    unreadCount={unreadCount}
+    liveStatus={liveStatus}
     health={healthRes.data}
     healthFailed={Boolean(healthRes.error)}
     aiLabel={
@@ -107,7 +115,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <ShellContext.Provider value={shellValue}>
       <div className="min-h-dvh lg:grid lg:grid-cols-[264px_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-dvh border-r border-line bg-[#0a0a0e] lg:block">{sidebar}</aside>
+        <aside className="sticky top-0 hidden h-dvh border-r border-line bg-sidebar lg:block">{sidebar}</aside>
 
         {/* Mobile top bar */}
         <div className="sticky top-0 z-40 flex h-14 items-center justify-between gap-3 border-b border-line bg-ink/90 px-4 backdrop-blur lg:hidden">
@@ -135,7 +143,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 animate-fade-in bg-black/70" onClick={() => setMobileOpen(false)} aria-hidden="true" />
-          <div className="relative h-full w-[280px] max-w-[85vw] animate-slide-in border-r border-line-strong bg-[#0a0a0e] shadow-2xl">
+          <div className="relative h-full w-[280px] max-w-[85vw] animate-slide-in border-r border-line-strong bg-sidebar shadow-2xl">
             <IconButton
               label="Close navigation"
               onClick={() => setMobileOpen(false)}
@@ -177,6 +185,8 @@ interface SidebarProps {
   yardsError: ApiError | null;
   onRetryYards(): void;
   pendingCount: number;
+  unreadCount: number;
+  liveStatus: LiveStatus;
   health: { status: 'ok' | 'degraded'; db: { latencyMs: number } } | null;
   healthFailed: boolean;
   aiLabel: string;
@@ -197,6 +207,8 @@ function SidebarContent({
   yardsError,
   onRetryYards,
   pendingCount,
+  unreadCount,
+  liveStatus,
   health,
   healthFailed,
   aiLabel,
@@ -208,7 +220,9 @@ function SidebarContent({
 }: SidebarProps) {
   const isOverview = path === '/app';
   const isApprovals = path === '/app/approvals';
+  const isLogbook = path === '/app/logbook';
   const isMembers = path === '/app/members';
+  const isNotifications = path === '/app/notifications';
 
   return (
     <div className="flex h-full flex-col">
@@ -245,13 +259,22 @@ function SidebarContent({
       </div>
 
       <nav aria-label="Workspace" className="shrink-0 space-y-0.5 px-2 py-2.5">
-        <NavItem to="/app" icon={<LayoutGrid className="size-4" aria-hidden="true" />} label="Overview" active={isOverview} onNavigate={onNavigate} />
+        <NavItem to="/app" icon={<LayoutGrid className="size-4" aria-hidden="true" />} label="Yards" active={isOverview} onNavigate={onNavigate} />
         <NavItem
           to="/app/approvals"
           icon={<ShieldCheck className="size-4" aria-hidden="true" />}
           label="Approvals"
           active={isApprovals}
           badge={pendingCount > 0 ? pendingCount : undefined}
+          onNavigate={onNavigate}
+        />
+        <NavItem to="/app/logbook" icon={<BookOpen className="size-4" aria-hidden="true" />} label="Logbook" active={isLogbook} onNavigate={onNavigate} />
+        <NavItem
+          to="/app/notifications"
+          icon={<Bell className="size-4" aria-hidden="true" />}
+          label="Notifications"
+          active={isNotifications}
+          badge={unreadCount > 0 ? unreadCount : undefined}
           onNavigate={onNavigate}
         />
         <NavItem to="/app/members" icon={<Users className="size-4" aria-hidden="true" />} label="Members" active={isMembers} onNavigate={onNavigate} />
@@ -333,6 +356,10 @@ function SidebarContent({
           <div className="flex items-center gap-2 pl-[14px]">
             <span>AI gateway</span>
             <span className={aiLabel === 'not configured' ? 'text-warn' : 'text-fg-muted'}>{aiLabel}</span>
+          </div>
+          <div className="flex items-center gap-2 pl-[14px]">
+            <span>Updates</span>
+            <LiveIndicator status={liveStatus} className="ml-auto" />
           </div>
         </div>
 

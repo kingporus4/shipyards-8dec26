@@ -24,8 +24,32 @@ export interface GitHubRepoStatusResult {
   checkedAt: string;
 }
 
+export type GitHubFileStatusCode = 'ok' | 'not_found' | 'rate_limited' | 'error';
+
+export interface GitHubFileResult {
+  ok: boolean;
+  status: GitHubFileStatusCode;
+  path: string;
+  ref: string;
+  sha: string | null;
+  bytes: number | null;
+  /** UTF-8 text of the file; null unless status is `ok`. */
+  content: string | null;
+  message: string;
+}
+
 export interface GitHubClient {
   getRepoStatus(repoSlug: string): Promise<GitHubRepoStatusResult>;
+  /** Reads one text file at a commit ref through the GitHub contents API (M4.1, OD-56). */
+  getFileContents(repoSlug: string, path: string, ref: string): Promise<GitHubFileResult>;
+}
+
+/** Every path segment is URL-encoded; the caller has already validated the path. */
+function encodeContentPath(path: string): string {
+  return path
+    .split('/')
+    .map((segment) => encodeURIComponent(segment))
+    .join('/');
 }
 
 const VALID_REPO_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9_.-]{0,99}$/;
@@ -192,6 +216,62 @@ export function createGitHubClient(opts: {
         return normalizeGitHubApiPayload({ repo: slug, repoJson, latestCommitJson, checkedAt });
       } catch {
         return failure(slug, 'error', 'Could not reach GitHub API from this environment.', checkedAt);
+      }
+    },
+
+    async getFileContents(slug: string, path: string, ref: string): Promise<GitHubFileResult> {
+      const headers: Record<string, string> = {
+        Accept: 'application/vnd.github+json',
+        'User-Agent': 'ShipYards-Platform',
+      };
+      if (opts.token) headers.Authorization = `Bearer ${opts.token}`;
+      const failed = (status: GitHubFileStatusCode, message: string): GitHubFileResult => ({
+        ok: false,
+        status,
+        path,
+        ref,
+        sha: null,
+        bytes: null,
+        content: null,
+        message,
+      });
+
+      try {
+        const res = await fetchImpl(
+          `https://api.github.com/repos/${slug}/contents/${encodeContentPath(path)}?ref=${encodeURIComponent(ref)}`,
+          { headers, signal: AbortSignal.timeout(8000) }
+        );
+        if (res.status === 404) return failed('not_found', 'File was not found at this ref.');
+        if (res.status === 403 || res.status === 429) {
+          return failed('rate_limited', 'GitHub API rate limit reached. Try again shortly.');
+        }
+        if (!res.ok) return failed('error', `GitHub returned HTTP ${res.status}.`);
+
+        const json = (await res.json()) as {
+          type?: string;
+          sha?: string;
+          size?: number;
+          encoding?: string;
+          content?: string;
+        };
+        if (json.type && json.type !== 'file') return failed('not_found', 'Path is not a file.');
+        if (json.encoding !== 'base64' || typeof json.content !== 'string') {
+          return failed('error', 'File is too large or is not a text file the contents API can return.');
+        }
+        const buffer = Buffer.from(json.content.replace(/\s+/g, ''), 'base64');
+        if (buffer.includes(0)) return failed('error', 'File is not a text file.');
+        return {
+          ok: true,
+          status: 'ok',
+          path,
+          ref,
+          sha: typeof json.sha === 'string' ? json.sha : null,
+          bytes: buffer.length,
+          content: buffer.toString('utf8'),
+          message: 'ok',
+        };
+      } catch {
+        return failed('error', 'Could not reach GitHub API from this environment.');
       }
     },
   };

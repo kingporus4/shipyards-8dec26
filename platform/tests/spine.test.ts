@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, test } from 'node:test';
-import { setupTestApp, type TestApp } from './helpers.ts';
+import { setupTestApp, waitForRun, type TestApp } from './helpers.ts';
 
 describe('Spine — day-one flow end to end', () => {
   let app: TestApp;
@@ -30,7 +30,7 @@ describe('Spine — day-one flow end to end', () => {
 
     const meta = await app.api('GET', '/api/v1/meta');
     assert.equal(meta.status, 200);
-    assert.deepEqual(meta.body.modules, ['helm', 'keel', 'foundry', 'evidence', 'logbook']);
+    assert.deepEqual(meta.body.modules, ['helm', 'keel', 'foundry', 'evidence', 'logbook', 'wardroom']);
     assert.equal(meta.body.api, 'v1');
     assert.equal(meta.body.capabilities.ai.available, true);
 
@@ -66,10 +66,13 @@ describe('Spine — day-one flow end to end', () => {
       token: builder.token,
       body: { mode: 'draft-deliverable', prompt: 'Billing engine' },
     });
-    assert.equal(draft.status, 201);
+    assert.equal(draft.status, 202);
     const runId = draft.body.run.id;
-    const approvalId = draft.body.approval.id;
-    assert.equal(draft.body.approval.status, 'pending');
+    assert.equal(draft.body.run.status, 'queued');
+    const drafted = await waitForRun(app, builder.token, runId);
+    assert.equal(drafted.body.run.status, 'succeeded');
+    const approvalId = drafted.body.approval.id;
+    assert.equal(drafted.body.approval.status, 'pending');
 
     // 2 — supervisor approves; deliverable + stages land with source run linkage.
     const approved = await app.api('POST', `/api/v1/approvals/${approvalId}/decide`, {
@@ -120,8 +123,10 @@ describe('Spine — day-one flow end to end', () => {
       token: builder.token,
       body: { mode: 'audit-deliverable', deliverableId: deliverable.id },
     });
-    assert.equal(audit.status, 201);
-    assert.equal(audit.body.evidence.summary.verdict, 'pass');
+    assert.equal(audit.status, 202);
+    const audited = await waitForRun(app, builder.token, audit.body.run.id);
+    assert.equal(audited.body.run.status, 'succeeded');
+    assert.equal(audited.body.evidence.summary.verdict, 'pass');
 
     const verified = await app.api('POST', statusPath, { token: builder.token, body: { to: 'verified' } });
     assert.equal(verified.status, 200);
@@ -206,7 +211,15 @@ describe('Spine — day-one flow end to end', () => {
   test('Idempotency-Key: replay returns the first response, reuse with a different body is 422, races collapse', async () => {
     const yard = await app.createYard(builder.token, orgId, 'Idempotent Yard');
     const path = `/api/v1/yards/${yard.id}/deliverables`;
-    const body = { title: 'Invoice PDF export', stages: [{ title: 'Template' }] };
+    const body = {
+      title: 'Invoice PDF export',
+      contract: {
+        domainConstraint: 'Invoices only',
+        architecturalBoundary: 'Billing export module',
+        definitionOfDone: 'PDF generated and verified',
+      },
+      stages: [{ title: 'Template' }],
+    };
     const key = `idem-${Date.now()}`;
 
     const first = await app.api('POST', path, {
@@ -228,7 +241,14 @@ describe('Spine — day-one flow end to end', () => {
 
     const reuse = await app.api('POST', path, {
       token: builder.token,
-      body: { title: 'Something else' },
+      body: {
+        title: 'Something else',
+        contract: {
+          domainConstraint: 'Different scope',
+          architecturalBoundary: 'Other module',
+          definitionOfDone: 'Other criteria',
+        },
+      },
       headers: { 'idempotency-key': key },
     });
     assert.equal(reuse.status, 422);
@@ -236,7 +256,14 @@ describe('Spine — day-one flow end to end', () => {
 
     // Concurrent requests with the same key + body collapse to one resource.
     const raceKey = `race-${Date.now()}`;
-    const raceBody = { title: 'Receipt email' };
+    const raceBody = {
+      title: 'Receipt email',
+      contract: {
+        domainConstraint: 'Receipts only',
+        architecturalBoundary: 'Notifications module',
+        definitionOfDone: 'Receipt email dispatched',
+      },
+    };
     const [a, b] = await Promise.all([
       app.api('POST', path, { token: builder.token, body: raceBody, headers: { 'idempotency-key': raceKey } }),
       app.api('POST', path, { token: builder.token, body: raceBody, headers: { 'idempotency-key': raceKey } }),

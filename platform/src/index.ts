@@ -3,7 +3,8 @@ import { loadConfig } from './config.ts';
 import { migrate } from './db/migrate.ts';
 import { createPool } from './db/pool.ts';
 import { createGitHubClient } from './modules/evidence/github.ts';
-import { createAiProvider } from './modules/foundry/provider.ts';
+import { createProviderRouter } from './modules/foundry/routing.ts';
+import { RunWorker } from './modules/foundry/worker.ts';
 
 const config = loadConfig();
 const pool = createPool(config.databaseUrl, config.dbPoolMax);
@@ -13,9 +14,23 @@ if (applied.length > 0) {
   console.log(JSON.stringify({ level: 'info', msg: 'migrations_applied', files: applied }));
 }
 
-const ai = createAiProvider(config);
+const ai = createProviderRouter(config);
 const github = createGitHubClient({ token: config.githubToken });
-const app = createApp({ pool, config, ai, github });
+const worker = new RunWorker({
+  pool,
+  ai,
+  pollMs: config.runWorkerPollMs,
+  concurrency: config.runWorkerConcurrency,
+  timeoutMs: config.aiRunTimeoutMs,
+});
+const app = createApp({ pool, config, ai, github, worker });
+
+if (config.runWorker) {
+  // Reconciles runs orphaned by a previous process before the first request is served.
+  await worker.start();
+} else {
+  console.log(JSON.stringify({ level: 'info', msg: 'run_worker_disabled' }));
+}
 
 const server = app.listen(config.port, () => {
   console.log(
@@ -25,6 +40,7 @@ const server = app.listen(config.port, () => {
       port: config.port,
       aiProvider: ai.name,
       aiAvailable: ai.available,
+      runWorker: config.runWorker,
     })
   );
 });
@@ -35,7 +51,10 @@ function shutdown(signal: string): void {
   shuttingDown = true;
   console.log(JSON.stringify({ level: 'info', msg: 'shutdown', signal }));
   server.close(() => {
-    pool.end().finally(() => process.exit(0));
+    worker
+      .stop()
+      .catch(() => undefined)
+      .finally(() => pool.end().finally(() => process.exit(0)));
   });
   setTimeout(() => process.exit(1), 10_000).unref();
 }

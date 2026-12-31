@@ -40,11 +40,11 @@ export function opsRoutes(api: Api, deps: AppDeps): Router {
           name: PLATFORM_NAME,
           version: PLATFORM_VERSION,
           api: 'v1',
-          modules: ['helm', 'keel', 'foundry', 'evidence', 'logbook'],
+          modules: ['helm', 'keel', 'foundry', 'evidence', 'logbook', 'wardroom'],
           capabilities: {
             ai: deps.ai.available
               ? { available: true, provider: deps.ai.name, model: deps.ai.model }
-              : { available: false, reason: 'Set GEMINI_API_KEY on the server.' },
+              : { available: false, reason: 'Set GEMINI_API_KEY or OPENAI_API_KEY on the server.' },
             github: { tokenConfigured: Boolean(deps.config.githubToken) },
           },
         },
